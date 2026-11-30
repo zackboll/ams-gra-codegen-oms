@@ -13,6 +13,13 @@ set -euo pipefail
 SLEET_REPO="https://github.com/open-arsenal/ams-gra-hello-world-sk-infra-sleet"
 SLEET_REV="e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b"
 SLEET_TREE="7e705f4eb5f658957bd414b4abc8207311f3c1e4"
+# CPP-OMS-014 (test-only): the production pin above stays the default. Another
+# broker is used only when explicitly and exactly identified; the existing
+# revision, tree and clean-source checks below then apply to that identity.
+if [[ -n "${AMS_GRA_QUALIFICATION_BROKER:-}" ]]; then
+  qualification_broker="$(python3 "$(dirname "${BASH_SOURCE[0]}")/qualification_broker.py" shell)"
+  eval "$qualification_broker"
+fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 source "$ROOT/scripts/qualification-timing.sh"
 qualification_start=$SECONDS

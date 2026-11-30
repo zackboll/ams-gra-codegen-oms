@@ -33,6 +33,16 @@ declare -A roots=() versions=()
 offline="${CPP_OMS_011_OFFLINE:-0}"
 sleet_rev=e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b
 sleet_tree=7e705f4eb5f658957bd414b4abc8207311f3c1e4
+sleet_source="${CPP_OMS_011_SLEET_SOURCE:-https://github.com/open-arsenal/ams-gra-hello-world-sk-infra-sleet}"
+# CPP-OMS-014 (test-only): the production pin above stays the default. Another
+# broker is used only when explicitly and exactly identified; the existing
+# revision, tree and clean-source checks below then apply to that identity.
+if [[ -n "${AMS_GRA_QUALIFICATION_BROKER:-}" ]]; then
+  qualification_broker="$(python3 "$(dirname "${BASH_SOURCE[0]}")/qualification_broker.py" shell)"
+  eval "$qualification_broker"
+  sleet_rev="$SLEET_REV" sleet_tree="$SLEET_TREE"
+  sleet_source="${CPP_OMS_011_SLEET_SOURCE:-$SLEET_REPO}"
+fi
 if [[ "$offline" != 1 ]]; then
     roots[25]="${AMS_GRA_UCI_2_5_ROOT:-$(scripts/fetch-pinned-uci-2.5.sh "$scratch/uci25")}"
     roots[26]="${AMS_GRA_UCI_2_6_ROOT:-$(scripts/fetch-pinned-uci-2.6.sh "$scratch/uci26")}"
@@ -62,9 +72,8 @@ if [[ "$offline" != 1 ]]; then
         "$cli" service-generate "${common[@]}" --output "$scratch/log-$release" >/dev/null
         (cd "$scratch/log-$release"; sha256sum oam.hpp service_api.hpp service_codec.hpp)
     done
-    grep -qF "$sleet_rev" scripts/run-real-sleet-test.sh
-    git clone --quiet --no-hardlinks \
-        "${CPP_OMS_011_SLEET_SOURCE:-https://github.com/open-arsenal/ams-gra-hello-world-sk-infra-sleet}" "$scratch/sleet"
+    grep -qF "$sleet_rev" "${SLEET_PIN_SOURCE:-scripts/run-real-sleet-test.sh}"
+    git clone --quiet --no-hardlinks "$sleet_source" "$scratch/sleet"
     git -C "$scratch/sleet" checkout -q --detach "$sleet_rev"
     [[ "$(git -C "$scratch/sleet" rev-parse HEAD)" == "$sleet_rev" ]]
     [[ "$(git -C "$scratch/sleet" rev-parse HEAD^{tree})" == "$sleet_tree" ]]

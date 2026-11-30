@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from oms_lacal import CodecBinding, CodecFailure, CodecRegistry, LacalRuntime, RuntimeConfig, ServerRejection
-from support import ROOT, OAM
+from support import ROOT, OAM, sleet_identity
 
 
 class DurationSleetTests(unittest.IsolatedAsyncioTestCase):
@@ -21,7 +21,7 @@ class DurationSleetTests(unittest.IsolatedAsyncioTestCase):
         checkout = Path(duration).resolve().parents[2]
         self.assertEqual(subprocess.check_output(
             ['git', '-C', str(checkout), 'rev-parse', 'HEAD', 'HEAD^{tree}'], text=True).splitlines(),
-            ['e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b', '7e705f4eb5f658957bd414b4abc8207311f3c1e4'])
+            sleet_identity(['e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b', '7e705f4eb5f658957bd414b4abc8207311f3c1e4']))
         self.assertEqual(subprocess.check_output(['git', '-C', str(checkout), 'status', '--porcelain']), b'')
         initial_tasks = set(asyncio.all_tasks())
         with TemporaryDirectory(prefix='py014-sleet-') as temporary:

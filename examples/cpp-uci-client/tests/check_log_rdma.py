@@ -18,6 +18,12 @@ from task103 import cases
 
 SLEET = "e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b"
 TREE = "7e705f4eb5f658957bd414b4abc8207311f3c1e4"
+if os.environ.get("AMS_GRA_QUALIFICATION_BROKER"):
+    # CPP-OMS-014 (test-only): the pin above stays the default. Another broker is
+    # used only when explicitly and exactly identified; main() still requires
+    # that exact revision and tree and a clean checkout.
+    import qualification_broker
+    _, _, SLEET, TREE = qualification_broker.selected()
 RDMA = "RDMA_InitializeSetup"
 FIXTURES = ROOT / "tests/fixtures/service-generate"
 

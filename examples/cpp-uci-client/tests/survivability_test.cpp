@@ -1,6 +1,7 @@
 // Three-family receiver-core tests against pinned Sleet using independent OWP.
 // With URL + CA, only the Client under test uses verified WSS through the relay.
 #include <chrono>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -66,7 +67,9 @@ app::Next next(app::Client& client) {
 void check_shutdown(const app::ShutdownReport& report) {
     CHECK(report.resources_released());
     CHECK(report.unsubscribe_ok);
-    if (wss_url.empty()) {
+    const char* reciprocal = std::getenv("CPP_OMS_014_BROKER_RECIPROCAL_CLOSE");
+    if (wss_url.empty() || (reciprocal != nullptr && std::string(reciprocal) == "1")) {
+        // Plaintext, or (CPP-OMS-014) an explicitly identified broker that answers WS Close.
         CHECK(report.clean());
     } else {
         // The transparent relay cannot supply a missing broker WS Close.

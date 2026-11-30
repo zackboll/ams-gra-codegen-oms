@@ -10,6 +10,20 @@ ROOT = Path(__file__).resolve().parents[3]
 OAM = 'https://www.vdl.afrl.af.mil/programs/oam'
 
 
+def sleet_identity(pinned):
+    """The [revision, tree] a Sleet test requires: its own production pin.
+
+    CPP-OMS-014 (test-only): another broker is accepted only when explicitly and
+    exactly identified through scripts/qualification_broker.py. The caller's
+    revision, tree and clean-checkout assertions are unchanged.
+    """
+    if not os.environ.get('AMS_GRA_QUALIFICATION_BROKER'):
+        return pinned
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import qualification_broker
+    return list(qualification_broker.selected()[2:])
+
+
 class Generated:
     def __init__(self, namespace=OAM):
         self.temp = TemporaryDirectory(prefix='py005-generated-')

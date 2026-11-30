@@ -20,8 +20,8 @@ from check_survivability import (ALL, FAMILIES, ROOT, SLEET, SUBS, TREE, assert_
                                  broker, checked_exit, executable, launch, plans, wait_line)
 
 sys.path.insert(0, str(ROOT / "tests/cpp-lacal"))
-from verified_wss import (HANDSHAKE, VERIFY, Forwarder, RecordRequest, certificates, context,
-                          frame, frames, handshake, listener, receive)
+from verified_wss import (HANDSHAKE, VERIFY, Forwarder, RecordRequest, broker_behaviour, certificates,
+                          context, drain_broker, finish_tls, frame, frames, handshake, listener, receive)
 
 PROFILE = ("", "-log-rdma", "-log-rdma-survivability")
 FLAGS = ((), ALL[:1], ALL)
@@ -331,8 +331,14 @@ def offline(args, cell, v, pki, plan):
 
 
 @contextmanager
-def relay(pki, broker_port):
-    """Task109's existing TLS forwarder; only copy and passively record bytes."""
+def relay(pki, broker_port, shutdown=None):
+    """Task109's existing TLS forwarder; only copy and passively record bytes.
+
+    shutdown=None is the original pinned-broker terminator, unchanged. CPP-OMS-014
+    adds "complete" (bounded, reported close_notify exchange) and "truncate" (the
+    deliberately incomplete TLS terminator control); see verified_wss.finish_tls.
+    No mode manufactures or rewrites a WebSocket frame.
+    """
     with listener() as server, ThreadPoolExecutor(max_workers=1) as worker:
         port = server.getsockname()[1]
         sni, info = [], {}
@@ -356,6 +362,9 @@ def relay(pki, broker_port):
                             except ssl.SSLWantReadError:
                                 peer.flush()
                                 break
+                            if not data and shutdown:
+                                drain_broker(peer, plain, streams[1])
+                                return finish_tls(peer, info, shutdown)
                             assert data, "TLS ended before broker EOF"
                             plain.sendall(data)
                             streams[0].extend(data)
@@ -365,6 +374,8 @@ def relay(pki, broker_port):
                             peer.feed()
                         if plain in ready:
                             data = plain.recv(65536)
+                            if not data and shutdown:
+                                return finish_tls(peer, info, shutdown)
                             if not data:
                                 # Authenticated EOF only; no synthetic WS reply.
                                 try:
@@ -384,7 +395,7 @@ def relay(pki, broker_port):
         assert info["tls"] in ("TLSv1.2", "TLSv1.3") and sni == ["localhost"] and info["broker_eof"]
 
 
-def wire_evidence(info, streams, port, schema, n, docs, *, wrong=False):
+def wire_evidence(info, streams, port, schema, n, docs, *, wrong=False, reciprocal=False):
     client, server = map(frames, streams)
     assert f"Host: localhost:{port}" in client["upgrade"]
     for side in (client, server):
@@ -402,14 +413,28 @@ def wire_evidence(info, streams, port, schema, n, docs, *, wrong=False):
         assert incoming[2+n:-n] == [f"MSG sub-{[t for t, _ in FAMILIES].index(topic) + 1} {payload}"
                                     for _, topic, status, payload in docs if status == "+OK"]
         assert sum(f["opcode"] == 8 for f in client["frames"]) == 1
-    assert all(f["opcode"] != 8 for f in server["frames"])
+    closes = [f for f in server["frames"] if f["opcode"] == 8]
+    if reciprocal and wrong:
+        # No client Close exists on a refused INIT; only record what the broker sent.
+        assert len(closes) <= 1 and closes == server["frames"][len(server["frames"]) - len(closes):]
+    elif reciprocal:
+        # CPP-OMS-014: exactly one genuine broker Close, after every text frame,
+        # echoing the client's Close payload. The relay cannot have produced it.
+        assert len(closes) == 1 and closes == server["frames"][-1:]
+        assert closes[0]["text"] == next(f["text"] for f in client["frames"] if f["opcode"] == 8)
+    else:
+        assert not closes
     # No raw rejected payloads or certificate material in the test report.
     return dict(info, init=init(schema), sub_commands=outgoing[1:], msg_count=sum(x.startswith("MSG ") for x in incoming),
-                close_from_client=not wrong, close_from_broker=False)
+                close_from_client=not wrong, close_from_broker=bool(closes))
 
 
 def broker_cases(args, cell, v, root, pki, plan, core):
     schema = f"002.{v[1]}.0"
+    # False for the pinned broker (every original expectation below is unchanged);
+    # True only for the explicitly and exactly identified CPP-OMS-014 candidate.
+    reciprocal = broker_behaviour("reciprocal_close")
+    strict = broker_behaviour("rejects_client_plan_negatives")
     with broker(args, cell, v, root) as (_process, _log, broker_port):
         ws = f"ws://127.0.0.1:{broker_port}"
 
@@ -428,39 +453,70 @@ def broker_cases(args, cell, v, root, pki, plan, core):
             assert observed.count("NO MSG ") == sum(r[2] != "+OK" for r in rows)
             assert_closed(text, *uns(n))
             assert ("CLOSED close=ok" if expected == 0 else "CLOSED close=failed kind=") in text
-            check_summaries(text, schema, n, decoded_bad=n == 3)
+            check_summaries(text, schema, n, decoded_bad=n == 3 and not strict)
             return sorted(summaries(text))  # stable within-family order checked separately
+
+        def attributed(rows):
+            """CPP-OMS-014 error attribution for the explicitly identified candidate.
+
+            The pinned broker admits the three lexically invalid documents and the
+            client decoder rejects them (CLIENT_DECODER_REJECTED; unchanged above).
+            The candidate must refuse each of them itself (BROKER_REJECTED): the raw
+            peer requires -ERR Invalid-Message and NO observer MSG for every one, so
+            an admitted document fails here instead of being assumed. The client then
+            reports zero decode errors. This path therefore no longer reaches the
+            client decoder: that coverage is the unchanged pinned-broker control of
+            this same harness and the direct generated-codec tests, never this run.
+            """
+            if not strict:
+                return rows
+            return [[label, topic, "-ERR Invalid-Message" if label.startswith("decode-bad-") else status, payload]
+                    for label, topic, status, payload in rows]
 
         full = application(args, v, PROFILE[2] + "-tls")
         for n, suffix in enumerate(PROFILE, 1):
             binary = application(args, v, suffix + "-tls")
-            rows = documents(plan, n, broker_checks=n == 3)
+            rows = attributed(documents(plan, n, broker_checks=n == 3))
             plain = round_trip(binary, ws, None, f"tls-bin-ws-{n}", n, rows, 0)
             if args.plain or args.bundles:
                 assert plain == round_trip(application(args, v, suffix), ws, None, f"plain-ws-{n}", n, rows, 0)
             if n < 3:
                 assert plain == round_trip(full, ws, None, f"profile-c-ws-{n}", n, rows, 0)
-            with relay(pki, broker_port) as (port, info, streams):
-                assert plain == round_trip(binary, f"wss://localhost:{port}/owp", pki / "ca.pem", f"sleet-wss-{n}", n, rows, 6)
-            evidence = wire_evidence(info, streams, port, schema, n, rows)
-            (cell / f"sleet-wss-{n}.json").write_text(json.dumps(dict(evidence, exit=6), indent=2) + "\n")
+            status = 0 if reciprocal else 6
+            with relay(pki, broker_port, "complete" if reciprocal else None) as (port, info, streams):
+                assert plain == round_trip(binary, f"wss://localhost:{port}/owp", pki / "ca.pem", f"sleet-wss-{n}", n, rows, status)
+            evidence = wire_evidence(info, streams, port, schema, n, rows, reciprocal=reciprocal)
+            if reciprocal:
+                assert (info["tls_shutdown"], info["close_notify_sent"], info["close_notify_received"]) == ("complete", True, True)
+            (cell / f"sleet-wss-{n}.json").write_text(json.dumps(dict(evidence, exit=status), indent=2) + "\n")
+            if reciprocal:
+                # A genuine broker Close alone is not a complete TLS shutdown: the
+                # same broker behind a terminator that omits close_notify stays exit 6.
+                with relay(pki, broker_port, "truncate") as (port, info, streams):
+                    assert plain == round_trip(binary, f"wss://localhost:{port}/owp", pki / "ca.pem",
+                                               f"sleet-wss-truncated-{n}", n, rows, 6)
+                evidence = wire_evidence(info, streams, port, schema, n, rows, reciprocal=True)
+                assert info["tls_shutdown"] == "deliberately-truncated" and info["close_notify_sent"] is False
+                (cell / f"sleet-wss-truncated-{n}.json").write_text(json.dumps(dict(evidence, exit=6), indent=2) + "\n")
 
         other = "26" if v == "25" else "25"
-        with relay(pki, broker_port) as (port, info, streams):
+        with relay(pki, broker_port, "complete" if reciprocal else None) as (port, info, streams):
             path = cell / "wrong-release.out"
             binary = application(args, other, PROFILE[2] + "-tls")
             with launch(command(binary, f"wss://localhost:{port}/owp", pki / "ca.pem", options=ALL), path, env=TRUST_ENV, cwd=cell) as child:
                 text = checked_exit(child, path, 3)
             reject(text, "broker_rejected")
             assert "owp=Unsupported-Schema" in text
-        wire_evidence(info, streams, port, f"002.{other[1]}.0", 0, [], wrong=True)
+        wire_evidence(info, streams, port, f"002.{other[1]}.0", 0, [], wrong=True, reciprocal=reciprocal)
 
         for case in ("three_families_share_queue_and_pending_discard", "callback_exception_and_per_sid_quiescence"):
-            with relay(pki, broker_port) as (port, _info, _streams):
+            with relay(pki, broker_port, "complete" if reciprocal else None) as (port, info, _streams):
                 path = cell / f"core-{case}.out"
+                env = dict(TRUST_ENV, CPP_OMS_014_BROKER_RECIPROCAL_CLOSE=str(int(reciprocal)))
                 with launch([args.build / f"survivability-{v}-tls", str(broker_port), core,
-                             f"wss://localhost:{port}/owp", pki / "ca.pem", case], path, env=TRUST_ENV) as child:
+                             f"wss://localhost:{port}/owp", pki / "ca.pem", case], path, env=env) as child:
                     assert "CPP_OMS_012_WSS_RECEIVER_COMPLETE" in checked_exit(child, path, 0)
+            assert not reciprocal or info["tls_shutdown"] == "complete"
 
 
 def main():
@@ -503,7 +559,11 @@ def main():
         print(f"CPP_OMS_012 UCI 2.{v[1]}: verified peer, TLS negatives, rollback and shutdown PASS", flush=True)
         if args.sleet:
             broker_cases(args, cell, v, root, pki, plan, core)
-            print(f"CPP_OMS_012 UCI 2.{v[1]}: pinned Sleet WS exit 0; verified WSS A/B/C exit 6; receiver core PASS", flush=True)
+            if broker_behaviour("reciprocal_close"):
+                print(f"CPP_OMS_014 UCI 2.{v[1]}: candidate Sleet {SLEET} WS exit 0; verified WSS A/B/C exit 0 with one "
+                      "reciprocal broker Close and complete close_notify; truncated-TLS control exit 6; receiver core PASS", flush=True)
+            else:
+                print(f"CPP_OMS_012 UCI 2.{v[1]}: pinned Sleet WS exit 0; verified WSS A/B/C exit 6; receiver core PASS", flush=True)
 
 
 if __name__ == "__main__":
