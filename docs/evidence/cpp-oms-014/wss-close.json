@@ -1,0 +1,1589 @@
+{
+ "task": "CPP-OMS-014",
+ "rows": [
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "A",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++/evidence-012/25/sleet-wss-1.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "A",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012/25/sleet-wss-truncated-1.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "A",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012-baseline/25/sleet-wss-1.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "A",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++.deploy/qualification/25/sleet-wss-1.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "B",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++/evidence-012/25/sleet-wss-2.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "B",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012/25/sleet-wss-truncated-2.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "B",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012-baseline/25/sleet-wss-2.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "B",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++.deploy/qualification/25/sleet-wss-2.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "C",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++/evidence-012/25/sleet-wss-3.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "C",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012/25/sleet-wss-truncated-3.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "C",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 9,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012-baseline/25/sleet-wss-3.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.5",
+   "profile": "C",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++.deploy/qualification/25/sleet-wss-3.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "A",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++/evidence-012/26/sleet-wss-1.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "A",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012/26/sleet-wss-truncated-1.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "A",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012-baseline/26/sleet-wss-1.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "A",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++.deploy/qualification/26/sleet-wss-1.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "B",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++/evidence-012/26/sleet-wss-2.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "B",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012/26/sleet-wss-truncated-2.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "B",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012-baseline/26/sleet-wss-2.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "B",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++.deploy/qualification/26/sleet-wss-2.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "C",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++/evidence-012/26/sleet-wss-3.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "C",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012/26/sleet-wss-truncated-3.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "C",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 9,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-g++/evidence-012-baseline/26/sleet-wss-3.json"
+  },
+  {
+   "compiler": "g++",
+   "uci": "2.6",
+   "profile": "C",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-g++.deploy/qualification/26/sleet-wss-3.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "A",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++/evidence-012/25/sleet-wss-1.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "A",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012/25/sleet-wss-truncated-1.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "A",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012-baseline/25/sleet-wss-1.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "A",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++.deploy/qualification/25/sleet-wss-1.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "B",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++/evidence-012/25/sleet-wss-2.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "B",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012/25/sleet-wss-truncated-2.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "B",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012-baseline/25/sleet-wss-2.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "B",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++.deploy/qualification/25/sleet-wss-2.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "C",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++/evidence-012/25/sleet-wss-3.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "C",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012/25/sleet-wss-truncated-3.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "C",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 9,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012-baseline/25/sleet-wss-3.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.5",
+   "profile": "C",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.5.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++.deploy/qualification/25/sleet-wss-3.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "A",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++/evidence-012/26/sleet-wss-1.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "A",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012/26/sleet-wss-truncated-1.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "A",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012-baseline/26/sleet-wss-1.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "A",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 2,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++.deploy/qualification/26/sleet-wss-1.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "B",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++/evidence-012/26/sleet-wss-2.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "B",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012/26/sleet-wss-truncated-2.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "B",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012-baseline/26/sleet-wss-2.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "B",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 4,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++.deploy/qualification/26/sleet-wss-2.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "C",
+   "case": "candidate-complete-tls",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++/evidence-012/26/sleet-wss-3.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "C",
+   "case": "candidate-truncated-tls-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "deliberately-truncated",
+   "close_notify_sent": false,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012/26/sleet-wss-truncated-3.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "C",
+   "case": "original-broker-control",
+   "application_exit": 6,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 9,
+   "close_from_client": true,
+   "close_from_broker": false,
+   "broker_eof": true,
+   "tls_shutdown": null,
+   "close_notify_sent": null,
+   "close_notify_received": null,
+   "evidence": "final/cpp/client-clang++/evidence-012-baseline/26/sleet-wss-3.json"
+  },
+  {
+   "compiler": "clang++",
+   "uci": "2.6",
+   "profile": "C",
+   "case": "candidate-staged-bundle",
+   "application_exit": 0,
+   "tls": "TLSv1.3",
+   "sni": [
+    "localhost"
+   ],
+   "init": {
+    "service_id": "cpp-uci-client",
+    "schema": "002.6.0",
+    "verbose": true,
+    "versions": [
+     "1.0"
+    ]
+   },
+   "sub_commands": [
+    "SUB sub-1 Log uci.log",
+    "SUB sub-2 RDMA_InitializeSetup uci.rdma",
+    "SUB sub-3 SurvivabilityRiskLevel uci.survivability",
+    "UNSUB sub-3",
+    "UNSUB sub-2",
+    "UNSUB sub-1"
+   ],
+   "msg_count": 6,
+   "close_from_client": true,
+   "close_from_broker": true,
+   "broker_eof": true,
+   "tls_shutdown": "complete",
+   "close_notify_sent": true,
+   "close_notify_received": true,
+   "evidence": "final/cpp/client-clang++.deploy/qualification/26/sleet-wss-3.json"
+  }
+ ]
+}
