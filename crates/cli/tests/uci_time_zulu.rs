@@ -9,6 +9,9 @@ use ams_gra_oms_ir::{PrimitiveKind, SchemaIr, TypeKind, TypeRefTarget};
 use ams_gra_oms_xsd_frontend::load_schema_set;
 use std::{collections::BTreeSet, path::PathBuf, process::Command};
 
+#[path = "../../../tests/qualification_cargo.rs"]
+mod qualification_cargo;
+
 const ROOTS: [(&str, &str, &str); 2] = [
     (
         "2.5",
@@ -457,13 +460,13 @@ fn task061_smallest_real_service_compilers_and_time_codec() {
                         &format!("002.{}.0", version.split('.').nth(1).unwrap()),
                     );
                     std::fs::write(out.join("valid.json"), vector).unwrap();
-                    std::fs::write(out.join("Cargo.toml"),format!("[package]\nname=\"task061-dlz\"\nversion=\"0.1.0\"\nedition=\"2024\"\n[workspace]\n[[bin]]\nname=\"probe\"\npath=\"probe.rs\"\n[dependencies]\nams-gra-oms-runtime-api={{path={:?}}}\nams-gra-oms-runtime-rust={{path={:?}}}\nserde_json=\"1\"\n",repo.join("crates/runtime-api-rust"),repo.join("crates/runtime-rust"))).unwrap();
-                    std::fs::write(out.join("probe.rs"),r#"
-#[path="service_api.rs"] pub mod generated;
+                    qualification_cargo::initialize(&repo, &out);
+                    std::fs::write(out.join("src/main.rs"),r#"
+#[path="../service_api.rs"] pub mod generated;
 use ams_gra_oms_runtime_rust::OmsJsonCodec;
 use generated::{model::DLZMT,service_codec::ServiceCodec};
 fn main() {
- let body:serde_json::Value=serde_json::from_str(include_str!("valid.json")).unwrap();
+  let body:serde_json::Value=serde_json::from_str(include_str!("../valid.json")).unwrap();
  let payload:DLZMT=ServiceCodec.decode_payload(&body).unwrap();
  let encoded=ServiceCodec.encode_payload(&payload).unwrap();
  assert_eq!(encoded["MessageData"]["DLZ_Data"]["TimeOfIntercept"],"12:34:56.5000Z");
@@ -477,7 +480,7 @@ fn main() {
 "#).unwrap();
                     Command::new("cargo")
                         .current_dir(&out)
-                        .args(["run", "--offline", "--quiet"])
+                        .args(["run", "--locked", "--offline", "--quiet"])
                         .env("CARGO_TARGET_DIR", scratch.join("cargo-target"))
                         .env("RUSTFLAGS", "-Dwarnings")
                         .output()

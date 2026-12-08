@@ -92,6 +92,9 @@ test -z "$(git -C "$CHECKOUT" status --porcelain)"
 export AMS_GRA_SLEET_BIN="$CHECKOUT/target/release/sleet"
 
 cd "$ROOT"
+if [ -n "${AMS_GRA_UCI_2_5_ROOT:-}" ] && [ -n "${AMS_GRA_UCI_2_6_ROOT:-}" ]; then
+  python3 "$ROOT/scripts/qualification_cargo.py" fetch --toolchain 1.95.0
+fi
 # RUST-OMS-012 reuses the single pinned checkout/build above. Both the focused
 # mode and the ordinary main-only runner require actual execution evidence.
 if [ -n "${AMS_GRA_UCI_2_5_ROOT:-}" ] && [ -n "${AMS_GRA_UCI_2_6_ROOT:-}" ]; then

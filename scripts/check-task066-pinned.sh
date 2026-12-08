@@ -4,6 +4,7 @@ test -n "${AMS_GRA_UCI_2_5_ROOT:-}"
 test -n "${AMS_GRA_UCI_2_6_ROOT:-}"
 export AMS_GRA_REQUIRE_TASK066_PINNED=1
 export AMS_GRA_REQUIRE_GNAT=1
+python3 scripts/qualification_cargo.py fetch
 status=0
 list="$(cargo test --release -p ams-gra-codegen-oms --test unicode_string_authority -- --list 2>&1)" || status=$?
 printf '%s\n' "$list"

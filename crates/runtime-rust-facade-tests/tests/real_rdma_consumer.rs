@@ -2,6 +2,10 @@
 //! The facade crate is deliberately NOT a dependency of that package.
 
 #[cfg(all(ams_gra_real_uci_rdma25, ams_gra_real_uci_rdma26))]
+#[path = "../../../tests/qualification_cargo.rs"]
+mod qualification_cargo;
+
+#[cfg(all(ams_gra_real_uci_rdma25, ams_gra_real_uci_rdma26))]
 #[test]
 fn external_cargo_consumer() {
     use std::fmt::Write;
@@ -14,16 +18,7 @@ fn external_cargo_consumer() {
         .unwrap();
     let directory =
         std::env::temp_dir().join(format!("rust-oms-002-consumer-{}", std::process::id()));
-    std::fs::create_dir_all(directory.join("src")).unwrap();
-    let manifest = format!(
-        "[package]\nname=\"rdma-external-consumer\"\nversion=\"0.1.0\"\nedition=\"2024\"\n\
-         [workspace]\n[dependencies]\nserde_json=\"1\"\n\
-         ams-gra-oms-runtime-api={{path={:?}}}\n\
-         ams-gra-oms-runtime-rust={{path={:?}}}\n",
-        repository.join("crates/runtime-api-rust"),
-        repository.join("crates/runtime-rust"),
-    );
-    std::fs::write(directory.join("Cargo.toml"), manifest).unwrap();
+    qualification_cargo::initialize(&repository, &directory);
     let mut source = String::from("use ams_gra_oms_runtime_rust::OmsJsonCodec;\n");
     for version in ["25", "26"] {
         writeln!(
@@ -54,7 +49,7 @@ fn external_cargo_consumer() {
     source.push_str("}\n");
     std::fs::write(directory.join("src/main.rs"), source).unwrap();
     let output = Command::new("cargo")
-        .args(["+1.95.0", "run", "--offline", "--manifest-path"])
+        .args(["+1.95.0", "run", "--locked", "--offline", "--manifest-path"])
         .arg(directory.join("Cargo.toml"))
         .env("CARGO_TARGET_DIR", directory.join("target"))
         .output()

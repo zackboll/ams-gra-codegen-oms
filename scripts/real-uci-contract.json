@@ -42,7 +42,7 @@
       "name": "Named TimeZulu pinned inventory and impact (Task 061)",
       "command": "bash scripts/check-task061-pinned.sh",
       "wrapper": "scripts/check-task061-pinned.sh",
-      "wrapper_sha256": "c5f9e16418e4b9da355dd3868e9b30c81a6ddc6bfaa31b52a54081291fc80a67",
+      "wrapper_sha256": "5dd45edafe0b773789bbe05b8904bf6449aef940ed249b5350d5469c71eba78f",
       "markers": {
         "UCI 2.5 TASK061 TIME INVENTORY AND IMPACT: PASSED": 1,
         "UCI 2.6 TASK061 TIME INVENTORY AND IMPACT: PASSED": 1,
@@ -102,7 +102,7 @@
       "name": "Exact IPv6 pinned inventory, impact and real vertical (Task 062)",
       "command": "bash scripts/check-task062-pinned.sh",
       "wrapper": "scripts/check-task062-pinned.sh",
-      "wrapper_sha256": "2b8d29d5d16915bfef1bbde12e864c8b1a8c125aa6c507a7cbae3e4ff5ffaa52",
+      "wrapper_sha256": "e64bea7ebbd660801ca967264874ec3cbec843f5c5a15ffa583e847a84e23a44",
       "markers": {
         "UCI 2.5 TASK062 ClosedSchemaSet INVENTORY COVERAGE IMPACT: PASSED": 1,
         "UCI 2.5 TASK062 OpenExtensions INVENTORY COVERAGE IMPACT: PASSED": 1,
@@ -133,7 +133,7 @@
       "name": "Exact patterned integral pinned evidence (Task 063)",
       "command": "bash scripts/check-task063-pinned.sh",
       "wrapper": "scripts/check-task063-pinned.sh",
-      "wrapper_sha256": "ab5bd3048caaa21f4b4887c1db8fa24cdc5b4a88566f222474f9eb8c41dd5b06",
+      "wrapper_sha256": "1e4956a45d2946d19a9639b74bdff394bdfd8e40d1ff20bef669d658297a1c2d",
       "markers": {
         "UCI 2.5 TASK063 PINNED INVENTORY AND IMPACT: PASSED": 1,
         "UCI 2.6 TASK063 PINNED INVENTORY AND IMPACT: PASSED": 1,
@@ -270,7 +270,7 @@
       "name": "Unicode 3.1 pinned profiles, impact and real vertical (Task 066)",
       "command": "bash scripts/check-task066-pinned.sh",
       "wrapper": "scripts/check-task066-pinned.sh",
-      "wrapper_sha256": "c36accbce4d5b1435fd5530ca6b3dfd31dfbf1d4178195c39d308fc7731cd379",
+      "wrapper_sha256": "b728e4f885a686b10e3578bfd8328476be9945df49e089c9295a1a9fe55969e9",
       "markers": {
         "UCI 2.5 TASK066 AUTHORITY INVENTORY: PASSED": 1,
         "UCI 2.6 TASK066 AUTHORITY INVENTORY: PASSED": 1,
@@ -303,6 +303,9 @@
     "scripts/check-task063-pinned.sh",
     "scripts/check-task065-pinned.sh",
     "scripts/check-task066-pinned.sh",
+    "scripts/qualification_cargo.py",
+    "tests/qualification_cargo.rs",
+    "tests/fixtures/qualification-cargo/Cargo.lock",
     ".github/workflows/deep-ci.yml",
     "scripts/real_uci_evidence.py",
     "scripts/fetch-pinned-uci-2.5.sh",
