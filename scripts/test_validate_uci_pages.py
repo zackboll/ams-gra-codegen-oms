@@ -28,6 +28,10 @@ class MemberDestinationTests(unittest.TestCase):
         self.assertEqual(original.count('      - uses: actions/checkout@v7\n'), 1)
         expected = original.replace('      - uses: actions/checkout@v7\n',
                                     '      - uses: actions/checkout@v7\n        with:\n          fetch-depth: 0\n')
+        # OMS-CI-004: changes to this required regression must retry publication.
+        path = "      - 'scripts/test_validate_uci_pages.py'\n"
+        self.assertEqual(expected.count(path), 1)
+        expected = expected.replace(path, path + "      - 'scripts/test_ada_deep_pack.py'\n", 1)
         self.assertEqual((root / '.github/workflows/uci-pages.yml').read_text(), expected)
 
     def test_browser_hash_length_boundary(self):

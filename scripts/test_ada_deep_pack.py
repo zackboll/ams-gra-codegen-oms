@@ -105,12 +105,25 @@ class DeepPack(unittest.TestCase):
         for key in ('origin_commit', 'origin_tree', 'packs', 'suites'):
             self.assertEqual(run.INVENTORY[key], previous[key])
 
-    def test_unrelated_deep_jobs_remain_exactly_current_main(self):
+    def historical_deep_jobs(self):
         from workflow_text import blocks
         report = json.loads((run.ROOT / run.INVENTORY['source_reconciliation']).read_text())
-        original = blocks(subprocess.check_output([
+        return blocks(subprocess.check_output([
             'git', 'show', report['incorporated_main']['sha'] + ':.github/workflows/deep-ci.yml'],
             cwd=run.ROOT, text=True))[1]
+
+    def assert_alternating_job_preserved(self, current, historical):
+        # OMS-CI-003 / PR #226: prepare the locked standalone Cargo graph
+        # after the release CLI build and before the unchanged Task 060 gate.
+        old = ('          cargo build --release --locked -p ams-gra-codegen-oms\n'
+               '      - name: Real UCI alternating ASCII evidence (Task 060, must execute)\n')
+        new = old.replace('\n', '\n          python3 scripts/qualification_cargo.py fetch\n', 1)
+        self.assertEqual(historical.count(old), 1)
+        self.assertEqual(current, historical.replace(old, new, 1))
+
+    def test_unrelated_deep_jobs_remain_exactly_current_main(self):
+        from workflow_text import blocks
+        original = self.historical_deep_jobs()
         current = blocks((run.ROOT / '.github/workflows/deep-ci.yml').read_text())[1]
         suites = set(run.INVENTORY['suites'])
         self.assertEqual(set(current), (set(original) - suites) | {'ada-deep-pack-a', 'ada-deep-pack-b'})
@@ -119,6 +132,9 @@ class DeepPack(unittest.TestCase):
                 with self.subTest(job=name):
                     # CI-MAIN-002: permit only these exact reviewed corrections;
                     # all other bytes in every original job remain frozen.
+                    if name == 'real-uci-regressions-alternating':
+                        self.assert_alternating_job_preserved(current[name], body)
+                        continue
                     if name in ('ada-repeated-choice-real-uci', 'ada-hexbinary-real'):
                         old = ('curl --fail --location --retry 3 --output alire.zip \\\n'
                                '            https://github.com/alire-project/alire/releases/download/v2.1.1/alr-2.1.1-bin-x86_64-linux.zip')
@@ -143,6 +159,11 @@ class DeepPack(unittest.TestCase):
                         body = body.replace(old, '          source scripts/qualification-timing.sh\n' +
                                             old.replace('check --locked', 'check -vv --locked'))
                     if name == 'real-sleet':
+                        # OMS-CI-004: allow more wall-clock time on the same
+                        # runner/slot; do not alter the campaign or deadlines.
+                        old = '    timeout-minutes: 120\n'
+                        self.assertEqual(body.count(old), 1)
+                        body = body.replace(old, '    timeout-minutes: 180\n', 1)
                         # Keep admission stable from the FIRST codec command.
                         old = "          echo 'AMS_GRA_REQUIRE_REAL_UCI_MULTIMESSAGE=1' >> \"$GITHUB_ENV\"\n"
                         self.assertEqual(body.count(old), 1)
@@ -155,6 +176,22 @@ class DeepPack(unittest.TestCase):
                         self.assertEqual(body.count(old), 1)
                         body = body.replace(old, old + '          source scripts/qualification-timing.sh\n')
                     self.assertEqual(current[name], body)
+
+    def test_alternating_job_correction_does_not_allow_other_changes(self):
+        from workflow_text import blocks
+        name = 'real-uci-regressions-alternating'
+        historical = self.historical_deep_jobs()[name]
+        current = blocks((run.ROOT / '.github/workflows/deep-ci.yml').read_text())[1][name]
+        self.assert_alternating_job_preserved(current, historical)
+        for old, new in (
+                ('      queue: max\n', '      cancel-in-progress: true\n'),
+                ('          test -n "$AMS_GRA_UCI_2_6_ROOT"\n', ''),
+                ('          python3 scripts/qualification_cargo.py fetch\n', ''),
+                ("'^test result: ok\\. 3 passed'", "'^test result: ok\\. 1 passed'")):
+            with self.subTest(changed=old):
+                self.assertEqual(current.count(old), 1)
+                with self.assertRaises(AssertionError):
+                    self.assert_alternating_job_preserved(current.replace(old, new, 1), historical)
 
     def test_transport_helper_is_source_bound(self):
         self.assertEqual(set(run.INVENTORY['infrastructure_sha256']),

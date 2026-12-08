@@ -31,8 +31,23 @@ jobs:
         run: python3 scripts/pr_smoke.py route --base "$BASE_SHA" --head "$MERGE_SHA" --github-output "$GITHUB_OUTPUT"
       - name: Router and execution regression tests
         run: python3 -m unittest discover -s scripts -p test_pr_smoke.py -v
+      # These stdlib checks also depend on wrappers, evidence fixtures and
+      # historical sources. Run them on every PR ahead of the backend smokes.
+      - name: Validate mandatory workflow contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/test-task077b-ci-layout.py
+          python3 -m unittest discover -s scripts -p 'test_ada_deep_pack.py'
+          PYTHONPATH=scripts python3 -m unittest test_validate_uci_pages.MemberDestinationTests.test_pages_checkout_preserves_history_and_security
+          python3 -m unittest discover -s scripts -p 'test_real_uci*.py'
+          python3 scripts/test-task060-ci-wrappers.py
+          python3 scripts/test-task061-ci-wrappers.py
+          python3 scripts/test-task062-ci-wrappers.py
+          python3 scripts/test-task063-ci-wrappers.py
+          python3 scripts/test-task066-ci-wrappers.py
+          python3 -m unittest discover -s scripts -p 'test_rust_orders_metadata_runner.py'
       - name: Install workflow syntax validator
-        if: steps.route.outputs.workflows == 'true'
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 --output "$RUNNER_TEMP/actionlint.tar.gz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
@@ -41,7 +56,6 @@ jobs:
           tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP/smoke-tools" actionlint
           echo "$RUNNER_TEMP/smoke-tools" >> "$GITHUB_PATH"
       - name: Validate workflow syntax
-        if: steps.route.outputs.workflows == 'true'
         run: bash scripts/check-ci-actionlint.sh
       - uses: dtolnay/rust-toolchain@1.95.0
         if: steps.route.outputs.python == 'true' || steps.route.outputs.rust == 'true' || steps.route.outputs.ada == 'true' || steps.route.outputs.cpp == 'true'
