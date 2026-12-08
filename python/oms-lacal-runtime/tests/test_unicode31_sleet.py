@@ -18,7 +18,7 @@ import unittest
 from websockets.asyncio.client import connect
 from oms_lacal import CodecBinding, CodecFailure, CodecRegistry, LacalRuntime, RuntimeConfig, ServerRejection
 from oms_lacal.wire import ProtocolError
-from support import ROOT, OAM
+from support import ROOT, OAM, sleet_identity
 
 
 class Unicode31SleetTests(unittest.IsolatedAsyncioTestCase):
@@ -26,8 +26,8 @@ class Unicode31SleetTests(unittest.IsolatedAsyncioTestCase):
         binary = Path(os.environ['AMS_GRA_SLEET_BIN']).resolve()
         self.assertEqual(subprocess.check_output(['git', '-C', str(binary.parents[2]), 'rev-parse',
                          'HEAD', 'HEAD^{tree}'], text=True).splitlines(),
-                         ['e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b',
-                          '7e705f4eb5f658957bd414b4abc8207311f3c1e4'])
+                         sleet_identity(['e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b',
+                          '7e705f4eb5f658957bd414b4abc8207311f3c1e4']))
         self.assertEqual(subprocess.check_output(['git', '-C', str(binary.parents[2]), 'status', '--porcelain']), b'')
         for world in ['closed-schema', 'open-extensions']:
             await self.exercise(binary, world)

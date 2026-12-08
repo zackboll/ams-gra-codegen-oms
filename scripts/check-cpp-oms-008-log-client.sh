@@ -30,7 +30,14 @@ cd "$repo"
 SLEET_REPO=https://github.com/open-arsenal/ams-gra-hello-world-sk-infra-sleet
 SLEET_REV=e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b
 SLEET_TREE=7e705f4eb5f658957bd414b4abc8207311f3c1e4
-grep -q "$SLEET_REV" scripts/run-real-sleet-test.sh \
+# CPP-OMS-014 (test-only): the production pin above stays the default. Another
+# broker is used only when explicitly and exactly identified; the existing
+# revision, tree and clean-source checks below then apply to that identity.
+if [[ -n "${AMS_GRA_QUALIFICATION_BROKER:-}" ]]; then
+  qualification_broker="$(python3 "$(dirname "${BASH_SOURCE[0]}")/qualification_broker.py" shell)"
+  eval "$qualification_broker"
+fi
+grep -q "$SLEET_REV" "${SLEET_PIN_SOURCE:-scripts/run-real-sleet-test.sh}" \
   || { echo "Sleet pin differs from scripts/run-real-sleet-test.sh" >&2; exit 1; }
 releases="${CPP_UCI_CLIENT_RELEASES:-2.5 2.6}"
 

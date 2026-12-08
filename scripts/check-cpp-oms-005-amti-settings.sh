@@ -43,6 +43,13 @@ cd "$repo"
 SLEET_REPO=https://github.com/open-arsenal/ams-gra-hello-world-sk-infra-sleet
 SLEET_REV=e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b
 SLEET_TREE=7e705f4eb5f658957bd414b4abc8207311f3c1e4
+# CPP-OMS-014 (test-only): the production pin above stays the default. Another
+# broker is used only when explicitly and exactly identified; the existing
+# revision, tree and clean-source checks below then apply to that identity.
+if [[ -n "${AMS_GRA_QUALIFICATION_BROKER:-}" ]]; then
+  qualification_broker="$(python3 "$(dirname "${BASH_SOURCE[0]}")/qualification_broker.py" shell)"
+  eval "$qualification_broker"
+fi
 ROOT_25=ac9430499e1107371345e04430895c8c9f18578c1a6b022958ca43ae8aa7bf27
 MARK_25=4a8056f1503234d423a0c2495844ab65387febced62bea58b87d4f343e9e7a0b
 ROOT_26=af54ce724c4fe869c8208c86985c0b768d74d581691e21d66c88bb6cfe59955b
@@ -51,7 +58,7 @@ for pin in "$ROOT_25" "$MARK_25" "$ROOT_26" "$MARK_26"; do
   grep -q "$pin" scripts/task102/admission.py \
     || { echo "pin $pin is not in scripts/task102/admission.py" >&2; exit 1; }
 done
-grep -q "$SLEET_REV" scripts/run-real-sleet-test.sh \
+grep -q "$SLEET_REV" "${SLEET_PIN_SOURCE:-scripts/run-real-sleet-test.sh}" \
   || { echo "Sleet pin differs from scripts/run-real-sleet-test.sh" >&2; exit 1; }
 
 # Exact expected summaries (a consumer that silently skipped or added checks

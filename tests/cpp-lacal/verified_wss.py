@@ -20,6 +20,65 @@ from local_peer import exact, frame, handshake, receive
 
 VERIFY = "tls_verification_failed"
 HANDSHAKE = "tls_handshake_failed"
+SHUTDOWN_WAIT = 5.0
+
+
+def broker_behaviour(name):
+    """CPP-OMS-014: explicit corrected-broker expectation; the pinned broker stays the default."""
+    if not os.environ.get("AMS_GRA_QUALIFICATION_BROKER"):
+        return False
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import qualification_broker
+    return qualification_broker.BEHAVIOUR[qualification_broker.selected()[0]][name]
+
+
+def finish_tls(peer, info, shutdown):
+    """Terminate TLS after the broker's genuine TCP EOF. Never writes WebSocket bytes.
+
+    "complete": send close_notify and wait, bounded, for the client's; a missing
+    or failed shutdown is recorded in info["tls_shutdown"], never hidden.
+    "truncate": deliberately incomplete terminator control: TCP FIN, no close_notify.
+    """
+    info["broker_eof"] = True
+    deadline = time.monotonic() + SHUTDOWN_WAIT
+    if shutdown == "truncate":
+        info.update(close_notify_sent=False, close_notify_received=None, tls_shutdown="deliberately-truncated")
+        peer.raw.shutdown(socket.SHUT_WR)
+        while (remaining := deadline - time.monotonic()) > 0 and select.select([peer.raw], [], [], remaining)[0]:
+            if not peer.raw.recv(65536):
+                break
+        return
+    assert shutdown == "complete", shutdown
+    info.update(close_notify_sent=False, close_notify_received=False)
+    while True:
+        try:
+            peer.tls.unwrap()
+            peer.flush()
+            info.update(close_notify_sent=True, close_notify_received=True, tls_shutdown="complete")
+            return
+        except ssl.SSLWantReadError:
+            peer.flush()
+            info["close_notify_sent"] = True
+        except ssl.SSLError as error:
+            info["tls_shutdown"] = "failed: " + repr(error)
+            return
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not select.select([peer.raw], [], [], remaining)[0]:
+            info["tls_shutdown"] = "peer-close-notify-timeout"
+            return
+        data = peer.raw.recv(65536)
+        if not data:
+            info["tls_shutdown"] = "peer-tcp-eof-without-close-notify"
+            return
+        peer.incoming.write(data)
+
+
+def drain_broker(peer, plain, stream):
+    """The client's close_notify overtook the broker's EOF: forward the rest, bounded."""
+    plain.settimeout(SHUTDOWN_WAIT)
+    while data := plain.recv(65536):
+        peer.sendall(data)
+        stream.extend(data)
 
 
 def certificates(out, full):

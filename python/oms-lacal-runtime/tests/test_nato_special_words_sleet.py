@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from oms_lacal import CodecBinding, CodecFailure, CodecRegistry, LacalRuntime, RuntimeConfig, ServerRejection
-from support import ROOT, OAM
+from support import ROOT, OAM, sleet_identity
 
 
 class NatoSpecialWordsSleetTests(unittest.IsolatedAsyncioTestCase):
@@ -22,8 +22,8 @@ class NatoSpecialWordsSleetTests(unittest.IsolatedAsyncioTestCase):
         checkout = Path(binary).resolve().parents[2]
         identity = subprocess.check_output(
             ['git', '-C', str(checkout), 'rev-parse', 'HEAD', 'HEAD^{tree}'], text=True).splitlines()
-        self.assertEqual(identity, ['e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b',
-                                    '7e705f4eb5f658957bd414b4abc8207311f3c1e4'])
+        self.assertEqual(identity, sleet_identity(['e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b',
+                                    '7e705f4eb5f658957bd414b4abc8207311f3c1e4']))
         self.assertEqual(subprocess.check_output(
             ['git', '-C', str(checkout), 'status', '--porcelain']), b'')
         with TemporaryDirectory(prefix='py011-broker-') as temp:
