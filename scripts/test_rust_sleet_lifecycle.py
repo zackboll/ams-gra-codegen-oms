@@ -44,7 +44,18 @@ class RustSleetLifecycle(unittest.TestCase):
         self.assertIn('fn standalone_runtime_joins() {\n    support::repeated_runtime_joins();', source)
         self.assertNotIn('repeated_runtime_joins', source.split('fn standalone_runtime_joins')[0])
         runner = (ROOT / 'scripts/run-real-sleet-test.sh').read_text()
-        self.assertIn('RUST_WORKER_REAL_SLEET_JOIN 002.${release#2.}.0 iterations=2000: PASSED', runner)
+        line = [l for l in runner.splitlines() if 'RUST_WORKER_REAL_SLEET_JOIN' in l and 'grep' in l]
+        self.assertEqual(len(line), 1)
+        pattern = line[0].split('"')[1].replace('${release#2.}', '5')
+        accepted = ['RUST_WORKER_REAL_SLEET_JOIN 002.5.0 iterations=2000: PASSED',
+                    'test standalone_runtime_joins ... RUST_WORKER_REAL_SLEET_JOIN 002.5.0 iterations=2000: PASSED']
+        rejected = ['RUST_WORKER_REAL_SLEET_JOIN 002.5.0 iterations=1999: PASSED',
+                    'RUST_WORKER_REAL_SLEET_JOIN 002.6.0 iterations=2000: PASSED',
+                    'echo RUST_WORKER_REAL_SLEET_JOIN 002.5.0 iterations=2000: PASSED',
+                    'RUST_WORKER_REAL_SLEET_JOIN 002.5.0 iterations=2000: PASSED but failed', '']
+        for text, expected in [(t, True) for t in accepted] + [(t, False) for t in rejected]:
+            with self.subTest(text=text):
+                self.assertEqual(bool(re.search(pattern, text, re.M)), expected)
 
     def test_stable_flags_preserve_same_complete_build_admission(self):
         runner = (ROOT / 'scripts/run-real-sleet-test.sh').read_text()

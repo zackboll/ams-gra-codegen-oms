@@ -165,7 +165,9 @@ if [ "${AMS_GRA_RUST_FILE_METADATA_ONLY:-}" != 1 ] && [ "${AMS_GRA_RUST_DLZ_ONLY
     grep -Fqx "RUST-OMS-007 002.${release#2.}.0 standalone four-message typed/external/OWP/error/unsubscribe/process cleanup: PASSED" <<<"$output"
     grep -Fqx "RUST-OMS-008 002.${release#2.}.0 bounded reconnection and terminal controls: PASSED" <<<"$output"
     grep -Fqx "RUST-OMS-009 002.${release#2.}.0 verified WSS interoperability, TLS negatives, recovery and cleanup: PASSED" <<<"$output"
-    grep -Fqx "RUST_WORKER_REAL_SLEET_JOIN 002.${release#2.}.0 iterations=2000: PASSED" <<<"$output"
+    # libtest prints the marker on the test's own `test ... ` line under
+    # --nocapture, so require it as the line's exact suffix, not a whole line.
+    grep -Eq "(^|test standalone_runtime_joins \.\.\. )RUST_WORKER_REAL_SLEET_JOIN 002\.${release#2.}\.0 iterations=2000: PASSED$" <<<"$output"
     grep -qE '^test result: ok\. 3 passed; 0 failed; 0 ignored;' <<<"$output"
   done
   if [[ -n "${standalone_status:-}" ]]; then exit "$standalone_status"; fi
