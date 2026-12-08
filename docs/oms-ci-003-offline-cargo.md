@@ -47,6 +47,7 @@ identity check also verifies that it is a subset of the workspace lock.
 | Consumer | Before | Now |
 | --- | --- | --- |
 | Task 060 alternating ASCII vertical | Unlocked online | Shared lock, explicit fetch, offline execution |
+| Task 060 synthetic generated codec | Unlocked offline | Shared lock, explicit fetch in comprehensive CI, offline execution |
 | Tasks 061/062/063/066 verticals | Unlocked offline | Shared lock, explicit fetch, offline execution |
 | FileMetadata, DLZ, RDMA external consumers | Unlocked offline | Shared lock, explicit fetch, offline execution |
 | OrdersMetadata external consumer | Own pruned lock, assumed populated cache | Shared pruned lock, explicit fetch, unchanged locked offline checks |
@@ -62,3 +63,10 @@ without dependencies, fetches, then requires a successful locked offline
 execution marker. It also verifies that a planted executable failure cannot
 pass and that Cargo did not rewrite the lock. It uses no pinned UCI inputs,
 broker or mutable registry yank state.
+
+## Hosted admission
+
+Deep CI accepts a manual dispatch at an exact feature-branch commit. This
+does not admit `ada-deep-pack-b`: its two compiler cells are explicitly
+main-only. The branch run cannot count as the complete 14-job campaign.
+That policy and the existing artifact requirements are unchanged.

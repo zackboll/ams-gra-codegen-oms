@@ -1,6 +1,8 @@
 use super::*;
 #[path = "../../../tests/task060_cases.rs"]
 mod corpus;
+#[path = "../../../tests/qualification_cargo.rs"]
+mod qualification_cargo;
 use std::process::Command;
 
 #[test]
@@ -174,10 +176,11 @@ fn generated_group_and_carrier_composes_with_production_service_codec() {
         1,
     );
     let dir = std::env::temp_dir().join(format!("task060-and-codec-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("model.rs"), assembled).unwrap();
-    std::fs::write(dir.join("service_codec.rs"), codec).unwrap();
-    std::fs::write(dir.join("probe.rs"),r#"
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    qualification_cargo::initialize(&repo, &dir);
+    std::fs::write(dir.join("src/model.rs"), assembled).unwrap();
+    std::fs::write(dir.join("src/service_codec.rs"), codec).unwrap();
+    std::fs::write(dir.join("src/main.rs"),r#"
 pub mod model;
 pub mod service_codec;
 use ams_gra_oms_runtime_rust::{CodecError, OmsJsonCodec};
@@ -192,31 +195,9 @@ fn main() {
     }
 }
 "#).unwrap();
-    // Let Cargo resolve a coherent dependency graph rather than picking an
-    // arbitrary rlib from a target directory containing multiple feature builds.
-    let runtime = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../runtime-rust");
-    std::fs::write(
-        dir.join("Cargo.toml"),
-        format!(
-            r#"[package]
-name = "task060-and-generated"
-version = "0.1.0"
-edition = "2021"
-[workspace]
-[[bin]]
-name = "probe"
-path = "probe.rs"
-[dependencies]
-ams-gra-oms-runtime-rust = {{ path = {:?} }}
-serde_json = "1"
-"#,
-            runtime
-        ),
-    )
-    .unwrap();
     let built = Command::new("cargo")
         .current_dir(&dir)
-        .args(["run", "--offline", "--quiet"])
+        .args(["run", "--locked", "--offline", "--quiet"])
         .env("CARGO_TARGET_DIR", dir.join("target"))
         .env("RUSTFLAGS", "-Dwarnings")
         .output()
