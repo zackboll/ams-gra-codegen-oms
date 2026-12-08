@@ -11,13 +11,14 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from oms_lacal import CodecBinding, CodecFailure, CodecRegistry, LacalRuntime, RuntimeConfig
-from support import ROOT, OAM
+from support import ROOT, OAM, corrected_sleet, decoder_peer_control, raw_observer
 
 
 class DateTimeSleetTests(unittest.IsolatedAsyncioTestCase):
     async def test_datetime_delivery_rejection_and_recovery(self):
         binary = os.environ.get('AMS_GRA_SLEET_BIN')
         self.assertTrue(binary and Path(binary).is_file(), 'pinned Sleet mandatory; no skip')
+        corrected = corrected_sleet()
         with TemporaryDirectory(prefix='py009-broker-') as temp:
             path = Path(temp)
             schema = ROOT / 'tests/fixtures/python-datetime/oam.xsd'
@@ -89,9 +90,24 @@ class DateTimeSleetTests(unittest.IsolatedAsyncioTestCase):
                         # Measured pinned Sleet admits this invalid Gregorian
                         # date. Require actual subscriber-side rejection before
                         # typed handler delivery, not a guessed broker verdict.
-                        await publisher._operation('PUB datetime.loop {"DateNotice":' + malformed + '}')
-                        event = await asyncio.wait_for(subscriber.next_event(), 5)
-                        self.assertIs(type(event.error), CodecFailure)
+                        command = 'PUB datetime.loop {"DateNotice":' + malformed + '}'
+                        if corrected:
+                            async with raw_observer(port, 'python-datetime', 'DateNotice', 'datetime.loop') as peer:
+                                await peer.send(command)
+                                response = await asyncio.wait_for(peer.recv(), 5)
+                                self.assertTrue(response.startswith('-ERR Invalid-Message schema validation failed: '
+                                    'FacetViolation { path: "DateNotice.Direct", facet: "lexicalRepresentation"'), response)
+                                recovery = '{"DateNotice":' + c.encode_Payload(value) + '}'
+                                await peer.send('PUB datetime.loop ' + recovery)
+                                self.assertEqual(await asyncio.wait_for(peer.recv(), 5), '+OK')
+                                self.assertEqual(await asyncio.wait_for(peer.recv(), 5), 'MSG witness ' + recovery)
+                                self.assertEqual(await asyncio.wait_for(received.get(), 5), value)
+                            with self.assertRaises(TimeoutError):
+                                await asyncio.wait_for(subscriber.next_event(), .1)
+                        else:
+                            await publisher._operation(command)
+                            event = await asyncio.wait_for(subscriber.next_event(), 5)
+                            self.assertIs(type(event.error), CodecFailure)
                         with self.assertRaisesRegex(c.CodecError, r'\$\.Inherited|\$\.Direct'):
                             c.decode_Payload(malformed)
                         self.assertTrue(received.empty())
@@ -112,7 +128,8 @@ class DateTimeSleetTests(unittest.IsolatedAsyncioTestCase):
                     evidence = log.read()
                     self.assertIn('route PUB message', evidence)
                     self.assertIn('DateNotice', evidence)
-                    print('PY009 BROKER: malformed calendar admitted; generated decoder rejected before handler; subsequent valid delivery', flush=True)
+                    boundary = 'BROKER_REJECTED' if corrected else 'CLIENT_DECODER_REJECTED'
+                    print(f'PY009 {boundary}: malformed calendar; subsequent valid delivery', flush=True)
                 finally:
                     broker.terminate()
                     try:
@@ -120,6 +137,9 @@ class DateTimeSleetTests(unittest.IsolatedAsyncioTestCase):
                     except subprocess.TimeoutExpired:
                         broker.kill()
                         broker.wait(timeout=5)
+            if corrected:
+                await decoder_peer_control(self, registry, api.function_loop.exchange_input.subscribe,
+                                           'DateNotice', 'datetime.loop', [malformed], c.encode_Payload, value)
             leaked = [task for task in asyncio.all_tasks() if task is not asyncio.current_task()
                       and task.get_name().startswith('oms-lacal-') and not task.done()]
             self.assertEqual(leaked, [])

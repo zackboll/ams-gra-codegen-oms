@@ -28,6 +28,7 @@ const TOPICS: [&str; 3] = [LOG, RDMA, RISK];
 const WITNESSES: [&str; 3] = ["wire-log", "wire-rdma", "wire-risk"];
 
 include!("../real_sleet_support/mod.rs");
+include!("../real_sleet_support/attribution.rs");
 include!("../real_sleet_support/connections.rs");
 // Existing independently authored Log/RDMA model inspection and endpoint corpus.
 include!("../real_multimessage_cases/inspect.rs");
@@ -369,6 +370,7 @@ fn single_connection_three_families() {
             live.quiet();
         }
     }
+    let mut decoder_controls: Vec<(usize, Value, String)> = Vec::new();
     for failed in 0..3 {
         let mut body = golden(failed);
         let diagnostic = if failed == 0 {
@@ -379,37 +381,56 @@ fn single_connection_three_families() {
             "Timestamp"
         };
         let document = json!({MESSAGES[failed]: body});
-        live.executor
-            .block_on(raw_publish(&mut live.publisher, TOPICS[failed], &document))
-            .expect("broker-admitted decoder negative");
-        wire(
-            &live.executor,
-            &mut live.observer,
-            WITNESSES[failed],
-            &document,
-        );
-        match live
-            .runtime
-            .recv_event_timeout(WAIT)
-            .expect("decoder event")
-        {
-            RuntimeEvent::SubscriptionDecodeError {
-                sid,
-                message_name,
-                error: MessageDecodeError::Codec(error),
-            } => {
-                assert_eq!(sid, ids[failed]);
-                assert_eq!(message_name, MESSAGES[failed]);
-                assert!(error.to_string().contains(diagnostic), "{error}");
-                assert!(
-                    error
-                        .to_string()
-                        .contains(if failed == 0 { "hexBinary" } else { "DateTime" }),
-                    "{error}"
-                );
-                eprintln!("RUST-OMS-004 {VERSION} decoder-negative {message_name}/{sid}: {error}");
+        let result = live
+            .executor
+            .block_on(raw_publish(&mut live.publisher, TOPICS[failed], &document));
+        if corrected_broker() {
+            let path = if failed == 0 {
+                "Log.MessageData.Data".to_owned()
+            } else {
+                format!("{}.MessageHeader.Timestamp", MESSAGES[failed])
+            };
+            let details = assert_broker_rejected(result, &path, "lexicalRepresentation");
+            assert!(
+                live.executor
+                    .block_on(async { tokio::time::timeout(QUIET, live.observer.recv()).await })
+                    .is_err(),
+                "no rejected MSG"
+            );
+            assert!(live.runtime.recv_event_timeout(QUIET).is_none(), "no decoder event");
+            eprintln!("RUST-OMS-004 {VERSION} {}: BROKER_REJECTED: {details}", MESSAGES[failed]);
+            decoder_controls.push((failed, body.clone(), diagnostic.to_owned()));
+        } else {
+            result.expect("broker-admitted decoder negative");
+            wire(
+                &live.executor,
+                &mut live.observer,
+                WITNESSES[failed],
+                &document,
+            );
+            match live
+                .runtime
+                .recv_event_timeout(WAIT)
+                .expect("decoder event")
+            {
+                RuntimeEvent::SubscriptionDecodeError {
+                    sid,
+                    message_name,
+                    error: MessageDecodeError::Codec(error),
+                } => {
+                    assert_eq!(sid, ids[failed]);
+                    assert_eq!(message_name, MESSAGES[failed]);
+                    assert!(error.to_string().contains(diagnostic), "{error}");
+                    assert!(
+                        error
+                            .to_string()
+                            .contains(if failed == 0 { "hexBinary" } else { "DateTime" }),
+                        "{error}"
+                    );
+                    eprintln!("RUST-OMS-004 {VERSION} decoder-negative {message_name}/{sid}: {error}");
+                }
+                other => panic!("wrong failure boundary: {other:?}"),
             }
-            other => panic!("wrong failure boundary: {other:?}"),
         }
         live.quiet();
         // BOTH unaffected families first, then recovery of the failed family.
@@ -519,6 +540,59 @@ fn single_connection_three_families() {
     drop(executor);
     assert_eq!(connections(&url), 0);
     server.shutdown();
+    if corrected_broker() {
+        assert_eq!(decoder_controls.len(), 3, "every former decoder negative is preserved");
+        for (family, body, diagnostic) in decoder_controls {
+            let invalid = vec![(MESSAGES[family].to_owned(), body, diagnostic)];
+            match family {
+                0 => independent_decoder_control(
+                    "RUST-OMS-004",
+                    MESSAGES[0],
+                    TOPICS[0],
+                    |runtime, tx| {
+                        log::exchange_receive::subscribe(runtime, move |v: &m::LogMT| {
+                            tx.send(v.clone()).unwrap();
+                        })
+                        .unwrap()
+                    },
+                    invalid,
+                    &log_golden(),
+                    |value| inspect_log(value),
+                ),
+                1 => independent_decoder_control(
+                    "RUST-OMS-004",
+                    MESSAGES[1],
+                    TOPICS[1],
+                    |runtime, tx| {
+                        rdma::exchange_receive::subscribe(runtime, move |v: &m::RDMAInitializeSetupMT| {
+                            tx.send(v.clone()).unwrap();
+                        })
+                        .unwrap()
+                    },
+                    invalid,
+                    &rdma_golden(),
+                    |value| inspect_rdma(value, &rdma_golden()),
+                ),
+                _ => independent_decoder_control(
+                    "RUST-OMS-004",
+                    MESSAGES[2],
+                    TOPICS[2],
+                    |runtime, tx| {
+                        risk::exchange_receive::subscribe(
+                            runtime,
+                            move |v: &m::SurvivabilityRiskLevelMT| {
+                                tx.send(v.clone()).unwrap();
+                            },
+                        )
+                        .unwrap()
+                    },
+                    invalid,
+                    &risk_golden(),
+                    |value| inspect_risk(value, &risk_golden()),
+                ),
+            }
+        }
+    }
     // Actual join is additionally proved by the existing TLS-barrier lifecycle
     // regression, not a racy immediate /proc/self/task disappearance assertion.
     eprintln!("RUST-OMS-004 {VERSION} SINGLE CONNECTION AND ISOLATION: PASSED");

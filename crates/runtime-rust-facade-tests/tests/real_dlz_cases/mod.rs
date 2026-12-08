@@ -16,6 +16,7 @@ const TOPIC: &str = "task098-dlz";
 const MESSAGE: &str = "DLZ";
 
 include!("../real_sleet_support/mod.rs");
+include!("../real_sleet_support/attribution.rs");
 
 fn golden() -> Value {
     serde_json::from_str(GOLDEN).expect("unchanged Task101 independently authored fixture")
@@ -396,9 +397,23 @@ fn pinned_sleet_roundtrip_and_recovery() {
         "UnknownGlobalElement",
         false,
     ));
+    let corrected = corrected_broker();
+    let mut decoder_controls = Vec::new();
     for (name, document, diagnostic, decoder) in cases {
         let result = executor.block_on(raw_publish(&mut publisher, TOPIC, &document));
-        if decoder {
+        if decoder && corrected {
+            let details = assert_broker_rejected(
+                result,
+                "DLZ.MessageData.DLZ_Data.TimeOfIntercept",
+                "lexicalRepresentation",
+            );
+            executor.block_on(async {
+                assert!(tokio::time::timeout(QUIET, observer.recv()).await.is_err(), "no rejected MSG");
+            });
+            assert!(runtime.recv_event_timeout(QUIET).is_none(), "no decoder event for undelivered input");
+            eprintln!("RUST-OMS-006 {VERSION} {name}: BROKER_REJECTED: {details}");
+            decoder_controls.push((name.clone(), document[MESSAGE].clone(), diagnostic.to_owned()));
+        } else if decoder {
             result.expect("pinned broker admits not-a-timeZ; model must still reject");
             assert_eq!(
                 receive_wire(&mut observer),
@@ -447,6 +462,23 @@ fn pinned_sleet_roundtrip_and_recovery() {
             &golden(),
         );
         assert!(runtime.try_recv_event().is_none());
+    }
+    if corrected {
+        assert_eq!(decoder_controls.len(), 1, "the former decoder negative is preserved");
+        independent_decoder_control(
+            "RUST-OMS-006",
+            MESSAGE,
+            TOPIC,
+            |runtime, tx| {
+                svc::exchange_e::subscribe(runtime, move |value: &m::DLZMT| {
+                    tx.send(value.clone()).unwrap();
+                })
+                .unwrap()
+            },
+            decoder_controls,
+            &golden(),
+            |value| inspect(value, "full", &golden()),
+        );
     }
     let denied = executor
         .block_on(raw_publish(

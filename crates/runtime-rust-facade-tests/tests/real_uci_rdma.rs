@@ -1,5 +1,8 @@
 //! Authentic version-separated RDMA consumers; only production-generated codecs.
 
+#[cfg(any(ams_gra_real_uci_rdma25, ams_gra_real_uci_rdma26))]
+mod common;
+
 #[cfg(ams_gra_real_uci_rdma25)]
 mod uci25 {
     use ams_gra_oms_runtime_rust_facade_tests::real_uci_rdma25 as generated;

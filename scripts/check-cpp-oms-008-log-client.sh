@@ -33,7 +33,7 @@ SLEET_TREE=7e705f4eb5f658957bd414b4abc8207311f3c1e4
 # CPP-OMS-014 (test-only): the production pin above stays the default. Another
 # broker is used only when explicitly and exactly identified; the existing
 # revision, tree and clean-source checks below then apply to that identity.
-if [[ -n "${AMS_GRA_QUALIFICATION_BROKER:-}" ]]; then
+if [[ -n "${!AMS_GRA_QUALIFICATION_BROKER@}" ]]; then
   qualification_broker="$(python3 "$(dirname "${BASH_SOURCE[0]}")/qualification_broker.py" shell)"
   eval "$qualification_broker"
 fi
@@ -49,13 +49,18 @@ root26="${AMS_GRA_UCI_2_6_ROOT:-}"
 checkout="${2:-$scratch/sleet}"
 if [[ ! -d "$checkout/.git" ]]; then
   git clone --quiet "$SLEET_REPO" "$checkout"
+  git -C "$checkout" checkout --quiet --detach "$SLEET_REV"
 fi
+if [[ -n "${qualification_broker:-}" ]]; then
+  sleet_bin="$(python3 scripts/qualification_broker.py "$AMS_GRA_QUALIFICATION_BROKER" "$checkout" "$checkout/target" --installed --path-only)"
+else
 git -C "$checkout" checkout --quiet --detach "$SLEET_REV"
 [[ "$(git -C "$checkout" rev-parse HEAD)" == "$SLEET_REV" ]]
 [[ "$(git -C "$checkout" rev-parse 'HEAD^{tree}')" == "$SLEET_TREE" ]]
 [[ -z "$(git -C "$checkout" status --porcelain)" ]] || { echo "Sleet checkout is modified" >&2; exit 1; }
 (cd "$checkout" && cargo build --release --locked -p sleet)
 sleet_bin="$checkout/target/release/sleet"
+fi
 echo "Sleet $SLEET_REV (tree $SLEET_TREE) clean; $(cd "$checkout" && rustc --version); binary sha256 $(sha256sum "$sleet_bin" | cut -d' ' -f1)"
 
 cli="${AMS_GRA_CLI:-}"
@@ -205,17 +210,26 @@ for release in $releases; do
     expect_line "$app_out" "^RECEIVED Log #$n severity=$sev classification=U schema=$schema header-timestamp=2026-01-02T03:04:05Z log-timestamp=2026-01-02T03:05:0${n}Z system=12345678-1234-1234-8234-123456789abc" "typed #$n"
   done
   expect_line "$app_out" '^RECEIVED Log #1 .* service=550e8400-e29b-41d4-a716-446655440108 subsystem=550e8400-e29b-41d4-a716-446655440208$' "typed identity"
-  expect_line "$app_out" '^DECODE-ERROR Log rejected by the client: codec path=LogMT\.MessageData\.Data ' "decoder rejection"
+  decoder_errors=1
+  observed_plan=v1,v2,decoder-bad,v3,v4,v5
+  if [[ -n "${qualification_broker:-}" && "$AMS_GRA_QUALIFICATION_BROKER" != baseline ]]; then
+    decoder_errors=0
+    observed_plan=v1,v2,v3,v4,v5
+    refuse_line "$app_out" '^DECODE-ERROR ' "no decoder event for broker-rejected input"
+    expect_line "$cell/publisher.out" '^PUB decoder-bad -> -ERR Invalid-Message schema validation failed: FacetViolation \{ path: "Log\.MessageData\.Data", facet: "lexicalRepresentation"' "broker rejects malformed hexBinary"
+  else
+    expect_line "$app_out" '^DECODE-ERROR Log rejected by the client: codec path=LogMT\.MessageData\.Data ' "decoder rejection"
+    expect_line "$cell/publisher.out" '^PUB decoder-bad -> \+OK$' "decoder-bad admitted by Sleet"
+  fi
   expect_line "$app_out" '^STOP max-messages=5 reached$' "bound"
   expect_line "$app_out" '^UNSUBSCRIBED sid=sub-1 acknowledged by the broker \(\+OK\)$' "UNSUB"
-  expect_line "$app_out" '^CLOSED close=ok callbacks=5 callbacks-after-unsubscribe=0 .* delivered=5 decode-errors=1 .* runtime-threads=0 .* resources-released=yes$' "close"
+  expect_line "$app_out" "^CLOSED close=ok callbacks=5 callbacks-after-unsubscribe=0 .* delivered=5 decode-errors=$decoder_errors .* runtime-threads=0 .* resources-released=yes$" "close"
   refuse_line "$app_out" 'Task093|Independent real Log|0080FF|NATO|"000"' "no raw Log text or rejected content"
-  expect_line "$cell/publisher.out" '^PUB decoder-bad -> \+OK$' "decoder-bad admitted by Sleet"
   expect_line "$cell/publisher.out" '^PUB broker-bad -> -ERR Invalid-Message .*Severity' "broker rejection"
   expect_line "$cell/publisher.out" '^PUB logmt -> -ERR Invalid-Message .*LogMT' "LogMT global element rejected"
   kill "$observer_pid" 2>/dev/null || true; wait "$observer_pid" 2>/dev/null || true
   # The independent observer saw exactly the admitted documents, byte for byte, in order.
-  "${wire[@]}" render "$schema" v1,v2,decoder-bad,v3,v4,v5 >"$cell/expected.jsonl"
+  "${wire[@]}" render "$schema" "$observed_plan" >"$cell/expected.jsonl"
   cmp -s "$cell/expected.jsonl" "$cell/observed.jsonl" \
     || { diff "$cell/expected.jsonl" "$cell/observed.jsonl" | head -5 >&2; fail "observed MSG text differs from the published documents"; }
   # Sleet's own record of the application's connection (span service_id=cpp-uci-client).
@@ -224,7 +238,7 @@ for release in $releases; do
   [[ "$(app_sleet_lines 'subscription removed sid=sub-1')" == 1 ]] || fail "Sleet: UNSUB"
   for ((i = 0; i < 100; i++)); do [[ "$(app_sleet_lines 'disconnected')" == 1 ]] && break; sleep 0.05; done
   [[ "$(app_sleet_lines 'disconnected')" == 1 ]] || fail "Sleet: disconnect"
-  echo "  typed: 5 RECEIVED, 1 DECODE-ERROR, 2 broker -ERR, observer MSG=6 byte-exact, Sleet INIT/SUB/UNSUB/disconnect, close clean"
+  echo "  typed: 5 RECEIVED, $decoder_errors DECODE-ERROR, $((3 - decoder_errors)) broker -ERR, observer MSG=$((5 + decoder_errors)) byte-exact, Sleet INIT/SUB/UNSUB/disconnect, close clean"
 
   # ---- B. duration bound with no traffic ------------------------------------------------
   start_app duration --url "$sleet_url" --service-id cpp-uci-client --duration-seconds 1 --max-messages 3

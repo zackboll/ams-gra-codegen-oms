@@ -13,12 +13,14 @@ import unittest
 sys.dont_write_bytecode = True
 from owned_qualification import ROOT, digest, python_fixtures, python_ids
 from task101_evidence import PINS, INCLUDES, REV, TREE
+import qualification_broker
 
 
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in ('fast', 'uci', 'sleet'):
         raise ValueError('expected fixed Python qualification mode')
     mode = sys.argv[1]
+    selection = qualification_broker.requested() if mode == 'sleet' else None
     version = '.'.join(map(str, sys.version_info[:2]))
     policy = 'optimized' if sys.flags.optimize == 1 else 'normal'
     output = Path(os.environ['RUNNER_TEMP']) / ('ci004-python-' + mode) / (version + '-' + policy)
@@ -46,7 +48,7 @@ def main():
                     interpreter_sha256=digest(Path(sys.executable).read_bytes()),
                     generator_sha256=digest(generator.read_bytes()))
     if mode in ('uci', 'sleet'):
-        releases = ('25', '26') if mode == 'uci' else ('25',)
+        releases = ('25', '26') if mode == 'uci' or selection else ('25',)
         for release in releases:
             schema = Path(os.environ['AMS_GRA_UCI_2_' + release[-1] + '_ROOT'])
             if (digest(schema.read_bytes()) != PINS[release] or
@@ -54,7 +56,14 @@ def main():
                 raise ValueError('wrong Python pinned UCI source/include')
         identity['uci_roots'] = {r: PINS[r] for r in releases}
         identity['uci_includes'] = {r: INCLUDES[r] for r in releases}
-    if mode == 'sleet':
+    if selection:
+        selected_binary = Path(os.environ['AMS_GRA_SLEET_BIN'])
+        broker = qualification_broker.verify_installed(selection[0], selected_binary)
+        identity.update(sleet_revision=broker['revision'], sleet_tree=broker['tree'],
+                        sleet_binary_sha256=broker['executable_sha256'],
+                        sleet_repository=broker['repository'], sleet_lock_sha256=broker['lock_sha256'],
+                        sleet_selection=selection[0], sleet_compiler=broker['compiler'])
+    elif mode == 'sleet':
         binary = Path(os.environ['AMS_GRA_SLEET_BIN']).resolve()
         checkout = binary.parents[2]
         if (subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD', 'HEAD^{tree}'],
@@ -80,6 +89,8 @@ def main():
         raise ValueError('incomplete Python execution: ' + json.dumps(execution))
     if any(digest((ROOT / p).read_bytes()) != h for p, h in hashes.items()):
         raise ValueError('Python inputs changed during execution')
+    if selection and qualification_broker.verify_installed(selection[0], selected_binary) != broker:
+        raise ValueError('selected Sleet changed during Python execution')
     if (subprocess.check_output(['git', 'rev-parse', 'HEAD', 'HEAD^{tree}'], cwd=ROOT, text=True).splitlines() != source or
             subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT) or
             digest(generator.read_bytes()) != identity['generator_sha256']):

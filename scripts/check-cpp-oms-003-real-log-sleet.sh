@@ -30,7 +30,7 @@ SLEET_TREE=7e705f4eb5f658957bd414b4abc8207311f3c1e4
 # CPP-OMS-014 (test-only): the production pin above stays the default. Another
 # broker is used only when explicitly and exactly identified; the existing
 # revision, tree and clean-source checks below then apply to that identity.
-if [[ -n "${AMS_GRA_QUALIFICATION_BROKER:-}" ]]; then
+if [[ -n "${!AMS_GRA_QUALIFICATION_BROKER@}" ]]; then
   qualification_broker="$(python3 "$(dirname "${BASH_SOURCE[0]}")/qualification_broker.py" shell)"
   eval "$qualification_broker"
 fi
@@ -67,13 +67,18 @@ echo "pinned UCI roots and SecurityMarkings verified"
 checkout="${2:-$scratch/sleet}"
 if [[ ! -d "$checkout/.git" ]]; then
   git clone --quiet "$SLEET_REPO" "$checkout"
+  git -C "$checkout" checkout --quiet --detach "$SLEET_REV"
 fi
+if [[ -n "${qualification_broker:-}" ]]; then
+  sleet_bin="$(python3 scripts/qualification_broker.py "$AMS_GRA_QUALIFICATION_BROKER" "$checkout" "$checkout/target" --installed --path-only)"
+else
 git -C "$checkout" checkout --quiet --detach "$SLEET_REV"
 [[ "$(git -C "$checkout" rev-parse HEAD)" == "$SLEET_REV" ]]
 [[ "$(git -C "$checkout" rev-parse 'HEAD^{tree}')" == "$SLEET_TREE" ]]
 [[ -z "$(git -C "$checkout" status --porcelain)" ]] || { echo "Sleet checkout is modified" >&2; exit 1; }
 (cd "$checkout" && cargo build --release --locked -p sleet)
 sleet_bin="$checkout/target/release/sleet"
+fi
 echo "Sleet $SLEET_REV (tree $SLEET_TREE) clean; built with $(cd "$checkout" && rustc --version)"
 
 # ---- 3. production readiness and generation ------------------------------------------

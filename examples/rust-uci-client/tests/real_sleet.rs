@@ -391,9 +391,52 @@ mod support {
                 malformed["MessageData"]["DLZ_Data"][field] = json!("not-a-timeZ");
             }
             let document = json!({name: malformed});
-            executor
-                .block_on(raw_publish(&mut decoder_publisher, topic, &document))
-                .unwrap();
+            let result = executor.block_on(raw_publish(&mut decoder_publisher, topic, &document));
+            // CPP-OMS-014R2: boundary chosen from the verified broker identity.
+            if std::env::var("AMS_GRA_QUALIFICATION_BROKER").as_deref() == Ok("corrected-53393423")
+            {
+                let error = result.expect_err("BROKER_REJECTED by the corrected broker");
+                let ClientError::Server {
+                    error: code,
+                    details,
+                } = &error
+                else {
+                    panic!("wrong rejection boundary: {error}");
+                };
+                assert_eq!(code.to_string(), "Invalid-Message");
+                let path = if name == "Log" {
+                    "Log.MessageData.Data"
+                } else {
+                    "DLZ.MessageData.DLZ_Data.TimeOfIntercept"
+                };
+                assert!(
+                    details.as_deref().unwrap_or_default().starts_with(&format!(
+                        "schema validation failed: FacetViolation {{ path: \"{path}\", facet: \"lexicalRepresentation\""
+                    )),
+                    "{error}"
+                );
+                assert!(
+                    executor
+                        .block_on(async {
+                            tokio::time::timeout(QUIET, decoder_publisher.recv()).await
+                        })
+                        .is_err(),
+                    "no independent observer MSG"
+                );
+                decoder.finish(true);
+                assert!(!decoder.output.contains("SubscriptionDecodeError"));
+                assert_eq!(decoder.output.matches("RECEIVED ").count(), 1);
+                assert!(!decoder.output.contains("RECONNECT_ATTEMPT"));
+                decoder.assert_cleanup();
+                eprintln!(
+                    "RUST-OMS-007 {VERSION} {name}: BROKER_REJECTED; no observer MSG, no decoder event; cleanup verified"
+                );
+                drop(decoder_publisher);
+                server.shutdown();
+                drop(server);
+                continue;
+            }
+            result.unwrap();
             let observed = executor.block_on(async {
                 tokio::time::timeout(WAIT, decoder_publisher.recv())
                     .await
@@ -631,6 +674,11 @@ fn standalone_real_sleet() {
     support::reconnection();
     support::wss();
     support::file_metadata_acceptance();
+}
+
+#[test]
+#[ignore = "requires unmodified pinned Sleet; run via scripts/run-real-sleet-test.sh"]
+fn standalone_runtime_joins() {
     support::repeated_runtime_joins();
 }
 

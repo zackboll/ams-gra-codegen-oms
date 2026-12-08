@@ -22,6 +22,12 @@ class RustSleetLifecycle(unittest.TestCase):
         # Every original command remains in order; timing wrappers are transparent.
         after = re.sub(r'qualification_stage "[^"\n]+" ', '', after)
         after = after.replace('qualification_stage py005 ', '')
+        after = after.replace('if (( status != 0 )); then standalone_status=${standalone_status:-$status}; continue; fi',
+                              'if (( status != 0 )); then exit "$status"; fi')
+        after = after.replace('^test result: ok\\. 3 passed; 0 failed; 0 ignored;',
+                              '^test result: ok\\. 2 passed; 0 failed; 0 ignored;')
+        after = after.replace('^test result: ok\\. 7 passed; 0 failed; 0 ignored;',
+                              '^test result: ok\\. 5 passed; 0 failed; 0 ignored;', 1)
         index = 0
         for line in before.splitlines():
             if not line.strip():
@@ -32,6 +38,13 @@ class RustSleetLifecycle(unittest.TestCase):
         self.assertEqual(re.findall(r'--test [a-z_]+', before),
                          re.findall(r'--test [a-z_]+', after))
         self.assertIn('bash "$ROOT/scripts/check-rust-task-workers.sh"', after)
+
+    def test_join_campaign_is_a_separate_required_test(self):
+        source = (ROOT / 'examples/rust-uci-client/tests/real_sleet.rs').read_text()
+        self.assertIn('fn standalone_runtime_joins() {\n    support::repeated_runtime_joins();', source)
+        self.assertNotIn('repeated_runtime_joins', source.split('fn standalone_runtime_joins')[0])
+        runner = (ROOT / 'scripts/run-real-sleet-test.sh').read_text()
+        self.assertIn('RUST_WORKER_REAL_SLEET_JOIN 002.${release#2.}.0 iterations=2000: PASSED', runner)
 
     def test_stable_flags_preserve_same_complete_build_admission(self):
         runner = (ROOT / 'scripts/run-real-sleet-test.sh').read_text()

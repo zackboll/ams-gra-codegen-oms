@@ -375,10 +375,13 @@ TEST_CASE(pinned_sleet_float64_roundtrip_rejections_and_recovery) {
         {"missing Latitude", R"("Latitude":1.5707963267948966,)", "", false, "Latitude"},
     };
     std::uint64_t decode_errors = 0;
+    const char* profile = std::getenv("AMS_GRA_QUALIFICATION_BROKER");
+    const bool validates_bounds = profile != nullptr &&
+        (std::string(profile) == "corrected-53393423" || std::string(profile) == "candidate");
     for (const Bad& item : bad) {
         const std::string document = envelope(pr::with(pr::kFull, item.from, item.to));
         const std::string status = publisher.command("PUB " + kTopic + " " + document);
-        if (item.sleet_delivers) {
+        if (item.sleet_delivers && !validates_bounds) {
             CHECK_EQ(status, std::string("+OK"));
             CHECK_EQ(observe(), document);  // the MSG really crossed Sleet
             auto event = runtime.poll_event(kWait);
@@ -395,7 +398,14 @@ TEST_CASE(pinned_sleet_float64_roundtrip_rejections_and_recovery) {
             }
         } else {
             CHECK(status.rfind("-ERR Invalid-Message", 0) == 0);
-            CHECK(status.find(item.diagnostic) != std::string::npos);
+            if (item.sleet_delivers) {
+                const std::string path = "PositionReport" + item.diagnostic.substr(std::string("PositionReportMT").size());
+                const char* facet = item.name == "Latitude Infinity" || item.name == "WanderAngle Infinity"
+                    ? "maxInclusive" : "minInclusive";
+                CHECK(status.find("FacetViolation { path: \"" + path + "\", facet: \"" + facet + "\"") != std::string::npos);
+            } else {
+                CHECK(status.find(item.diagnostic) != std::string::npos);
+            }
             CHECK(!observer.receive(kQuiet).has_value());
             CHECK(!runtime.poll_event(kQuiet).has_value());
             say(item.name + ": Sleet rejected: " + status.substr(0, 150));
@@ -450,7 +460,7 @@ TEST_CASE(pinned_sleet_float64_roundtrip_rejections_and_recovery) {
     // 3 typed + 2 raw + one recovery per malformed case (15 + wrong element) + runtime-level.
     CHECK_EQ(stats.delivered, 3U + 2U + bad.size() + 1U + 1U);
     CHECK_EQ(stats.decode_errors, decode_errors);
-    CHECK_EQ(decode_errors, 5U);
+    CHECK_EQ(decode_errors, validates_bounds ? 0U : 5U);
     CHECK_EQ(stats.unknown_subscription, 0U);
     CHECK_EQ(stats.handler_exceptions, 0U);
     say("SLEET AND RECOVERY: PASSED");

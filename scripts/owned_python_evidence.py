@@ -1,9 +1,16 @@
 """Reconstruct Python registrations without importing or executing task code."""
 from owned_qualification import ROOT, digest, document, python_fixtures, python_ids
 from task101_evidence import PINS, INCLUDES, REV, TREE
+import qualification_broker
 
 
-def verify_bundle(files, mode, versions, sha, tree, run_id, attempt, root=ROOT):
+def verify_bundle(files, mode, versions, sha, tree, run_id, attempt, root=ROOT, *, broker_build=None):
+    if broker_build is not None:
+        selection = broker_build['selection']
+        if (mode != 'sleet' or set(versions) != {'3.11', '3.13'}
+                or tuple(broker_build[k] for k in ('repository', 'revision', 'tree', 'lock_sha256'))
+                != qualification_broker.PINS[selection]):
+            raise ValueError('wrong Python qualification broker or incomplete interpreter matrix')
     sources = sorted((root / 'python/qualification' / mode).glob('test_*.py'))
     fixtures = [r for r in python_fixtures(root) if r['mode'] == mode]
     hashes = {p.relative_to(root).as_posix(): digest(p.read_bytes()) for p in sources}
@@ -28,11 +35,19 @@ def verify_bundle(files, mode, versions, sha, tree, run_id, attempt, root=ROOT):
                    for k in ('interpreter_sha256', 'generator_sha256')):
                 raise ValueError('missing Python generator/interpreter identity')
             if mode in ('uci', 'sleet'):
-                releases = ('25', '26') if mode == 'uci' else ('25',)
+                releases = ('25', '26') if mode == 'uci' or broker_build else ('25',)
                 if (identity.get('uci_roots') != {r: PINS[r] for r in releases} or
                         identity.get('uci_includes') != {r: INCLUDES[r] for r in releases}):
                     raise ValueError('wrong Python pinned UCI identity')
-            if mode == 'sleet' and (identity.get('sleet_revision') != REV or identity.get('sleet_tree') != TREE or
+            if broker_build is not None:
+                wanted = dict(sleet_selection=selection, sleet_repository=broker_build['repository'],
+                              sleet_revision=broker_build['revision'], sleet_tree=broker_build['tree'],
+                              sleet_lock_sha256=broker_build['lock_sha256'], sleet_compiler=broker_build['compiler'],
+                              sleet_binary_sha256=broker_build['executable_sha256'])
+                if any(identity.get(k) != v for k, v in wanted.items()):
+                    raise ValueError('wrong selected Python Sleet build identity')
+            elif mode == 'sleet' and (identity.get('sleet_selection') is not None or
+                    identity.get('sleet_revision') != REV or identity.get('sleet_tree') != TREE or
                     not re.fullmatch('[0-9a-f]{64}', identity.get('sleet_binary_sha256', ''))):
                 raise ValueError('wrong Python pinned Sleet identity')
             if (result.get('version') != 1 or result['hashes'] != hashes or result['fixtures'] != fixtures or

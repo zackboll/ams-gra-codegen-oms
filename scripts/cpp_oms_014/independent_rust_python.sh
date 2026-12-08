@@ -25,8 +25,9 @@ eval "$selection"
 [[ "$(git -C "$checkout" rev-parse HEAD)" == "$SLEET_REV" ]] || { echo 'wrong broker revision' >&2; exit 2; }
 [[ "$(git -C "$checkout" rev-parse 'HEAD^{tree}')" == "$SLEET_TREE" ]] || { echo 'wrong broker tree' >&2; exit 2; }
 [[ -z "$(git -C "$checkout" status --porcelain)" ]] || { echo 'broker checkout is modified' >&2; exit 2; }
-(cd "$checkout" && CARGO_TARGET_DIR="$checkout/target" cargo build --release --locked -p sleet) || exit 2
-export AMS_GRA_SLEET_BIN="$checkout/target/release/sleet"
+AMS_GRA_SLEET_BIN="$(python3 "$ROOT/scripts/qualification_broker.py" "$AMS_GRA_QUALIFICATION_BROKER" \
+  "$checkout" "$checkout/target" --installed --path-only)" || exit "$?"
+export AMS_GRA_SLEET_BIN
 mkdir "$out" || { echo 'use a new evidence directory: stages keep per-run receipts' >&2; exit 2; }
 { echo "broker $SLEET_REPO $SLEET_REV $SLEET_TREE"; sha256sum "$AMS_GRA_SLEET_BIN"
   echo "oms $(git -C "$ROOT" rev-parse HEAD) $(git -C "$ROOT" rev-parse 'HEAD^{tree}')"
@@ -38,6 +39,7 @@ export CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_OPT_LEVEL=3 CARGO_PROFILE_DEV_OPT_LE
 export RUNNER_TEMP="$out/runner-temp" TMPDIR="$out/runner-temp"
 mkdir -p "$RUNNER_TEMP"
 cd "$ROOT"
+python3 "$ROOT/scripts/qualification_cargo.py" fetch --toolchain 1.95.0 || exit "$?"
 
 stage() { # label command...
   local label="$1" status=0; shift

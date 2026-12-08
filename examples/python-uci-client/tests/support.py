@@ -27,7 +27,7 @@ import python_uci_client as client  # noqa: E402
 
 SLEET_REV = 'e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b'
 SLEET_TREE = '7e705f4eb5f658957bd414b4abc8207311f3c1e4'
-if os.environ.get('AMS_GRA_QUALIFICATION_BROKER'):
+if any(key.startswith('AMS_GRA_QUALIFICATION_BROKER') for key in os.environ):
     # CPP-OMS-014 (test-only): the pin above stays the default. Another broker is
     # used only when explicitly and exactly identified; the clean pinned-checkout
     # check below then applies to that identity.
@@ -192,6 +192,8 @@ def sleet_binary():
     value = os.environ.get('AMS_GRA_SLEET_BIN')
     if not value or not Path(value).is_file():
         raise RuntimeError('AMS_GRA_SLEET_BIN must name the pinned Sleet release binary')
+    if any(key.startswith('AMS_GRA_QUALIFICATION_BROKER') for key in os.environ):
+        qualification_broker.verify_installed(qualification_broker.selected()[0], Path(value))
     binary = Path(value).resolve()
     checkout = binary.parents[2]
     identity = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD',

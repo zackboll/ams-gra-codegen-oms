@@ -16,7 +16,7 @@ SLEET_TREE="7e705f4eb5f658957bd414b4abc8207311f3c1e4"
 # CPP-OMS-014 (test-only): the production pin above stays the default. Another
 # broker is used only when explicitly and exactly identified; the existing
 # revision, tree and clean-source checks below then apply to that identity.
-if [[ -n "${AMS_GRA_QUALIFICATION_BROKER:-}" ]]; then
+if [[ -n "${!AMS_GRA_QUALIFICATION_BROKER@}" ]]; then
   qualification_broker="$(python3 "$(dirname "${BASH_SOURCE[0]}")/qualification_broker.py" shell)"
   eval "$qualification_broker"
 fi
@@ -79,7 +79,14 @@ if [ $# -ge 1 ]; then
 else
   CHECKOUT="$(mktemp -d)/sleet"
   git clone --quiet "$SLEET_REPO" "$CHECKOUT"
+  git -C "$CHECKOUT" checkout --quiet --detach "$SLEET_REV"
 fi
+if [[ -n "${qualification_broker:-}" ]]; then
+  CHECKOUT="$(realpath "$CHECKOUT")"
+  AMS_GRA_SLEET_BIN="$(python3 "$ROOT/scripts/qualification_broker.py" "$AMS_GRA_QUALIFICATION_BROKER" \
+    "$CHECKOUT" "$CHECKOUT/target" --installed --path-only)"
+  export AMS_GRA_SLEET_BIN
+else
 git -C "$CHECKOUT" checkout --quiet --detach "$SLEET_REV"
 test "$(git -C "$CHECKOUT" rev-parse HEAD)" = "$SLEET_REV"
 test "$(git -C "$CHECKOUT" rev-parse 'HEAD^{tree}')" = "$SLEET_TREE"
@@ -90,6 +97,7 @@ test -z "$(git -C "$CHECKOUT" status --porcelain)"
 # at the exported path even when qualification uses an external Cargo target.
 (cd "$CHECKOUT" && CARGO_TARGET_DIR="$CHECKOUT/target" cargo build --release --locked -p sleet)
 export AMS_GRA_SLEET_BIN="$CHECKOUT/target/release/sleet"
+fi
 
 cd "$ROOT"
 if [ -n "${AMS_GRA_UCI_2_5_ROOT:-}" ] && [ -n "${AMS_GRA_UCI_2_6_ROOT:-}" ]; then
@@ -114,9 +122,10 @@ if [ -n "${AMS_GRA_UCI_2_5_ROOT:-}" ] && [ -n "${AMS_GRA_UCI_2_6_ROOT:-}" ]; the
       grep -Fqx "RUST-OMS-012 $version $marker: PASSED" <<<"$output"
     done
     grep -Fqx "EXTERNAL ORDERSMETADATA $version: PASSED" <<<"$output"
+    grep -Fqx "RUST-OMS-012 $version CLIENT_DECODER_REJECTED independent MSG: PASSED" <<<"$output"
   done
   grep -Fqx 'RUST-OMS-012 INDEPENDENT CARGO CONSUMER: PASSED' <<<"$output"
-  grep -qE '^test result: ok\. 5 passed; 0 failed; 0 ignored;' <<<"$output"
+  grep -qE '^test result: ok\. 7 passed; 0 failed; 0 ignored;' <<<"$output"
   grep -qE '^test result: ok\. 1 passed; 0 failed; 0 ignored;' <<<"$output"
   if grep -qE 'SKIPPED|^test result:.*(0 passed|[1-9][0-9]* ignored)' <<<"$output"; then
     echo 'OrdersMetadata qualification must execute without skips' >&2
@@ -152,12 +161,14 @@ if [ "${AMS_GRA_RUST_FILE_METADATA_ONLY:-}" != 1 ] && [ "${AMS_GRA_RUST_DLZ_ONLY
     output="$(cargo +1.95.0 test --locked --manifest-path "$manifest" -- \
       --include-ignored --nocapture --test-threads=1 2>&1)" || status=$?
     printf '%s\n' "$output"
-    if (( status != 0 )); then exit "$status"; fi
+    if (( status != 0 )); then standalone_status=${standalone_status:-$status}; continue; fi
     grep -Fqx "RUST-OMS-007 002.${release#2.}.0 standalone four-message typed/external/OWP/error/unsubscribe/process cleanup: PASSED" <<<"$output"
     grep -Fqx "RUST-OMS-008 002.${release#2.}.0 bounded reconnection and terminal controls: PASSED" <<<"$output"
     grep -Fqx "RUST-OMS-009 002.${release#2.}.0 verified WSS interoperability, TLS negatives, recovery and cleanup: PASSED" <<<"$output"
-    grep -qE '^test result: ok\. 2 passed; 0 failed; 0 ignored;' <<<"$output"
+    grep -Fqx "RUST_WORKER_REAL_SLEET_JOIN 002.${release#2.}.0 iterations=2000: PASSED" <<<"$output"
+    grep -qE '^test result: ok\. 3 passed; 0 failed; 0 ignored;' <<<"$output"
   done
+  if [[ -n "${standalone_status:-}" ]]; then exit "$standalone_status"; fi
 fi
 if [ "${AMS_GRA_RUST_CLIENT_ONLY:-}" = 1 ]; then
   echo "RUST-OMS-009 real pinned Sleet ($SLEET_REV): PASSED"

@@ -25,11 +25,10 @@ SHUTDOWN_WAIT = 5.0
 
 def broker_behaviour(name):
     """CPP-OMS-014: explicit corrected-broker expectation; the pinned broker stays the default."""
-    if not os.environ.get("AMS_GRA_QUALIFICATION_BROKER"):
-        return False
     sys.path.insert(0, str(ROOT / "scripts"))
     import qualification_broker
-    return qualification_broker.BEHAVIOUR[qualification_broker.selected()[0]][name]
+    request = qualification_broker.requested()
+    return request is not None and qualification_broker.BEHAVIOUR[request[0]][name]
 
 
 def finish_tls(peer, info, shutdown):

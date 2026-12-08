@@ -247,7 +247,8 @@ def campaign(port, schema, element, topic, sentinel, cases):
         for group, label, expected, source, document in cases:
             command = 'PUB ' + topic + ' ' + (document if isinstance(document, str) else json.dumps({element: document}))
             response = publisher.command(command)
-            if publisher.command(marker) != '+OK':
+            recovery_response = publisher.command(marker)
+            if recovery_response != '+OK':
                 raise RuntimeError('valid sentinel rejected after ' + label)
             deliveries = []
             while True:
@@ -262,6 +263,8 @@ def campaign(port, schema, element, topic, sentinel, cases):
                              expectation_source=source, command=command, response=response, observed=observed,
                              observer_messages=len(deliveries),
                              observer_byte_exact=bool(deliveries) and deliveries[0] == 'MSG probe-1 ' + command.split(' ', 2)[2],
+                             observer_deliveries=deliveries,
+                             recovery=dict(command=marker, response=recovery_response, delivery=message),
                              recovered_on_original_subscription=True))
         if observer.command('UNSUB probe-1') != '+OK':
             raise RuntimeError('observer UNSUB rejected')
@@ -440,7 +443,8 @@ def close_cases(port, schema, document, log):
     # independent observer and publisher keep using the broker afterwards.
     observer = connect(port, schema, OBSERVER)
     try:
-        assert observer.command('SUB witness-1 FileMetadata file.metadata') == '+OK'
+        if observer.command('SUB witness-1 FileMetadata file.metadata') != '+OK':
+            raise RuntimeError('witness SUB rejected')
         row = close_case(port, schema, 'normal-1000-with-active-subscription', struct.pack('!H', 1000), subscribe=True)
         publisher = connect(port, schema, PUBLISHER)
         try:
@@ -492,14 +496,22 @@ def run(args):
     with Broker(binary, out / 'python-datetime', FIXTURES / 'python-datetime/oam.xsd', '002.5.0', ['datetime.loop']) as broker:
         sentinel, cases = datetime_cases()
         rows += campaign(broker.port, '002.5.0', 'DateNotice', 'datetime.loop', sentinel, cases)
-    result = dict(task='CPP-OMS-014', broker=identity, schemas=schemas,
-                  oms_commit=subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
+    commit, tree = subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD', 'HEAD^{tree}'],
+                                          text=True).splitlines()
+    result = dict(task='CPP-OMS-014R2', broker=identity, schemas=schemas, oms_commit=commit, oms_tree=tree,
                   scope='limited lexical-profile campaign; not a general XSD conformance claim', rows=rows)
     (out / 'admission.json').write_text(json.dumps(result, indent=1, ensure_ascii=True) + '\n')
     admission = [row for row in rows if 'expected' in row]
     print(f"{args.selection} {identity['revision']}: {len(admission)} admission cases, "
           f"{sum(row['expected'] != row['observed'] for row in admission)} differ from the OMS expectation; "
           f"{len(rows) - len(admission)} Close cases; evidence {out / 'admission.json'}")
+    if args.selection != 'candidate':  # Historical CPP-OMS-014 profile stays diagnostic.
+        from admission_acceptance import verify
+        errors = verify(result, args.selection)
+        (out / 'acceptance.json').write_text(json.dumps(dict(passed=not errors, errors=errors), indent=2) + '\n')
+        if errors:
+            raise SystemExit('\n'.join(errors))
+        print(f'CPP-OMS-014R2 {args.selection}: 400 admission and 8 Close expectations verified')
 
 
 def compare(args):
