@@ -344,9 +344,15 @@ fn pinned_sleet_roundtrip_and_recovery() {
             serde_json::from_str::<Value>(&message.payload).unwrap()
         })
     };
+    // CPP-OMS-014R2: the original pin applies `.+Z` to the uncollapsed string
+    // and rejects XML-whitespace padding (recorded baseline control). The
+    // reviewed corrected profile collapses first, as XSD whitespace=collapse
+    // requires (admission gate group D, padded-time rows: ACCEPT), so the raw
+    // padded document is ACCEPTED_AND_DELIVERED byte-identically.
+    let corrected = corrected_broker();
     for (name, body, expected) in positives() {
         let result = executor.block_on(raw_publish(&mut publisher, TOPIC, &json!({MESSAGE: body})));
-        if name == "boundary-0" {
+        if name == "boundary-0" && !corrected {
             // Pinned Sleet applies .+Z to the uncollapsed string. The checked
             // model correctly collapses XML whitespace before publication.
             let error = result.expect_err("broker rejects unnormalized surrounding whitespace");
@@ -366,6 +372,11 @@ fn pinned_sleet_roundtrip_and_recovery() {
             assert_eq!(wire, json!({MESSAGE: body}));
             inspect(&decode(&wire[MESSAGE]), &name, &expected);
             inspect(&seen.recv_timeout(WAIT).unwrap(), &name, &expected);
+            if name == "boundary-0" {
+                eprintln!(
+                    "RUST-OMS-006 {VERSION} raw whitespace: ACCEPTED_AND_DELIVERED byte-identical; typed value collapsed"
+                );
+            }
         }
         svc::exchange_publish::publish(&mut runtime, &typed(&name, &body)).unwrap();
         let wire = receive_wire(&mut observer);
@@ -397,7 +408,6 @@ fn pinned_sleet_roundtrip_and_recovery() {
         "UnknownGlobalElement",
         false,
     ));
-    let corrected = corrected_broker();
     let mut decoder_controls = Vec::new();
     for (name, document, diagnostic, decoder) in cases {
         let result = executor.block_on(raw_publish(&mut publisher, TOPIC, &document));
