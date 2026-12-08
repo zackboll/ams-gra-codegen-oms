@@ -63,6 +63,9 @@ jobs:
       - name: Rust smoke
         if: steps.route.outputs.rust == 'true'
         run: python3 scripts/pr_smoke.py run rust
+      - name: Standalone Cargo dependency preparation smoke
+        if: steps.route.outputs.rust == 'true'
+        run: python3 scripts/check-qualification-cargo.py
       - name: Ada smoke
         if: steps.route.outputs.ada == 'true'
         run: python3 scripts/pr_smoke.py run ada

@@ -7,6 +7,8 @@ use ams_gra_oms_codegen_core::{
 use ams_gra_oms_ir::{PrimitiveKind, TypeKind, TypeRefTarget};
 use std::{path::PathBuf, process::Command};
 
+#[path = "../../../tests/qualification_cargo.rs"]
+mod qualification_cargo;
 #[path = "../../../tests/task063_integrated_coverage.rs"]
 mod task063_integrated_coverage;
 use task063_integrated_coverage::integrated_coverage;
@@ -395,13 +397,13 @@ fn task063_smallest_real_service_compiler_codec_vertical() {
                         out.join("valid.json"),
                     )
                     .unwrap();
-                    std::fs::write(out.join("Cargo.toml"), format!("[package]\nname=\"task063-orders\"\nversion=\"0.0.0\"\nedition=\"2024\"\n[[bin]]\nname=\"probe\"\npath=\"probe.rs\"\n[dependencies]\nserde_json=\"1\"\nams-gra-oms-runtime-api={{path={:?}}}\nams-gra-oms-runtime-rust={{path={:?}}}\n",repo.join("crates/runtime-api-rust"),repo.join("crates/runtime-rust"))).unwrap();
-                    std::fs::write(out.join("probe.rs"), r#"
-#[path="service_api.rs"] pub mod generated;
+                    qualification_cargo::initialize(&repo, &out);
+                    std::fs::write(out.join("src/main.rs"), r#"
+#[path="../service_api.rs"] pub mod generated;
 use ams_gra_oms_runtime_rust::OmsJsonCodec;
 use generated::{model::OrdersMetadataMT,service_codec::ServiceCodec};
 fn main() {
- let base:serde_json::Value=serde_json::from_str(include_str!("valid.json")).unwrap();
+ let base:serde_json::Value=serde_json::from_str(include_str!("../valid.json")).unwrap();
  for n in [1,999] {
   let mut body=base.clone(); body["MessageData"]["OrdersAssociation"][0]["Orders"]["ATO"][0]["Identifier"]["QualifierSerialNumber"]=serde_json::json!(n);
   let value:OrdersMetadataMT=ServiceCodec.decode_payload(&body).unwrap();
@@ -417,7 +419,7 @@ fn main() {
                     success(
                         Command::new("cargo")
                             .current_dir(&out)
-                            .args(["run", "--offline", "--quiet"])
+                            .args(["run", "--locked", "--offline", "--quiet"])
                             .env("CARGO_TARGET_DIR", scratch.join("cargo-target"))
                             .env("RUSTFLAGS", "-Dwarnings")
                             .output()

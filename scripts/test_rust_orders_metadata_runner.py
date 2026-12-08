@@ -29,12 +29,12 @@ def transcript():
 class OrdersRunner(unittest.TestCase):
     def test_consumer_uses_repository_locked_dependencies(self):
         workspace = tomllib.loads((ROOT / "Cargo.lock").read_text())
-        consumer = tomllib.loads((ROOT / "tests/fixtures/rust-oms-012/consumer.Cargo.lock").read_text())
+        consumer = tomllib.loads((ROOT / "tests/fixtures/qualification-cargo/Cargo.lock").read_text())
         def identity(package):
             return tuple(package.get(key) for key in ("name", "version", "source", "checksum"))
         allowed = {identity(package) for package in workspace["package"]}
         for package in consumer["package"]:
-            if package["name"] != "orders-metadata-consumer":
+            if package["name"] != "oms-qualification-consumer":
                 self.assertIn(identity(package), allowed)
         self.assertNotIn("ams-gra-oms-runtime-rust-facade-tests",
                          {package["name"] for package in consumer["package"]})

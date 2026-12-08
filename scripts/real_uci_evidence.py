@@ -19,7 +19,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = ROOT / 'scripts/real-uci-contract.json'
 # Reviewed original marker/count inventory captured before editing the workflow.
-CONTRACT_SHA256 = '56819635c5548a74d5ac95bc456b9e9d718673478a972f65e31469f47b544428'
+CONTRACT_SHA256 = 'c79c5efd29fea1485609427323464e99e661d42ec265a1dcbb410c8faf405bd8'
 SHARDS = {
     'real-uci-temporal-naming': ['061', '071', '065'],
     'real-uci-schema-ipv6': ['069', '062'],

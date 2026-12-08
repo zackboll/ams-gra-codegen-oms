@@ -1,6 +1,10 @@
 //! External Cargo package links only production crates and generated APIs.
 
 #[cfg(all(ams_gra_real_uci_orders_metadata25, ams_gra_real_uci_orders_metadata26))]
+#[path = "../../../tests/qualification_cargo.rs"]
+mod qualification_cargo;
+
+#[cfg(all(ams_gra_real_uci_orders_metadata25, ams_gra_real_uci_orders_metadata26))]
 #[test]
 fn external_cargo_consumer() {
     use std::fmt::Write;
@@ -13,19 +17,7 @@ fn external_cargo_consumer() {
         .unwrap();
     let directory =
         std::env::temp_dir().join(format!("orders-metadata-consumer-{}", std::process::id()));
-    std::fs::create_dir_all(directory.join("src")).unwrap();
-    std::fs::write(
-        directory.join("Cargo.toml"),
-        format!(
-            "[package]\nname=\"orders-metadata-consumer\"\nversion=\"0.1.0\"\nedition=\"2024\"\n\
-         [workspace]\n[dependencies]\nserde_json=\"1\"\n\
-         ams-gra-oms-runtime-api={{path={:?}}}\n\
-         ams-gra-oms-runtime-rust={{path={:?}}}\n",
-            repository.join("crates/runtime-api-rust"),
-            repository.join("crates/runtime-rust"),
-        ),
-    )
-    .unwrap();
+    qualification_cargo::initialize(&repository, &directory);
     let mut source = String::new();
     for version in ["25", "26"] {
         writeln!(source,
@@ -49,8 +41,7 @@ fn external_cargo_consumer() {
     // This independent package's lock is the Cargo-pruned subset of the
     // repository lock, with identical versions/sources/checksums. The runner's
     // adversarial controls verify that subset; every command here is locked.
-    let lock = include_str!("../../../tests/fixtures/rust-oms-012/consumer.Cargo.lock");
-    std::fs::write(directory.join("Cargo.lock"), lock).unwrap();
+    let lock = include_str!("../../../tests/fixtures/qualification-cargo/Cargo.lock");
     for arguments in [
         vec!["test", "--all-targets", "--", "--nocapture"],
         vec!["check", "--all-targets"],

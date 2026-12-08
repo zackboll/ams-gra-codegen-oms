@@ -2,10 +2,10 @@
 set -euo pipefail
 test -n "${AMS_GRA_UCI_2_5_ROOT:-}"
 test -n "${AMS_GRA_UCI_2_6_ROOT:-}"
-cargo fetch --locked
+python3 scripts/qualification_cargo.py fetch
 for name in task063_pinned_inventory_coverage_and_service_impact task063_smallest_real_service_compiler_codec_vertical; do
   status=0
-  output="$(cargo test --release -p ams-gra-codegen-oms --test uci_patterned_integral "$name" -- --exact --nocapture 2>&1)" || status=$?
+  output="$(cargo test --release --locked -p ams-gra-codegen-oms --test uci_patterned_integral "$name" -- --exact --nocapture 2>&1)" || status=$?
   printf '%s\n' "$output"
   if (( status != 0 )); then exit "$status"; fi
   grep -Fqx "test $name ... ok" <<<"$output"

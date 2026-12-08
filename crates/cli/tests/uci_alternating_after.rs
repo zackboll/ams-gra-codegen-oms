@@ -43,6 +43,9 @@ fn contract(name: &str, version: &str) -> ams_gra_oms_service_contract::Contract
     );
     ams_gra_oms_service_contract::parse_yaml(&yaml).unwrap()
 }
+#[path = "../../../tests/qualification_cargo.rs"]
+mod qualification_cargo;
+
 #[test]
 fn task060_real_uci_after_coverage_and_order_of_battle() {
     for (version, var, digest) in ROOTS {
@@ -302,33 +305,13 @@ fn task060_real_service_compiler_and_codec_verticals() {
                             &format!("002.{}.0", version.split('.').nth(1).unwrap()),
                         );
                         std::fs::write(out.join("valid.json"), vector).unwrap();
-                        std::fs::write(
-                            out.join("Cargo.toml"),
-                            format!(
-                                r#"[package]
-name="task060-real-generated"
-version="0.1.0"
-edition="2021"
-[workspace]
-[[bin]]
-name="probe"
-path="probe.rs"
-[dependencies]
-ams-gra-oms-runtime-api={{path={:?}}}
-ams-gra-oms-runtime-rust={{path={:?}}}
-serde_json="1"
-"#,
-                                repo.join("crates/runtime-api-rust"),
-                                repo.join("crates/runtime-rust")
-                            ),
-                        )
-                        .unwrap();
-                        std::fs::write(out.join("probe.rs"),format!(r#"
-#[path="service_api.rs"] pub mod generated;
+                        qualification_cargo::initialize(&repo, &out);
+                        std::fs::write(out.join("src/main.rs"),format!(r#"
+#[path="../service_api.rs"] pub mod generated;
 use ams_gra_oms_runtime_rust::OmsJsonCodec;
 use generated::{{model::{payload},service_codec::ServiceCodec}};
 fn main() {{
-let body:serde_json::Value=serde_json::from_str(include_str!("valid.json")).unwrap();
+let body:serde_json::Value=serde_json::from_str(include_str!("../valid.json")).unwrap();
 let payload:{payload}=ServiceCodec.decode_payload(&body).unwrap();
 let encoded=ServiceCodec.encode_payload(&payload).unwrap();
 assert_eq!(encoded.pointer({lexical_path:?}).unwrap(),{spelling:?});
@@ -339,11 +322,9 @@ let rejected:Result<{payload},_>=ServiceCodec.decode_payload(&changed);assert!(r
 }}
 }}
 "#)).unwrap();
-                        // This standalone manifest resolves its own dependencies.
-                        // Deep CI's CLI build does not warm the runtime's crate cache.
                         Command::new("cargo")
                             .current_dir(&out)
-                            .args(["run", "--quiet"])
+                            .args(["run", "--locked", "--offline", "--quiet"])
                             .env("CARGO_TARGET_DIR", scratch.join("cargo-target"))
                             .env("RUSTFLAGS", "-Dwarnings")
                             .output()

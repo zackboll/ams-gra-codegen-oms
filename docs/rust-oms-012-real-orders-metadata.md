@@ -159,10 +159,12 @@ inspects the public checked numeric member, compares complete encoding to the
 authored second documents and runs one test per release. All-target checks and
 Clippy `-D warnings` run in the independent package too.
 
-`consumer.Cargo.lock` is the Cargo-pruned production lock subset, not a fresh
-dependency resolution. A regression checks every dependency's name, version,
-source and checksum against the repository lock. Consumer commands use
-`--locked --offline`; the lock bytes must remain unchanged.
+The shared [standalone qualification lock](../tests/fixtures/qualification-cargo/Cargo.lock)
+is a Cargo-pruned production lock subset, not a fresh dependency resolution.
+The runner fetches it against the same manifest used by the independent
+package. A regression checks every dependency's name, version, source and
+checksum against the repository lock. Consumer commands use `--locked
+--offline`; the lock bytes must remain unchanged.
 
 `AMS_GRA_RUST_ORDERS_METADATA_ONLY=1` selects the focused mode in the existing
 real-Sleet runner. It requires both authentic roots before any broker build,

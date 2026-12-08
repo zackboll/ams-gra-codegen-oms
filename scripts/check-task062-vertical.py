@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from qualification_cargo import initialize
+
 repo = Path(__file__).resolve().parent.parent
 binary = Path(sys.argv[1]).resolve()
 scratch = Path(os.environ["TMPDIR"]) / "task062-rdma-vertical"
@@ -68,25 +70,13 @@ functions:
             body = json.loads((repo / "tests/fixtures/oms-json/task062-rdma.json").read_text())
             body["MessageHeader"]["SchemaVersion"] = f"002.{release[-1]}.0"
             (out / "valid.json").write_text(json.dumps(body))
-            (out / "Cargo.toml").write_text(f'''[package]
-name="task062-rdma"
-version="0.1.0"
-edition="2024"
-[workspace]
-[[bin]]
-name="probe"
-path="probe.rs"
-[dependencies]
-ams-gra-oms-runtime-api={{path={json.dumps(str(repo / "crates/runtime-api-rust"))}}}
-ams-gra-oms-runtime-rust={{path={json.dumps(str(repo / "crates/runtime-rust"))}}}
-serde_json="1"
-''')
-            (out / "probe.rs").write_text('''
-#[path="service_api.rs"] pub mod generated;
+            initialize(out)
+            (out / "src/main.rs").write_text('''
+#[path="../service_api.rs"] pub mod generated;
 use ams_gra_oms_runtime_rust::OmsJsonCodec;
 use generated::{model::RDMAInitializeSetupMT,service_codec::ServiceCodec};
 fn main() {
- let body:serde_json::Value=serde_json::from_str(include_str!("valid.json")).unwrap();
+ let body:serde_json::Value=serde_json::from_str(include_str!("../valid.json")).unwrap();
  let typed:RDMAInitializeSetupMT=ServiceCodec.decode_payload(&body).unwrap();
  let encoded=ServiceCodec.encode_payload(&typed).unwrap();
  assert_eq!(encoded["MessageData"]["Endpoint"],body["MessageData"]["Endpoint"]);
@@ -101,7 +91,7 @@ fn main() {
 }
 ''')
             env = dict(os.environ, CARGO_TARGET_DIR=str(scratch / "cargo-target"), RUSTFLAGS="-Dwarnings")
-            result = subprocess.run(["cargo", "run", "--offline", "--quiet"], cwd=out, env=env,
+            result = subprocess.run(["cargo", "run", "--locked", "--offline", "--quiet"], cwd=out, env=env,
                                     capture_output=True, text=True)
             print(result.stdout + result.stderr, flush=True)
             if result.returncode:

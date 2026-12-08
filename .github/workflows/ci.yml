@@ -1272,6 +1272,7 @@ jobs:
             cargo test -p ams-gra-oms-runtime-rust-facade-tests --test generated_codec_mock_owp \
             task059_structured_ascii_generated_codec_round_trips_through_mock_owp
           # Task 060: compiled synthetic proofs must execute, not just build.
+          python3 scripts/qualification_cargo.py fetch
           require_one_test task060_probes::generated_group_and_carrier_composes_with_production_service_codec \
             cargo test -p ams-gra-oms-backend-rust --lib \
             task060_probes::generated_group_and_carrier_composes_with_production_service_codec

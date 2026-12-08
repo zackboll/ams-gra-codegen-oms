@@ -878,6 +878,7 @@ jobs:
           echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
           cargo fetch --locked
           cargo build --release --locked -p ams-gra-codegen-oms
+          python3 scripts/qualification_cargo.py fetch
       - name: Real UCI alternating ASCII evidence (Task 060, must execute)
         run: |
           set -euo pipefail

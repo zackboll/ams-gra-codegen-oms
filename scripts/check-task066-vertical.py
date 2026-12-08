@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 
+from qualification_cargo import initialize
+
 repo = Path(__file__).resolve().parent.parent
 
 
@@ -86,25 +88,13 @@ functions:
                     "DefaultPackingPlan": {"$type": "NITF_PackingPlanType", "FileHeader": {"FileSecuritySourceDate": "2١000101"}, "ACFTB": {"AC_TO": "2١0001010000"}},
                 }
                 (out / "valid.json").write_text(json.dumps(message))
-                (out / "Cargo.toml").write_text(f'''[package]
-name="task066-real"
-version="0.1.0"
-edition="2024"
-[workspace]
-[[bin]]
-name="probe"
-path="probe.rs"
-[dependencies]
-ams-gra-oms-runtime-api={{path={json.dumps(str(repo / "crates/runtime-api-rust"))}}}
-ams-gra-oms-runtime-rust={{path={json.dumps(str(repo / "crates/runtime-rust"))}}}
-serde_json="1"
-''')
-                (out / "probe.rs").write_text('''
-#[path="service_api.rs"] pub mod generated;
+                initialize(out)
+                (out / "src/main.rs").write_text('''
+#[path="../service_api.rs"] pub mod generated;
 use ams_gra_oms_runtime_rust::OmsJsonCodec;
 use generated::{model as m,service_codec::ServiceCodec};
 fn main() {
- let json:serde_json::Value=serde_json::from_str(include_str!("valid.json")).unwrap();
+ let json:serde_json::Value=serde_json::from_str(include_str!("../valid.json")).unwrap();
  let value:m::AOCapabilityStatusMT=ServiceCodec.decode_payload(&json).unwrap();
  let encoded=ServiceCodec.encode_payload(&value).unwrap();
  assert_eq!(encoded["MessageData"]["DefaultPackingPlan"]["FileHeader"]["FileSecuritySourceDate"],serde_json::json!("2١000101"));
@@ -119,7 +109,7 @@ fn main() {
 }
 ''')
                 env = dict(os.environ, CARGO_TARGET_DIR=str(cargo_target_root(os.environ) / "task066-vertical"), RUSTFLAGS="-Dwarnings", CARGO_PROFILE_DEV_DEBUG="0", CARGO_BUILD_JOBS="2")
-                result = subprocess.run(["cargo", "run", "--offline", "--quiet"], cwd=out, env=env, capture_output=True, text=True)
+                result = subprocess.run(["cargo", "run", "--locked", "--offline", "--quiet"], cwd=out, env=env, capture_output=True, text=True)
                 print(result.stdout + result.stderr, flush=True)
                 if result.returncode:
                     raise SystemExit(result.returncode)
