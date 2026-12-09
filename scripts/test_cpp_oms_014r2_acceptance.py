@@ -116,6 +116,61 @@ class LedgerAcceptance(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ledger.evaluate(dict(campaign='c', declared='PASS'))
 
+    def test_failed_matrix_cell_fails_the_campaign(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cell = Path(directory) / 'cell.exit'
+            cell.write_text('0')
+            self.assertEqual(ledger.evaluate(self.record(directory, cell_exits={'a': str(cell)}))[0], 'PASS')
+            for content in ('1', '', 'ok'):
+                cell.write_text(content)
+                self.assertEqual(ledger.evaluate(self.record(directory, cell_exits={'a': str(cell)}))[0], 'FAIL')
+            cell.unlink()
+            self.assertEqual(ledger.evaluate(self.record(directory, cell_exits={'a': str(cell)}))[0], 'FAIL')
+
+
+class LedgerInventory(unittest.TestCase):
+    def complete(self):
+        records = []
+        for name, matrix in ledger.required_inventory().items():
+            records.append(dict(campaign=name, matrix=list(matrix),
+                                cell_exits={cell: f'/x/{cell}.exit' for cell in matrix}))
+        return records
+
+    def test_required_inventory_is_the_full_matrix(self):
+        inventory = ledger.required_inventory()
+        self.assertEqual(len(inventory['ada-task101-corrected']), 24)
+        self.assertEqual(len(inventory['ada-task104-default-16']), 6)
+        self.assertEqual(len(inventory['ada-task106-corrected']), 12)
+        self.assertEqual(inventory['ada-task113-wss-corrected'], sorted(['14-openssl', '14-mbedtls',
+                                                                       '16-openssl', '16-mbedtls']))
+        for name in ('rust-ordinary-corrected', 'rust-ordinary-baseline', 'cpp-008-log-client-baseline',
+                     'cpp-011-verified-wss-corrected', 'ada-task109-wss-default', 'ada-task115-wss-corrected'):
+            self.assertIn(name, inventory)
+        self.assertEqual(ledger.inventory_errors(self.complete()), [])
+
+    def test_missing_duplicate_optional_or_incomplete_is_refused(self):
+        mutations = {
+            'missing campaign': lambda r: r.pop(),
+            'duplicate campaign': lambda r: r.append(dict(r[0])),
+            'optional mandatory': lambda r: r[0].update(required=False),
+            'missing cell': lambda r: next(x for x in r if x['campaign'] == 'ada-task102-corrected')['matrix'].pop(),
+            'extra cell': lambda r: next(x for x in r if x['campaign'] == 'ada-task102-default-14')['matrix'].append('uci27-Normal-O0'),
+            'duplicated cell': lambda r: (lambda x: x['matrix'].__setitem__(0, x['matrix'][1]))(
+                next(x for x in r if x['campaign'] == 'ada-task110-wss-corrected')),
+            'cell without exit': lambda r: next(x for x in r if x['campaign'] == 'ada-task106-corrected')['cell_exits'].clear(),
+        }
+        for label, mutate in mutations.items():
+            with self.subTest(label):
+                records = self.complete()
+                mutate(records)
+                self.assertTrue(ledger.inventory_errors(records), label)
+
+    def test_declared_blocked_is_listed_but_never_accepted(self):
+        records = self.complete()
+        records[0] = dict(campaign=records[0]['campaign'], declared='BLOCKED_BY_ENVIRONMENT')
+        self.assertEqual(ledger.inventory_errors(records), [])
+        self.assertEqual(ledger.evaluate(records[0])[0], 'BLOCKED_BY_ENVIRONMENT')
+
 
 if __name__ == '__main__':
     unittest.main()
