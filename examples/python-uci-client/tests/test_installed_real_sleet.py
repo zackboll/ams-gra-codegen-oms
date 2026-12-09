@@ -89,7 +89,8 @@ class InstalledRealSleet(unittest.IsolatedAsyncioTestCase):
                       f'schema={schema}', lines)
         three.assert_broker_ownership(self, events, sids, peers=2)
         print(f'PY-OMS-023 INSTALLED REAL SLEET UCI {release}: PASSED received=9 rdma=3 log=3 '
-              f'survivability=3 decoder-rejected=1 sids={",".join(sids)}', flush=True)
+              f'survivability=3 {"broker-rejected-date=1" if support.corrected_sleet() else "decoder-rejected=1"} '
+              f'sids={",".join(sids)}', flush=True)
 
     async def test_uci25_installed_three_messages(self):
         await self.three_message_release('2.5')

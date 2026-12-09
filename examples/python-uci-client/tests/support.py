@@ -42,6 +42,24 @@ SURVIVABILITY_TOPIC = 'uci.survivability'
 TLS_HELPER = ROOT / 'examples/rust-uci-client/tests/support/tls_endpoint.py'
 
 
+def corrected_sleet():
+    """CPP-OMS-014R2: True only for the exactly selected, verified corrected
+    profile. The outcome layer is chosen from this identity, never from a
+    broker response; with no selector the original-pin expectations apply."""
+    if not any(key.startswith('AMS_GRA_QUALIFICATION_BROKER') for key in os.environ):
+        return False
+    selection = qualification_broker.selected()[0]
+    qualification_broker.verify_installed(selection, Path(os.environ['AMS_GRA_SLEET_BIN']))
+    return selection == qualification_broker.CORRECTED
+
+
+def corrected_rejection(element):
+    """Exact BROKER_REJECTED text for the impossible MessageHeader.Timestamp."""
+    return ('-ERR Invalid-Message schema validation failed: FacetViolation { path: '
+            '"' + element + '.MessageHeader.Timestamp", facet: "lexicalRepresentation", '
+            "detail: \"value '2026-02-30T03:04:05Z' is not a valid xs:dateTime\" }")
+
+
 def golden(release):
     """Independent Task092 golden payload body for the release."""
     return json.loads((ROOT / 'tests/fixtures/service-generate' /
