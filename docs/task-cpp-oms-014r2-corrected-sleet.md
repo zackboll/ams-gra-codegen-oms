@@ -184,8 +184,15 @@ See [`evidence/cpp-oms-014r2/ledger.md`](evidence/cpp-oms-014r2/ledger.md) for
 one row per campaign with exit status and evidence path. All results below are
 **local** (one developer host). None is hosted CI.
 
-Qualified OMS source: `9a89eea693ff252c528e8be2dda810bbc31a2df6` (the final
-campaign launchers refuse a dirty tree and record `oms-source.txt`). Executables:
+Executed OMS sources:
+- `final-r2`: `9a89eea693ff252c528e8be2dda810bbc31a2df6`.
+- `final-r3`: `4c7495bfa0958dd2220d28d64396ec6d16639d54`, from its own clean
+  worktree. This adds the Task100 identity selector.
+
+The launchers refuse a dirty tree and record `oms-source.txt`. Later commits on
+this branch change only the ledger/provenance verifier, its tests, the deep-pack
+reconciliation records and documentation. Provenance checks this path by path:
+a later change to an executed input of a campaign fails that campaign. Executables:
 the OMS generator `79f082ba…` (`oms-release-target`), the corrected broker
 `08a348b4…5982`, and the baseline broker `4a2e9ee8…1c94`. Dependency identities
 are unchanged:
@@ -193,10 +200,42 @@ are unchanged:
 `093610b7`, UCI 2.6 `78eb61b6`, rustc 1.95.0, CPython 3.11.17 and 3.13.16,
 GNAT 14.2.0 and 16.1.0, gprbuild 26.0.1, g++-14, clang++-19, Boost 1.83 headers.
 
-`scripts/cpp_oms_014/ledger.py` enforces a mandatory inventory of **49
+`scripts/cpp_oms_014/ledger.py` enforces a mandatory inventory of **54
 campaigns**. It refuses any missing, duplicate or non-required campaign. It
 also refuses an Ada matrix that is not exactly the required cells, a cell
-without its own exit file, and any nonzero cell exit:
+without its own exit file, and any nonzero cell exit.
+
+A campaign is `PASS` only if `scripts/cpp_oms_014/provenance.py` also accepts
+its evidence. Provenance locates that evidence itself, from the launcher run
+directories given with `--run`; the records file is not trusted. It requires:
+
+1. **Exact OMS source.** The run's `oms-source.txt` and every source identity
+   the campaign records itself, such as `source.stdout`, Python receipts and the
+   gate report, name one commit and its tree. That commit is an ancestor of the
+   reviewed head and differs from it only in later non-input paths.
+2. **Exact broker.** Revision and tree appear in every per-execution
+   `sleet-source.txt` or log. The executable digest is bound to the run
+   manifest, which is re-hashed. The corrected executable is checked against
+   its installed build receipt, and the baseline checkout against its pin.
+3. **Expected toolchain**, read both from recorded tool output and from the
+   built executables (`.comment`, `GNAT Version`): GNAT 14.2.0 or 16.1.0,
+   g++ 14.2.0, clang++ 19.1.7, CPython 3.11.17 or 3.13.16, rustc 1.95.0.
+4. **The reviewed completion markers.**
+5. **Actual execution counts**: per-configuration completion lines, per-suite
+   test counts, stage counts, cell completions and Python receipts.
+6. **Distinct cells.** Each matrix cell has its own evidence directory, and its
+   consumer is that cell's own executable. For a replay, the consumer must come
+   from the verified original campaign for the same compiler.
+7. **Freshness.** Each campaign stage appears exactly once in the launcher log.
+   Its recorded exit equals the exit file, and every checked file was written
+   inside that stage's window. The records file must name exactly the files
+   provenance located.
+
+The negative controls are in `scripts/test_cpp_oms_014r2_provenance.py`
+(60 tests). Each test builds a complete, accepted evidence tree, changes
+exactly one association, and shows the change is rejected.
+
+Inventory:
 
 | Group | Campaigns | Matrix |
 | --- | --- | --- |
@@ -204,14 +243,57 @@ without its own exit file, and any nonzero cell exit:
 | Ordinary Rust/Python runner | 2 (corrected, baseline) | full runner incl. Python 3.11/3.13 × normal/`-O`, registered and owned |
 | C++ 003/004/005/008 | 8 (both brokers) | as scripted, incl. sanitizer lanes |
 | C++ client campaigns | 4 (GCC/Clang × both brokers) | 009/010/012/013 corrected; 009/010/012 baseline |
-| C++ 011 verified WSS | 1 | ASan/UBSan + TSan probe |
+| C++ 011 verified WSS | 2 (both brokers) | g++-14 + clang++-19, ASan/UBSan + TSan |
+| Ada Task100 WebSocket transport | 4 (GNAT 14/16 × both brokers) | 24 cells; 6 `oam-portable` cells execute the real broker |
 | Ada Task101–106 original pin | 12 (6 tasks × GNAT 14/16) | release × Normal/Check/Ignore × O0/O2 |
 | Ada Task101–106 corrected | 6 | both GNAT campaigns' cells replayed (24/24/24/12/12/12) |
 | Ada Task109–115 | 14 (7 tasks × both brokers) | GNAT 14/16 × OpenSSL/mbedTLS |
 
-**Current evidence (interim ledger at the time of publication):** 2 of 49 are
-`PASS` (both admission gates). The other 47 are `FAIL` because their final run
-has not completed yet. The final-r2 sequence is running strictly sequentially.
+### Coverage of the original mandatory lanes
+
+The CPP-OMS-014 ledger listed 75 qualification lanes. Every one is covered by
+one of the 54 campaigns, or is accounted for below:
+
+| Original lane(s) | Covered by |
+| --- | --- |
+| Admission probe A–E, both brokers | `admission-400+8` × 2 |
+| Rust ordinary runner and its sub-lanes: RUST-OMS-001…012, worker join, worker lifecycle, runtime lifecycle, clippy, Task049–053/071/077, Task050/052 real UCI | `rust-ordinary-{corrected,baseline}`. Provenance requires every per-test marker, including the standalone RUST-OMS-007/008/009 and the 2 000-iteration join. |
+| Python PY-005…012, registered and owned runners, 3.11/3.13, normal and `-O` | the same runner campaigns. Provenance requires each stage exactly once, the PY-OMS-020…023 suite counts, and the four owned receipts per broker. |
+| C++ CPP-OMS-003/004/005/008, with the original-pin control | `cpp-…-{corrected,baseline}` |
+| C++ CPP-OMS-009/010/012/013 and the client build, with original-pin controls | `cpp-client-{g++,clang++}-{corrected,baseline}`. The baseline runs 009/010/012 on the same binaries; 013 is a deployment/bundle check whose broker step is the 012 harness. |
+| C++ CPP-OMS-011, the **baseline requirement** included | `cpp-011-verified-wss-{corrected,baseline}` (added) |
+| C++ CPP-OMS-006 | No broker in this script on `main`. It runs as a codec regression in PR smoke; not a broker lane. |
+| C++ CPP-OMS-007 FileMetadata | Belongs to unmerged PR #198, with its own driver. Not part of this branch (prerequisite list below). |
+| Ada **Task100** WebSocket transport (deep-pack lane `ada-websocket-real-sleet`) | `ada-task100-{default,corrected}-{14,16}` (added). It needed `267844d`, because its driver asserted `e38f61d8`. |
+| Ada Task101–106, both compilers, original and corrected | 12 original + 6 replays |
+| Ada Task102 constrained-hexBinary broker control | inside `ada-task102-default-{14,16}`. Provenance requires both releases' control results. |
+| Ada Task109–115 | 14 campaigns × 4 cells |
+| Every Ada campaign with GNAT 16.1.0 | every Ada campaign above includes GNAT 16.1.0 |
+| Controls: `scripts/test_*.py`, `pr_smoke.py` (local) | Run separately; reported in the PR. Not broker campaigns. |
+
+### Current evidence
+
+**Interim ledger at publication:** 0 of 54 are `PASS`. The `final-r2`
+sequence is still running. Its first stage, the corrected Rust/Python runner,
+had passed every registered and owned Python stage that had finished. No exit
+file had been written yet.
+
+The previous `admission-400+8` evidence (400/400 and 8/8 on the corrected
+broker) is **no longer accepted**, for the following reason:
+- The evidence was produced at 2026-12-07T23:14Z.
+- It records OMS source `dc89a867`.
+- `dc89a867` does not contain `admission_acceptance.py`, which was first
+  committed 37 minutes later.
+- So the evidence came from uncommitted source and cannot be bound to a commit.
+
+The evidence is preserved, and the gate is rerun from committed source in
+`final-r3`.
+
+`final-r3` waits for `final-r2` to finish, then runs, strictly sequentially:
+- both gates, from fresh broker clones and targets;
+- baseline CPP-OMS-011;
+- Task100 on GNAT 14 and 16, against both brokers.
+
 See [`evidence/cpp-oms-014r2/ledger.md`](evidence/cpp-oms-014r2/ledger.md).
 
 Failures found and corrected during this task. The failed evidence is kept in
@@ -227,6 +309,8 @@ the external evidence tree:
 | `final/cpp-*-corrected` | every C++ stage | launcher cleared the Boost `CPLUS_INCLUDE_PATH` (environment) | `final-resume.sh` |
 | `ada/task10{1..6}/14.2.0` | all 60 replay cells | drivers required broker admission of invalid documents | `a0589dea`, `0a3fa48a` |
 | (not runnable) | Task109–115 | harnesses hard-wired to `e38f61d8` | `0f4db77d`, `9a89eea6` |
+| (not runnable) | Task100 | `real_sleet.py` asserted `e38f61d8` | `267844d`, `4c7495b` |
+| `gate-*` (2026-12-07) | provenance | recorded `dc89a867`, which lacks the acceptance module that produced it | rerun in `final-r3` |
 
 ## Security and hosted CI (Sleet)
 
@@ -258,9 +342,9 @@ Local, recorded advisory database `b5747e8b3a855e37e7667a550df07110e553de13`
 
 ## Remaining blockers before adoption
 
-1. **Local qualification incomplete.** The ledger exits nonzero until all 49
-   mandatory campaigns are `PASS`. The engineering merge hold stays in place
-   until then.
+1. **Local qualification incomplete.** The ledger, with provenance, exits
+   nonzero until all 54 mandatory campaigns are `PASS` for the reviewed head.
+   The engineering merge hold stays in place until then.
 2. **`HOSTED_CI_BLOCKED_BY_COMPUTE_QUOTA`.** Sleet GitLab pipeline 3167559092
    (`53393423`) failed with `ci_quota_exceeded`. It was not re-triggered, and no
    minutes, runner or CI policy were changed. The candidate's hosted
@@ -311,5 +395,6 @@ CPP_OMS_011_SANITIZERS=1 scripts/check-cpp-oms-011-verified-wss.sh "$S/c011"
 for cxx in g++ clang++; do CXX=$cxx scripts/cpp_oms_014/cpp_client_campaign.sh "$S/client-$cxx" "$S/sleet"; done
 
 # Baseline controls: unset "${!AMS_GRA_QUALIFICATION_BROKER@}" and repeat on "$S/baseline".
-python3 -B scripts/cpp_oms_014/ledger.py RECORDS.json --json L.json --markdown L.md   # nonzero if unresolved
+python3 -B scripts/cpp_oms_014/ledger.py RECORDS.json --json L.json --markdown L.md \
+  --run "$E/final-r2" --run "$E/final-r3" --head HEAD   # nonzero unless all 54 PASS with provenance
 ```

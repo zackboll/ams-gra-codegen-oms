@@ -1,7 +1,12 @@
 | Language | Campaign | Broker | UCI | Toolchain | Tests | Expected / observed layer | Result | Exit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| broker | admission-400+8 corrected-53393423 | corrected-53393423 | 2.5+2.6 | rustc 1.95.0 | 400 verdicts + 8 Close | exact verdict per case / from evidence | PASS | 0 |
-| broker | admission-400+8 baseline e38f61d8 | baseline e38f61d8 | 2.5+2.6 | rustc 1.95.0 | 400 verdicts + 8 Close | exact verdict per case / from evidence | PASS | 0 |
+| broker | admission-400+8 corrected-53393423 | corrected-53393423 | 2.5+2.6 | rustc 1.95.0 | 400 verdicts + 8 Close | exact verdict per case / from evidence | FAIL | n/a |
+| broker | admission-400+8 baseline e38f61d8 | baseline e38f61d8 | 2.5+2.6 | rustc 1.95.0 | 400 verdicts + 8 Close | exact verdict per case / from evidence | FAIL | n/a |
+| c++ | cpp-011-verified-wss-baseline | baseline e38f61d8 | 2.5+2.6 | g++-14, clang++-19 | CPP-OMS-011 + ASan/UBSan + TSan probe | original expectations / from evidence | FAIL | n/a |
+| ada | ada-task100-default-14 | baseline e38f61d8 | 2.5+2.6 | GNAT 14.2.0 | Task100 WebSocket transport (6 real-broker cells) | transport, no facet dependency / from evidence | FAIL | n/a |
+| ada | ada-task100-default-16 | baseline e38f61d8 | 2.5+2.6 | GNAT 16.1.0 | Task100 WebSocket transport (6 real-broker cells) | transport, no facet dependency / from evidence | FAIL | n/a |
+| ada | ada-task100-corrected-14 | corrected-53393423 | 2.5+2.6 | GNAT 14.2.0 | Task100 WebSocket transport (6 real-broker cells) | transport, no facet dependency / from evidence | FAIL | n/a |
+| ada | ada-task100-corrected-16 | corrected-53393423 | 2.5+2.6 | GNAT 16.1.0 | Task100 WebSocket transport (6 real-broker cells) | transport, no facet dependency / from evidence | FAIL | n/a |
 | rust+python | rust-ordinary-corrected | corrected-53393423 | 2.5+2.6 | rustc 1.95.0; CPython 3.11.17/3.13.16 | full ordinary runner; Python registered+owned 3.11/3.13 normal/-O | by verified identity / from evidence | FAIL | n/a |
 | rust+python | rust-ordinary-baseline | baseline e38f61d8 | 2.5+2.6 | rustc 1.95.0; CPython 3.11.17/3.13.16 | full ordinary runner (no selector variables) | original expectations / from evidence | FAIL | n/a |
 | c++ | cpp-003-real-log-sleet-corrected | corrected-53393423 | 2.5+2.6 | g++-14 / clang++-19; Boost 1.83 | CPP-OMS-003 | by verified identity / from evidence | FAIL | n/a |

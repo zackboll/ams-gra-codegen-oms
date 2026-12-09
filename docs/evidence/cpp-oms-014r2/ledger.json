@@ -7,6 +7,16 @@
   "BLOCKED_BY_BROKER_VALIDATION",
   "NOT_RUN"
  ],
+ "reviewed_head": "4c7495bfa0958dd2220d28d64396ec6d16639d54",
+ "runs": [
+  {
+   "directory": "$HOME/cpp-oms-014r2-evidence/final-r2",
+   "oms_source": [
+    "9a89eea693ff252c528e8be2dda810bbc31a2df6",
+    "45be6d332913dc482d8baa515468e868c03f9ede"
+   ]
+  }
+ ],
  "inventory_errors": [],
  "rows": [
   {
@@ -19,10 +29,12 @@
    "tests": "400 verdicts + 8 Close",
    "expected_layer": "exact verdict per case",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/gate-corrected-53393423.log",
-   "result": "PASS",
-   "exit": 0,
-   "reasons": [],
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/gate-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/gate-corrected.exit"
+   ],
    "required": true,
    "matrix_cells": 0
   },
@@ -36,12 +48,109 @@
    "tests": "400 verdicts + 8 Close",
    "expected_layer": "exact verdict per case",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/gate-baseline.log",
-   "result": "PASS",
-   "exit": 0,
-   "reasons": [],
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/gate-baseline.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/gate-baseline.exit"
+   ],
    "required": true,
    "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-011-verified-wss-baseline",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14, clang++-19",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-011 + ASan/UBSan + TSan probe",
+   "expected_layer": "original expectations",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/cpp-011-verified-wss-baseline.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/cpp-011-verified-wss-baseline.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task100-default-14",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task100 WebSocket transport (6 real-broker cells)",
+   "expected_layer": "transport, no facet dependency",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-default-14.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-default-14.exit"
+   ],
+   "required": true,
+   "matrix_cells": 24
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task100-default-16",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task100 WebSocket transport (6 real-broker cells)",
+   "expected_layer": "transport, no facet dependency",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-default-16.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-default-16.exit"
+   ],
+   "required": true,
+   "matrix_cells": 24
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task100-corrected-14",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task100 WebSocket transport (6 real-broker cells)",
+   "expected_layer": "transport, no facet dependency",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-corrected-14.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-corrected-14.exit"
+   ],
+   "required": true,
+   "matrix_cells": 24
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task100-corrected-16",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task100 WebSocket transport (6 real-broker cells)",
+   "expected_layer": "transport, no facet dependency",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-corrected-16.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-corrected-16.exit"
+   ],
+   "required": true,
+   "matrix_cells": 24
   },
   {
    "language": "rust+python",
