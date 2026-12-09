@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(ROOT / 'scripts/cpp_oms_014'))
 import ada_decoder_peer as peer_module  # noqa: E402
+import ada_broker_identity  # noqa: E402
 import qualification_broker  # noqa: E402
 
 CORRECTED = qualification_broker.PINS[qualification_broker.CORRECTED]
@@ -125,12 +126,41 @@ class Attribution(unittest.TestCase):
             peer_module.require_quiet(Observer('MSG 77 {}'), 'odd-hex', [])
 
     def test_original_pin_drivers_do_not_load_the_peer(self):
-        for task in range(101, 107):
+        for task in (*range(101, 107), 110):
             text = (ROOT / f'scripts/task{task}/sleet.py').read_text()
-            self.assertIn('if (REV, TREE) != ORIGINAL:' if task != 106 else
+            self.assertIn('if (REV, TREE) != ORIGINAL:' if task < 106 else
                           'if (admission.REV, admission.TREE) != ORIGINAL:', text)
             self.assertIn('attribution.require_corrected(', text)
             self.assertEqual(text.count('import ada_decoder_peer'), 1)
+
+
+class HarnessIdentity(unittest.TestCase):
+    ORIGINAL = ('e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b', '7e705f4eb5f658957bd414b4abc8207311f3c1e4')
+
+    def test_no_selector_keeps_the_original_pin(self):
+        self.assertEqual(ada_broker_identity.sleet(*self.ORIGINAL, environ={}), self.ORIGINAL)
+        pins = dict(aht='a', sleet=self.ORIGINAL[0])
+        self.assertEqual(ada_broker_identity.pins(pins, environ={}), pins)
+
+    def test_exact_corrected_request_selects_it(self):
+        self.assertEqual(ada_broker_identity.sleet(*self.ORIGINAL, environ=environment()), CORRECTED[1:3])
+        self.assertEqual(ada_broker_identity.pins(dict(aht='a', sleet=self.ORIGINAL[0]), environ=environment()),
+                         dict(aht='a', sleet=CORRECTED[1]))
+
+    def test_partial_mixed_or_other_profiles_fail_closed(self):
+        partial = {'AMS_GRA_QUALIFICATION_BROKER': qualification_broker.CORRECTED}
+        mixed = dict(environment(), AMS_GRA_QUALIFICATION_BROKER_TREE=self.ORIGINAL[1])
+        for env in (partial, mixed, environment('candidate'), environment('baseline'),
+                    {'AMS_GRA_QUALIFICATION_BROKER_REVISION': CORRECTED[1]}):
+            with self.subTest(env=sorted(env)), self.assertRaises(ValueError):
+                ada_broker_identity.sleet(*self.ORIGINAL, environ=env)
+
+    def test_every_ada_harness_uses_the_single_selector(self):
+        for path in ('scripts/task106/admission.py', 'scripts/task110/admission.py', 'scripts/task110/verify.py',
+                     'scripts/task106_evidence.py'):
+            self.assertIn('REV, TREE = ada_broker_identity.sleet(REV, TREE)', (ROOT / path).read_text(), path)
+        for path in ('scripts/task111/qualify.py', 'scripts/task112/qualify.py', 'scripts/task115/build.py'):
+            self.assertIn('PINS = ada_broker_identity.pins(PINS)', (ROOT / path).read_text(), path)
 
 
 class Peer(unittest.TestCase):

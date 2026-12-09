@@ -7,14 +7,21 @@ from pathlib import Path
 import shutil
 import socket
 import subprocess
+import sys
 import time
 import xml.etree.ElementTree as ET
 
 from websockets.sync.client import connect
 
 ROOT = Path(__file__).resolve().parents[2]
+# CPP-OMS-014R2: the original pin below is the default; only an exact, verified
+# corrected-53393423 request (scripts/cpp_oms_014/ada_broker_identity.py) selects
+# another identity, and every existing check then applies to that identity.
 REV = 'e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b'
 TREE = '7e705f4eb5f658957bd414b4abc8207311f3c1e4'
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts/cpp_oms_014'))
+import ada_broker_identity  # noqa: E402
+REV, TREE = ada_broker_identity.sleet(REV, TREE)
 SERVICE = 'task106-multimessage'
 PINS = {
     'UCI_MessageDefinitions_v2_5_0.xsd': 'ac9430499e1107371345e04430895c8c9f18578c1a6b022958ca43ae8aa7bf27',
