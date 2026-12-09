@@ -17,6 +17,46 @@ spec.loader.exec_module(layout)
 
 
 class MutationOwnership(unittest.TestCase):
+    def test_standalone_cargo_fetch_must_run_once_before_task060(self):
+        original = (ROOT / '.github/workflows/deep-ci.yml').read_text()
+        fetch = '          python3 scripts/qualification_cargo.py fetch\n'
+        gate = '      - name: Real UCI alternating ASCII evidence (Task 060, must execute)\n'
+        self.assertEqual(original.count(fetch + gate), 1)
+        owner = layout.ALTERNATING
+        start = original.index('  ' + owner + ':\n')
+        end = original.index('  msrv-real-uci:\n', start)
+        alternating = original[start:end]
+        without_fetch = alternating.replace(fetch, '', 1)
+        # Keep the remaining workflow intact; exercise both shell and YAML
+        # conditions and a duplicate outside the exact preparation block.
+        other_step = '      - name: Misplaced standalone fetch\n        run: |\n' + fetch
+        targets = (
+            ('removed', without_fetch, '', 'release CLI preparation'),
+            ('duplicate inline', alternating.replace(fetch, fetch * 2), '', 'standalone Cargo fetch ownership'),
+            ('duplicate step', alternating + other_step, '', 'standalone Cargo fetch ownership'),
+            ('modified', alternating.replace('qualification_cargo.py fetch', 'qualification_cargo.py init'), '',
+             'release CLI preparation'),
+            ('disabled in shell', alternating.replace(fetch, '          if false; then\n' + fetch + '          fi\n'),
+             '', 'release CLI preparation'),
+            ('disabled step', alternating.replace('      - name: Prepare regression inputs and release CLI\n',
+             '      - name: Prepare regression inputs and release CLI\n        if: false\n'), '', 'enabled hard gate'),
+            ('other job', without_fetch,
+             '  misplaced-fetch:\n    runs-on: ubuntu-latest\n    steps:\n' + other_step, 'release CLI preparation'),
+        )
+        prepare = re.search(r'^      - name: Prepare regression inputs and release CLI\n.*?(?=^      - )',
+                            alternating, re.M | re.S)[0]
+        targets += (('preparation after Task060', alternating.replace(prepare, '', 1) + prepare, '',
+                     'release CLI preparation'),)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / 'deep.yml'
+            path.write_text(original)
+            self.assertEqual(layout.check(path), [])
+            for label, changed, extra_job, diagnostic in targets:
+                with self.subTest(mutation=label):
+                    self.assertNotEqual(changed, alternating)
+                    path.write_text(original[:start] + changed + extra_job + original[end:])
+                    self.assertIn(f'Task077B {diagnostic}: {owner}', layout.check(path))
+
     def test_exact_evidence_exceptions(self):
         from real_uci_evidence import evidence_steps
         original = (ROOT / '.github/workflows/deep-ci.yml').read_text()
