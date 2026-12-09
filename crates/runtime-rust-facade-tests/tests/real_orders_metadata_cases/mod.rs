@@ -192,6 +192,52 @@ fn active_connections(url: &str) -> usize {
 }
 
 #[test]
+fn independent_decoder_rejection() {
+    let peer = crate::common::MockPeer::start();
+    let mut runtime = connect(&peer.url);
+    assert!(peer.next_text().starts_with("INIT "));
+    let (tx, seen) = mpsc::channel();
+    let subscription =
+        svc::exchange_e::subscribe(&mut runtime, move |value: &m::OrdersMetadataMT| {
+            tx.send(value.clone()).unwrap();
+        })
+        .unwrap();
+    let sid = subscription.id();
+    peer.expect(&format!("SUB {sid} {MESSAGE} {TOPIC}"));
+    let (_, bad, diagnostic, _) = negatives()
+        .into_iter()
+        .find(|(name, _, _, _)| name == "timestamp-calendar-invalid")
+        .unwrap();
+    peer.send(&format!("MSG {sid} {}", json!({MESSAGE: bad})));
+    match runtime
+        .recv_event_timeout(WAIT)
+        .expect("independent decoder event")
+    {
+        RuntimeEvent::SubscriptionDecodeError {
+            sid: actual,
+            message_name,
+            error: MessageDecodeError::Codec(error),
+        } => {
+            assert_eq!(actual, sid);
+            assert_eq!(message_name, MESSAGE);
+            assert!(error.message().contains(&diagnostic), "{error}");
+        }
+        other => panic!("wrong independent decoder attribution: {other:?}"),
+    }
+    assert!(seen.recv_timeout(QUIET).is_err());
+    let good = document(NORMAL);
+    peer.send(&format!("MSG {sid} {}", json!({MESSAGE: good})));
+    inspect(&seen.recv_timeout(WAIT).unwrap(), &good);
+    let unsubscribe = format!("UNSUB {sid}");
+    subscription.unsubscribe().unwrap();
+    peer.expect(&unsubscribe);
+    assert!(runtime.try_recv_event().is_none());
+    runtime.close().unwrap();
+    peer.expect_closed();
+    eprintln!("RUST-OMS-012 {VERSION} CLIENT_DECODER_REJECTED independent MSG: PASSED");
+}
+
+#[test]
 fn pinned_sleet_interoperability() {
     if std::env::var_os("AMS_GRA_SLEET_BIN").is_none() {
         assert!(
@@ -289,8 +335,12 @@ fn pinned_sleet_interoperability() {
     }
     for (name, body, diagnostic, decoder) in negatives() {
         let wire = json!({MESSAGE: body});
+        // CPP-OMS-014R2: PR #208's boundary check, conditional on the verified
+        // server profile from run-real-sleet-test.sh. The client pin is unchanged.
+        let corrected =
+            std::env::var("AMS_GRA_QUALIFICATION_BROKER").as_deref() == Ok("corrected-53393423");
         let result = executor.block_on(raw_publish(&mut publisher, TOPIC, &wire));
-        if decoder {
+        if decoder && !corrected {
             result.expect("broker admission is not generated decoder acceptance");
             assert_eq!(receive_wire(&mut observer), wire);
             match runtime
@@ -318,6 +368,19 @@ fn pinned_sleet_interoperability() {
                 "{name}: {error}"
             );
             assert!(error.to_string().contains(&diagnostic), "{name}: {error}");
+            if decoder {
+                assert_eq!(name, "timestamp-calendar-invalid");
+                let ClientError::Server { error, details } = &error else {
+                    unreachable!();
+                };
+                assert_eq!(error.to_string(), "Invalid-Message");
+                assert_eq!(
+                    details.as_deref(),
+                    Some(
+                        "schema validation failed: FacetViolation { path: \"OrdersMetadata.MessageHeader.Timestamp\", facet: \"lexicalRepresentation\", detail: \"value 'not-a-dateZ' is not a valid xs:dateTime\" }"
+                    )
+                );
+            }
             executor.block_on(async {
                 assert!(tokio::time::timeout(QUIET, observer.recv()).await.is_err());
             });
@@ -333,6 +396,7 @@ fn pinned_sleet_interoperability() {
         inspect(&seen.recv_timeout(WAIT).unwrap().1, &normal);
         assert!(runtime.is_running());
         assert!(runtime.try_recv_event().is_none());
+        eprintln!("RUST-OMS-012 {VERSION} {name}: original subscription recovery: PASSED");
     }
     for (name, topic, wire, diagnostic) in [
         (

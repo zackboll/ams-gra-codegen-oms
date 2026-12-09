@@ -37,7 +37,7 @@ sleet_source="${CPP_OMS_011_SLEET_SOURCE:-https://github.com/open-arsenal/ams-gr
 # CPP-OMS-014 (test-only): the production pin above stays the default. Another
 # broker is used only when explicitly and exactly identified; the existing
 # revision, tree and clean-source checks below then apply to that identity.
-if [[ -n "${AMS_GRA_QUALIFICATION_BROKER:-}" ]]; then
+if [[ -n "${!AMS_GRA_QUALIFICATION_BROKER@}" ]]; then
   qualification_broker="$(python3 "$(dirname "${BASH_SOURCE[0]}")/qualification_broker.py" shell)"
   eval "$qualification_broker"
   sleet_rev="$SLEET_REV" sleet_tree="$SLEET_TREE"
@@ -74,11 +74,22 @@ if [[ "$offline" != 1 ]]; then
     done
     grep -qF "$sleet_rev" "${SLEET_PIN_SOURCE:-scripts/run-real-sleet-test.sh}"
     git clone --quiet --no-hardlinks "$sleet_source" "$scratch/sleet"
+    if [[ -n "${qualification_broker:-}" ]]; then
+        # A local clone is a transport optimization, not an alternate origin.
+        if [[ -d "$sleet_source" ]]; then
+            [[ "$(git -C "$sleet_source" config --get remote.origin.url)" == "$SLEET_REPO" ]]
+            git -C "$scratch/sleet" remote set-url origin "$SLEET_REPO"
+        fi
+    fi
     git -C "$scratch/sleet" checkout -q --detach "$sleet_rev"
     [[ "$(git -C "$scratch/sleet" rev-parse HEAD)" == "$sleet_rev" ]]
     [[ "$(git -C "$scratch/sleet" rev-parse HEAD^{tree})" == "$sleet_tree" ]]
     [[ -z "$(git -C "$scratch/sleet" status --porcelain)" ]]
-    (cd "$scratch/sleet"; rustc --version; CARGO_TARGET_DIR="$scratch/sleet-target" cargo build --locked --release -p sleet)
+    if [[ -n "${qualification_broker:-}" ]]; then
+        python3 scripts/qualification_broker.py "$AMS_GRA_QUALIFICATION_BROKER" "$scratch/sleet" "$scratch/sleet-target"
+    else
+        (cd "$scratch/sleet"; rustc --version; CARGO_TARGET_DIR="$scratch/sleet-target" cargo build --locked --release -p sleet)
+    fi
     printf 'Sleet %s tree %s\n' "$sleet_rev" "$sleet_tree"
     sha256sum "$scratch/sleet-target/release/sleet"
 else

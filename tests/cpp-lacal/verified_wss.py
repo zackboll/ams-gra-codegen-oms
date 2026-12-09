@@ -25,11 +25,10 @@ SHUTDOWN_WAIT = 5.0
 
 def broker_behaviour(name):
     """CPP-OMS-014: explicit corrected-broker expectation; the pinned broker stays the default."""
-    if not os.environ.get("AMS_GRA_QUALIFICATION_BROKER"):
-        return False
     sys.path.insert(0, str(ROOT / "scripts"))
     import qualification_broker
-    return qualification_broker.BEHAVIOUR[qualification_broker.selected()[0]][name]
+    request = qualification_broker.requested()
+    return request is not None and qualification_broker.BEHAVIOUR[request[0]][name]
 
 
 def finish_tls(peer, info, shutdown):
@@ -427,6 +426,14 @@ def matrix(probe, pki, smoke):
     print("CPP_OMS_011_WSS_MATRIX_COMPLETE")
 
 
+def verify_relay_close(wire, reciprocal):
+    """Check exactly one client Close and the selected broker's reply, if any."""
+    closes = {side: [frame for frame in wire[side]["frames"] if frame["opcode"] == 8]
+              for side in ("client", "broker")}
+    assert len(closes["client"]) == 1, closes
+    assert closes["broker"] == (closes["client"] if reciprocal else []), closes
+
+
 def relay_log(pki, ws_port, binary, golden, result_file, schema):
     """Forward bytes unchanged, including Close; passively validate the wire."""
     with listener() as server:
@@ -510,8 +517,9 @@ def relay_log(pki, ws_port, binary, golden, result_file, schema):
             "SUB sub-1 Log task102-log", "SUB sub-2 Log unauthorized-topic", "UNSUB sub-1",
             "SUB sub-3 Log task102-log", "UNSUB sub-3"]
         assert any(line.startswith('MSG sub-3 {"Log":') for line in broker)
-        assert sum(f["opcode"] == 8 for f in wire["client"]["frames"]) == 1
-        assert not any(f["opcode"] == 8 for f in wire["broker"]["frames"])
+        # The original pin never answers Close; the corrected broker must echo
+        # the payload exactly once. The reviewed selector, not the wire, decides.
+        verify_relay_close(wire, broker_behaviour("reciprocal_close"))
         print("CPP_OMS_011_SLEET_WSS_COMPLETE", schema, json.dumps(info), flush=True)
 
 

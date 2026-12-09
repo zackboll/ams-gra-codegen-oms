@@ -9,10 +9,16 @@ import socket
 import subprocess
 import time
 import ssl
+import sys
 import threading
 
 REV = "e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b"
 ROOT = Path(__file__).resolve().parents[2]
+# CPP-OMS-014R2 (test-only): the pin above is the default. Only an exact, verified
+# corrected-53393423 request (scripts/cpp_oms_014/ada_broker_identity.py) selects
+# another checkout; the revision and clean-checkout assertions below then apply.
+sys.path.insert(0, str(ROOT / "scripts/cpp_oms_014"))
+import ada_broker_identity  # noqa: E402
 
 
 def main():
@@ -25,9 +31,10 @@ def main():
     args = parser.parse_args()
     checkout = args.checkout.resolve()
     evidence = args.evidence.resolve()
+    revision = ada_broker_identity.sleet(REV, None, checkout)[0]
     evidence.mkdir(parents=True, exist_ok=False)
     identity = subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD", "HEAD^{tree}"], text=True)
-    assert identity.splitlines()[0] == REV
+    assert identity.splitlines()[0] == revision
     assert not subprocess.check_output(["git", "-C", str(checkout), "status", "--porcelain"], text=True)
     (evidence / "sleet-source.txt").write_text(identity)
     binary = checkout / "target/release/sleet"
@@ -135,7 +142,7 @@ def main():
                 server.wait(timeout=5)
             (evidence / "server.exit").write_text(str(server.returncode) + "\n")
     assert not subprocess.check_output(["git", "-C", str(checkout), "status", "--porcelain"], text=True)
-    (evidence / "result.json").write_text(json.dumps({"completed": True, "revision": REV,
+    (evidence / "result.json").write_text(json.dumps({"completed": True, "revision": revision,
         "generated_typed_handlers": True, "real_uci": False,
         "tls_terminator": bool(args.tls_cert)}, indent=2) + "\n")
     print("TASK100_REAL_PINNED_SLEET_COMPLETE")

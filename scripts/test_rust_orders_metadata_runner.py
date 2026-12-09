@@ -20,8 +20,9 @@ def transcript():
                        "PINNED SLEET", "SUBSCRIPTION REMOVAL AND CLEANUP"):
             lines.append(f"RUST-OMS-012 {version} {marker}: PASSED")
         lines.append(f"EXTERNAL ORDERSMETADATA {version}: PASSED")
+        lines.append(f"RUST-OMS-012 {version} CLIENT_DECODER_REJECTED independent MSG: PASSED")
     lines.extend(["RUST-OMS-012 INDEPENDENT CARGO CONSUMER: PASSED",
-                  "test result: ok. 5 passed; 0 failed; 0 ignored;",
+                  "test result: ok. 7 passed; 0 failed; 0 ignored;",
                   "test result: ok. 1 passed; 0 failed; 0 ignored;"])
     return "\n".join(lines) + "\n"
 
@@ -106,9 +107,9 @@ fi
                 self.assertNotEqual(result.returncode, 0, line)
 
     def test_zero_skips_ignored_and_wrong_counts(self):
-        for output in [transcript().replace("5 passed", "0 passed"),
+        for output in [transcript().replace("7 passed", "0 passed"),
                        transcript().replace("1 passed", "0 passed"),
-                       transcript().replace("5 passed", "4 passed"),
+                       transcript().replace("7 passed", "6 passed"),
                        transcript().replace("0 ignored", "1 ignored"),
                        transcript() + "SKIPPED: missing input\n",
                        transcript() + "test result: ok. 0 passed; 0 failed; 0 ignored;\n"]:

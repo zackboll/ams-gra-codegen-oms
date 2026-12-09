@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import shlex
+import sys
 
 from task106 import cases
 from task106.qualify import GENERATED, CONSUMERS, INDEPENDENT, inputs
@@ -20,8 +21,14 @@ PINS = {
     'UCI_MessageDefinitions_v2_5_0.xsd': 'ac9430499e1107371345e04430895c8c9f18578c1a6b022958ca43ae8aa7bf27',
     'UCI_SecurityMarkings_v2_5_0.xsd': '4a8056f1503234d423a0c2495844ab65387febced62bea58b87d4f343e9e7a0b',
 }
+# CPP-OMS-014R2: the original pin below is the default; only an exact, verified
+# corrected-53393423 request (scripts/cpp_oms_014/ada_broker_identity.py) selects
+# another identity, and every existing check then applies to that identity.
 REV = 'e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b'
 TREE = '7e705f4eb5f658957bd414b4abc8207311f3c1e4'
+sys.path.insert(0, str(ROOT / 'scripts/cpp_oms_014'))
+import ada_broker_identity  # noqa: E402
+REV, TREE = ada_broker_identity.sleet(REV, TREE)
 
 
 def required_steps():

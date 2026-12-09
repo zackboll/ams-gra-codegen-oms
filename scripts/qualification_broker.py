@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CPP-OMS-014 shared test-only Sleet broker descriptor.
+"""Shared test-only Sleet broker descriptor (CPP-OMS-014 and CPP-OMS-014R2).
 
 The production pin is unchanged: every existing selector keeps its own default
 and uses this file only when AMS_GRA_QUALIFICATION_BROKER is set. A candidate is
@@ -35,7 +35,14 @@ PINS = {
         '4bdd8f050e027d9028bcdab08d10f46d6b0582cf',
         '11dd83f9d0ad37e8fe49da360051ec9a61e5387806043fe346c609599368a0a8',
     ),
+    'corrected-53393423': (
+        'https://gitlab.com/zackboll/sleet.git',
+        '53393423af7078000b07176a24bf4b838fbe8e48',
+        '20fc993bd5860c53c5cc1edd2063c6a3ac2bdd60',
+        'be57e8d7934fced9cc04ebc9c34c0bdd525e18b597d44d9b012ce8d789e08437',
+    ),
 }
+CORRECTED = 'corrected-53393423'
 RUST = '1.95.0'
 # Wire behaviour MEASURED for each exact broker by scripts/cpp_oms_014/admission_probe.py
 # (docs/task-cpp-oms-014-sleet-bugfixes.md); a harness may depend only on these.
@@ -49,6 +56,7 @@ RUST = '1.95.0'
 BEHAVIOUR = {
     'baseline': dict(reciprocal_close=False, rejects_client_plan_negatives=False),
     'candidate': dict(reciprocal_close=True, rejects_client_plan_negatives=True),
+    CORRECTED: dict(reciprocal_close=True, rejects_client_plan_negatives=True),
 }
 ENVIRONMENT = 'AMS_GRA_QUALIFICATION_BROKER'
 
@@ -63,7 +71,17 @@ def selected(environ=os.environ):
         actual = environ.get(f'{ENVIRONMENT}_{name}', '')
         if actual != expected:
             raise ValueError(f'{ENVIRONMENT}_{name}={actual!r} is not the reviewed {selection} identity')
+    lock_key = f'{ENVIRONMENT}_LOCK_SHA256'
+    if (selection == CORRECTED or lock_key in environ) and environ.get(lock_key) != PINS[selection][3]:
+        raise ValueError(f'{lock_key} is not the reviewed {selection} fingerprint')
     return (selection, *identity)
+
+
+def requested(environ=os.environ):
+    """Return an exact explicit selection, or None only for an absent request."""
+    if any(key == ENVIRONMENT or key.startswith(ENVIRONMENT + '_') for key in environ):
+        return selected(environ)
+    return None
 
 
 def digest(path):
@@ -89,30 +107,63 @@ def verify(selection, checkout):
     return dict(selection=selection, repository=repo, revision=revision, tree=tree, lock_sha256=lock)
 
 
-def build(selection, checkout, target):
+def build(selection, checkout, target, *, installed=False):
     checkout, target = checkout.resolve(), target.resolve()
     oms = Path(__file__).resolve().parents[1]
-    if any(path == target or path in target.parents for path in (checkout, oms)):
+    if (target == oms or oms in target.parents or
+            ((target == checkout or checkout in target.parents) and
+             not (installed and target == checkout / 'target'))):
         raise ValueError('broker build target must be outside both source trees')
     identity = verify(selection, checkout)
     env = dict(os.environ, CARGO_TARGET_DIR=str(target))
     compiler = subprocess.check_output(['rustc', '+' + RUST, '-Vv'], cwd=checkout, env=env, text=True)
+    if f'release: {RUST}' not in compiler.splitlines():
+        raise ValueError('unexpected broker compiler release')
+    binary = target / 'release/sleet'
+    # Do not bless a previously installed executable. Cargo must materialize
+    # the release binary again (it may reuse its verified dependency cache).
+    binary.unlink(missing_ok=True)
     subprocess.run(['cargo', '+' + RUST, 'build', '--release', '--locked', '-p', 'sleet'],
                    cwd=checkout, env=env, stdout=sys.stderr, check=True)
     verify(selection, checkout)
-    binary = target / 'release/sleet'
-    if not binary.is_file() or not os.access(binary, os.X_OK):
+    if binary.is_symlink() or not binary.is_file() or not os.access(binary, os.X_OK):
         raise ValueError('missing broker executable after Cargo build')
     return dict(identity, compiler=compiler.strip(), executable=str(binary), executable_sha256=digest(binary))
 
 
+def verify_executable(identity, binary):
+    """Bind a supplied binary to a build receipt, not merely a source path."""
+    if (binary.is_symlink() or not binary.is_file() or not os.access(binary, os.X_OK)
+            or str(binary.resolve()) != identity['executable']
+            or digest(binary) != identity['executable_sha256']):
+        raise ValueError('missing or substituted broker executable')
+
+
+def verify_installed(selection, binary):
+    """Check the checkout and the exact executable emitted by the qualification build."""
+    checkout = binary.absolute().parents[2]
+    if binary.absolute() != checkout / 'target/release/sleet':
+        raise ValueError('unexpected installed broker path')
+    source = verify(selection, checkout)
+    receipt = json.loads((checkout / 'target/oms-qualification-build.json').read_text())
+    if any(receipt.get(key) != value for key, value in source.items()):
+        raise ValueError('broker build receipt does not match selected source')
+    if f'release: {RUST}' not in receipt.get('compiler', '').splitlines():
+        raise ValueError('broker build receipt does not identify Rust ' + RUST)
+    verify_executable(receipt, binary)
+    return receipt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    if sys.argv[1:] == ['shell']:
+    if sys.argv[1:] in (['shell'], ['shell-if-requested']):
         # For the existing Bash selectors: fail (and print nothing) unless the
         # request is explicit and exact, so a typo can never fall back silently.
         try:
-            _, repository, revision, tree = selected()
+            request = selected() if sys.argv[1] == 'shell' else requested()
+            if request is None:
+                return
+            selection, repository, revision, tree = request
         except ValueError as error:
             raise SystemExit(f'qualification broker rejected: {error}') from None
         print(f'SLEET_REPO={shlex.quote(repository)}; SLEET_REV={revision}; SLEET_TREE={tree}; '
@@ -122,8 +173,23 @@ def main():
     parser.add_argument('checkout', type=Path)
     parser.add_argument('target', type=Path)
     parser.add_argument('--path-only', action='store_true', help='print provenance to stderr and executable to stdout')
+    parser.add_argument('--installed', action='store_true', help='use the existing harness layout checkout/target')
     args = parser.parse_args()
-    identity = build(args.selection, args.checkout, args.target)
+    explicit = requested()
+    if explicit is not None and explicit[0] != args.selection:
+        parser.error('command-line selection conflicts with environment identity')
+    try:
+        if args.installed:
+            target = args.checkout.resolve() / 'target'
+            if args.target.resolve() != target:
+                parser.error('--installed requires the exact checkout/target directory')
+            receipt = target / 'oms-qualification-build.json'
+            receipt.unlink(missing_ok=True)
+        identity = build(args.selection, args.checkout, args.target, installed=args.installed)
+        if args.installed:
+            receipt.write_text(json.dumps(identity, indent=2) + '\n')
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(error.returncode) from None
     if args.path_only:
         print(json.dumps(identity), file=sys.stderr)
         print(identity['executable'])

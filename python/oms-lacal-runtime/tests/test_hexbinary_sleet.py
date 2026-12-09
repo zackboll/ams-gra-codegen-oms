@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from oms_lacal import CodecBinding, CodecFailure, CodecRegistry, LacalRuntime, RuntimeConfig, ServerRejection
-from support import ROOT, OAM, sleet_identity
+from support import ROOT, OAM, corrected_sleet, decoder_peer_control, raw_observer, sleet_identity
 
 
 class HexBinarySleetTests(unittest.IsolatedAsyncioTestCase):
@@ -23,6 +23,7 @@ class HexBinarySleetTests(unittest.IsolatedAsyncioTestCase):
             ['git', '-C', str(checkout), 'rev-parse', 'HEAD', 'HEAD^{tree}'], text=True).splitlines(),
             sleet_identity(['e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b', '7e705f4eb5f658957bd414b4abc8207311f3c1e4']))
         self.assertEqual(subprocess.check_output(['git', '-C', str(checkout), 'status', '--porcelain']), b'')
+        corrected = corrected_sleet()
         initial_tasks = set(asyncio.all_tasks())
         with TemporaryDirectory(prefix='py013-sleet-') as temporary:
             path = Path(temporary)
@@ -99,39 +100,53 @@ class HexBinarySleetTests(unittest.IsolatedAsyncioTestCase):
                         await publisher._operation('PUB binary.loop {"BinaryNotice":{"Required":"80ff","Repeated":["aa","00"]}}')
                         self.assertEqual(await asyncio.wait_for(received.get(), 5),
                                          m.Payload(required=b'\x80\xff', repeated=(b'\xaa', b'\x00')))
-                        # The broker's lexical-character length bug is observed,
-                        # not copied into the Python octet-count validator.
                         constrained = m.Payload(required=b'', constrained=m.Exact(b'\x80\xff'))
                         self.assertEqual(c.decode_Payload('{"Required":"","Constrained":"80ff"}'), constrained)
-                        try:
+                        if corrected:
                             await api.function_loop.exchange_output.publish(publisher, constrained)
-                        except ServerRejection as error:
-                            observations.append(dict(case='valid two-octet carrier', outcome='broker rejection', code=error.code))
-                        else:
                             self.assertEqual(await asyncio.wait_for(received.get(), 5), constrained)
-                            observations.append(dict(case='valid two-octet carrier', outcome='typed delivery'))
+                            observations.append(dict(case='valid two-octet carrier', outcome='ACCEPTED_AND_DELIVERED'))
+                        else:
+                            with self.assertRaises(ServerRejection) as rejected:
+                                await api.function_loop.exchange_output.publish(publisher, constrained)
+                            self.assertEqual(rejected.exception.code, 'Invalid-Message')
+                            observations.append(dict(case='valid two-octet carrier', outcome='BROKER_REJECTED'))
                         malformed = ['{"Required":"0"}', '{"Required":"GG"}', '{"Required":[0]}',
                                      '{"Required":"00 00"}', '{"Required":"","Repeated":["00","Z0"]}',
                                      '{"Required":"","Constrained":"80"}']
-                        for body in malformed:
-                            before = len(decoder_calls)
-                            try:
-                                await publisher._operation('PUB binary.loop {"BinaryNotice":' + body + '}')
-                            except ServerRejection as error:
-                                self.assertEqual(len(decoder_calls), before)
-                                observations.append(dict(payload=body, outcome='broker rejection', code=error.code))
-                            else:
-                                event = await asyncio.wait_for(subscriber.next_event(), 5)
-                                self.assertIs(type(event.error), CodecFailure)
-                                self.assertEqual(len(decoder_calls), before + 1)
-                                observations.append(dict(payload=body, outcome='generated decoder rejection',
-                                                         decoder_input=decoder_calls[-1]))
-                            self.assertTrue(received.empty())
-                            recovery = m.Payload(required=b'\xff\x80')
-                            await api.function_loop.exchange_output.publish(publisher, recovery)
-                            self.assertEqual(await asyncio.wait_for(received.get(), 5), recovery)
-                        self.assertTrue(any(row['outcome'] == 'generated decoder rejection' for row in observations),
-                                        'no actual transport-to-decoder rejection')
+                        diagnostics = [('Required', 'lexicalRepresentation'), ('Required', 'lexicalRepresentation'),
+                                       ('Required', None), ('Required', 'lexicalRepresentation'),
+                                       ('Repeated[1]', 'lexicalRepresentation'), ('Constrained', 'length')]
+                        recovery = m.Payload(required=b'\xff\x80')
+                        async with raw_observer(port, 'python-binary', 'BinaryNotice', 'binary.loop') as peer:
+                            for index, (body, (member, facet)) in enumerate(zip(malformed, diagnostics, strict=True)):
+                                before = len(decoder_calls)
+                                envelope = '{"BinaryNotice":' + body + '}'
+                                await peer.send('PUB binary.loop ' + envelope)
+                                response = await asyncio.wait_for(peer.recv(), 5)
+                                if corrected or index == 2:
+                                    category = 'FacetViolation' if facet else 'OccurrenceMismatch'
+                                    expected = f'-ERR Invalid-Message schema validation failed: {category} {{ path: "BinaryNotice.{member}", '
+                                    if corrected and facet:
+                                        expected += f'facet: "{facet}", '
+                                    self.assertTrue(response.startswith(expected), response)
+                                    self.assertEqual(len(decoder_calls), before)
+                                    with self.assertRaises(TimeoutError):
+                                        await asyncio.wait_for(subscriber.next_event(), .1)
+                                    outcome = 'BROKER_REJECTED'
+                                else:
+                                    self.assertEqual(response, '+OK')
+                                    self.assertEqual(await asyncio.wait_for(peer.recv(), 5), 'MSG witness ' + envelope)
+                                    event = await asyncio.wait_for(subscriber.next_event(), 5)
+                                    self.assertIs(type(event.error), CodecFailure)
+                                    self.assertEqual(len(decoder_calls), before + 1)
+                                    outcome = 'CLIENT_DECODER_REJECTED'
+                                self.assertTrue(received.empty())
+                                await api.function_loop.exchange_output.publish(publisher, recovery)
+                                self.assertEqual(await asyncio.wait_for(peer.recv(), 5),
+                                                 'MSG witness {"BinaryNotice":' + c.encode_Payload(recovery) + '}')
+                                self.assertEqual(await asyncio.wait_for(received.get(), 5), recovery)
+                                observations.append(dict(payload=body, outcome=outcome))
                         await handle.unsubscribe()
                         self.assertFalse(handle.active)
                         self.assertEqual(len(subscriber._subscriptions), 0)
@@ -153,6 +168,9 @@ class HexBinarySleetTests(unittest.IsolatedAsyncioTestCase):
                         shutil.copyfile(path / 'broker.log', destination / 'broker.log')
                         shutil.copytree(path / 'binary_models', destination / 'generated')
                         (destination / 'observations.json').write_text(json.dumps(observations, indent=2) + '\n')
+            if corrected:
+                await decoder_peer_control(self, registry, api.function_loop.exchange_input.subscribe,
+                                           'BinaryNotice', 'binary.loop', malformed, c.encode_Payload, recovery)
             await asyncio.sleep(0)
             self.assertEqual([task for task in asyncio.all_tasks() - initial_tasks if not task.done()], [])
 

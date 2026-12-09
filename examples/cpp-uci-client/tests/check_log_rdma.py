@@ -15,17 +15,37 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))  # reuse Task103's authentic RDMA cases
 from task103 import cases
+import qualification_broker
 
 SLEET = "e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b"
 TREE = "7e705f4eb5f658957bd414b4abc8207311f3c1e4"
-if os.environ.get("AMS_GRA_QUALIFICATION_BROKER"):
+BROKER_REQUEST = qualification_broker.requested()
+if BROKER_REQUEST is not None:
     # CPP-OMS-014 (test-only): the pin above stays the default. Another broker is
-    # used only when explicitly and exactly identified; main() still requires
-    # that exact revision and tree and a clean checkout.
-    import qualification_broker
-    _, _, SLEET, TREE = qualification_broker.selected()
+    # used only when AMS_GRA_QUALIFICATION_BROKER* explicitly and exactly identify
+    # it; a partial request fails closed. main() still requires that exact
+    # revision and tree and a clean checkout.
+    _, _, SLEET, TREE = BROKER_REQUEST
+STRICT_NEGATIVES = BROKER_REQUEST is not None and qualification_broker.BEHAVIOUR[BROKER_REQUEST[0]]["rejects_client_plan_negatives"]
 RDMA = "RDMA_InitializeSetup"
 FIXTURES = ROOT / "tests/fixtures/service-generate"
+
+
+def broker_negative(label, status):
+    paths = {
+        "decode-bad-log": "Log.MessageData.Data",
+        "decode-bad-rdma": "RDMA_InitializeSetup.MessageHeader.Timestamp",
+        "decode-bad-risk": "SurvivabilityRiskLevel.MessageHeader.Timestamp",
+    }
+    if STRICT_NEGATIVES and label in paths:
+        return (f'-ERR Invalid-Message schema validation failed: FacetViolation {{ path: "{paths[label]}", '
+                'facet: "lexicalRepresentation",')
+    return status
+
+
+def verify_sleet(checkout):
+    if BROKER_REQUEST is not None:
+        qualification_broker.verify_installed(BROKER_REQUEST[0], checkout / "target/release/sleet")
 
 
 @contextmanager
@@ -98,12 +118,13 @@ def plans(cell, v):
         ("rdma-2", "uci.rdma", "+OK", RDMA, second),
     ]
     plan = cell / "plan.tsv"
-    plan.write_text("".join(f"{label}\t{topic}\t{status}\t{compact({name: doc})}\n"
+    plan.write_text("".join(f"{label}\t{topic}\t{broker_negative(label, status)}\t{compact({name: doc})}\n"
                             for label, topic, status, name, doc in rows))
     return plan
 
 
 def broker_tests(args, cell, v, root):
+    verify_sleet(args.sleet)
     plan = plans(cell, v)
     services = cell / "services"
     services.mkdir()
@@ -145,7 +166,7 @@ def broker_tests(args, cell, v, root):
             wait_line(path, r"^READY sid=sub-1 message=Log topic=uci.log sid=sub-2 message=RDMA_InitializeSetup topic=uci.rdma", process)
             with launch([args.wire, "round-trip", url, "cpp-uci-wire", schema, plan], cell / "wire.out") as wire:
                 evidence = checked_exit(wire, cell / "wire.out", 0)
-                assert evidence.count("byte-exact") == 6
+                assert evidence.count("byte-exact") == (4 if STRICT_NEGATIVES else 6)
             text = checked_exit(process, path, 0)
         assert_closed(text, "sub-2", "sub-1")
         assert text.count("CONNECTED owp=1.0") == 1 and "STOP max-messages=4 reached" in text
@@ -159,8 +180,9 @@ def broker_tests(args, cell, v, root):
                     f"header-timestamp=2026-01-02T03:04:05Z endpoints=2 {endpoints}") in row
         for name in ("Log", RDMA):
             path = "LogMT.MessageData.Data" if name == "Log" else "RDMA_InitializeSetupMT.MessageHeader.Timestamp"
-            assert f"DECODE-ERROR {name} rejected by the client: codec path={path} " in text
-            assert f"FAMILY message={name} callbacks=2 callbacks-after-unsubscribe=0 decode-errors=1 handler-exceptions=0" in text
+            assert (f"DECODE-ERROR {name} rejected by the client: codec path={path} " in text) != STRICT_NEGATIVES
+            assert (f"FAMILY message={name} callbacks=2 callbacks-after-unsubscribe=0 "
+                    f"decode-errors={int(not STRICT_NEGATIVES)} handler-exceptions=0") in text
         assert all(secret not in text for secret in ('not-a-dateZ', '999.0.0.1', 'do not echo', 'NATO:', 'Task093', '"000"'))
         wait_line(slog, r'service_id="cpp-uci-client"\}.*disconnected', sleet)
         app_lines = [line for line in slog.read_text().splitlines() if 'service_id="cpp-uci-client"}' in line]
