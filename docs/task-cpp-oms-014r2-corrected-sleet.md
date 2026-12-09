@@ -1,6 +1,6 @@
-# CPP-OMS-014R2 — qualification against the corrected cumulative Sleet broker
+# CPP-OMS-014R3 — qualification against the corrected cumulative Sleet broker
 
-**Disposition: `QUALIFICATION_RUNNING` (local final campaign in progress),
+**Disposition: `QUALIFICATION_RUNNING` (replacement evidence in progress),
 `HOSTED_CI_BLOCKED_BY_COMPUTE_QUOTA` (Sleet), `ENGINEERING_MERGE_HOLD`.**
 The candidate is **not** adopted. Every production pin is unchanged.
 This record is updated from `ledger.py` output only. A campaign counts as
@@ -13,7 +13,10 @@ adoption task can move the default broker without also reconciling tests.
 
 | Item | Commit | Tree |
 | --- | --- | --- |
-| OMS base `origin/main` (PR #226 merge, PR #225 is an ancestor) | `dc89a8677d8240e1bb103e093a7379dd4ae1f537` | `9b149d40a8966d0246102365dbacd7caa265b40e` |
+| Reconciled `origin/main` (PR #227 merge) | `19ca8bb6acc1b51d28cf7546d2813f9086c2ba89` | `2a3e336ea8448c71aaaf5672f894ceae59d8991e` |
+| Incoming PR #228 head | `b31fd983f32a4eed6786e7cecbe5dc9b22859f9b` | `b01128df2b18cc947719036f30575a57f11199a6` |
+| Ordinary two-parent main reconciliation | `b1d7a7339244da564a376d0be66fc5b6dd90ded1` | `b419e0147478a35dcc8d7129e0551eccb14daebd` |
+| R3 qualification source (before ledger/documentation update) | `b2ba47b60a250ae71cb77464ad396aa1024cd63a` | `d29d40706970e8739f385ab425076ce160d32e47` |
 | Candidate Sleet `https://gitlab.com/zackboll/sleet.git` | `53393423af7078000b07176a24bf4b838fbe8e48` | `20fc993bd5860c53c5cc1edd2063c6a3ac2bdd60` |
 | Default (original) Sleet, unchanged | `e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b` | `7e705f4eb5f658957bd414b4abc8207311f3c1e4` |
 | PR #208 head, inspected only | `7fee8ebe9b182d2d3a0482047b70e1aaaceb2388` | — |
@@ -24,7 +27,7 @@ adoption task can move the default broker without also reconciling tests.
 | `corrected-53393423` | `be57e8d7934fced9cc04ebc9c34c0bdd525e18b597d44d9b012ce8d789e08437` | `08a348b44c4d3205704f8b6384d6568ae5fd7d3f9e95066bcf01935312c15982` |
 | `baseline` | `744f8610779d47502092d08e2cfe3e59b72deeb36199042b990db36195f090ac` | `4a2e9ee872d1deaa1a6ce1a1494a2f601660eb57c0df28a447b28a08eba21c94` |
 
-The candidate executable was built in two independent target directories from
+The historical candidate executable above was built in two independent target directories from
 the clean detached checkout; both are byte-identical. `rustc 1.95.0 (59807616e
 2026-04-14)`. The moving `bugfixes` ref was never built.
 
@@ -127,14 +130,11 @@ The six driver hashes are recorded through the existing mechanism
 identity, the 330 inputs, packs, suites, compiler matrix, policies, original
 commands and hashes are unchanged. No historical receipt was regenerated.
 
-`test_ada_deep_pack.py`: 21/22 pass. The one failure,
-`test_unrelated_deep_jobs_remain_exactly_current_main`
-(`real-uci-regressions-alternating`), **reproduces identically on unmodified
-`origin/main` `dc89a867`**. Its cause is commit `2963479` (PR #226), which added
-`python3 scripts/qualification_cargo.py fetch` to that Deep CI job without a
-reviewed exception in the test. It is unrelated to this task, so it is
-not changed here. A separate corrective task should add the reviewed exception
-or update `incorporated_main`.
+`test_ada_deep_pack.py`: **23/23 PASS** after the ordinary merge with #227,
+including the previously failing unrelated-job preservation check and its new
+negative controls. The alternating lane retains its standalone Cargo fetch,
+and the real-Sleet hosted wall-clock budget is 180 minutes on the same slot.
+The three merged workflows and the preservation test are unchanged from #227.
 
 ## Reuse from PR #208 (`7fee8eb`)
 
@@ -151,6 +151,12 @@ PR #198 were not modified.
 and verifies each command against the historical CPP-OMS-014 SHA-256
 (`admission-responses.json`, itself pinned by hash).
 
+The historical observations below define the expectations; the original reports
+are not accepted as R3 evidence. Both fresh R3 gates independently passed:
+400/400 corrected verdicts and 8/8 echoed Close payloads; 186/400 baseline
+verdicts match OMS expectations and all 400 verdicts and 8 Close outcomes
+match the baseline contract.
+
 | Group | Cases | Corrected: verdicts | Baseline: matches OMS expectation |
 | --- | --- | --- | --- |
 | A valid hexBinary | 31 | 31 | 14 |
@@ -163,8 +169,8 @@ and verifies each command against the historical CPP-OMS-014 SHA-256
 
 Each accepted case has `+OK` and one byte-identical observer `MSG`; each
 rejected case has the reviewed category/path/facet, no observer `MSG`, and the
-recovery sentinel on the original subscription. The baseline run is gated
-against its own recorded responses. `acceptance.json`: `passed: true` for both.
+recovery sentinel on the original subscription. The baseline gate compares
+against its own recorded responses, including its known discrepancies.
 Mutation controls (`scripts/test_cpp_oms_014r2_acceptance.py`) show the gate
 fails on a wrong verdict, wrong path, missing or extra observer `MSG`, wrong
 command, missing recovery, wrong Close events or a missing row.
@@ -184,18 +190,11 @@ See [`evidence/cpp-oms-014r2/ledger.md`](evidence/cpp-oms-014r2/ledger.md) for
 one row per campaign with exit status and evidence path. All results below are
 **local** (one developer host). None is hosted CI.
 
-Executed OMS sources:
-- `final-r2`: `9a89eea693ff252c528e8be2dda810bbc31a2df6`.
-- `final-r3`: `4c7495bfa0958dd2220d28d64396ec6d16639d54`, from its own clean
-  worktree. This adds the Task100 identity selector.
-
-The launchers refuse a dirty tree and record `oms-source.txt`. Later commits on
-this branch change only the ledger/provenance verifier, its tests, the deep-pack
-reconciliation records and documentation. Provenance checks this path by path:
-a later change to an executed input of a campaign fails that campaign. Executables:
-the OMS generator `79f082ba…` (`oms-release-target`), the corrected broker
-`08a348b4…5982`, and the baseline broker `4a2e9ee8…1c94`. Dependency identities
-are unchanged:
+The launchers refuse a dirty tree and record `oms-source.txt` and executable
+digests. See the PR description for the exact published head and tree. The
+ledger documents the reviewed evidence target; a documentation-only publication
+can be verified against its new head without changing the source identities in
+the evidence. Dependency identities are unchanged:
 `sleet-client` e38f61d8, AHT `827b0c17`, websocket-ada `765d9cd6`, UCI 2.5
 `093610b7`, UCI 2.6 `78eb61b6`, rustc 1.95.0, CPython 3.11.17 and 3.13.16,
 GNAT 14.2.0 and 16.1.0, gprbuild 26.0.1, g++-14, clang++-19, Boost 1.83 headers.
@@ -273,28 +272,69 @@ one of the 54 campaigns, or is accounted for below:
 
 ### Current evidence
 
-**Interim ledger at publication:** 0 of 54 are `PASS`. The `final-r2`
-sequence is still running. Its first stage, the corrected Rust/Python runner,
-had passed every registered and owned Python stage that had finished. No exit
-file had been written yet.
+The [ledger snapshot](evidence/cpp-oms-014r2/ledger.json) contains all **54**
+mandatory campaigns and all **368** explicit Ada matrix cells. A listed matrix
+cell is not an executed cell. **No `final-r2` or `final-r3` evidence is accepted.**
+At the R3 publication snapshot, **2/54 PASS** (both admission gates) with
+zero inventory errors and no provenance findings on the two accepted gates.
+The other 52 rows are `FAIL` for missing exits at snapshot time; 368 explicit
+matrix-cell exits were absent. Missing evidence does not establish provenance
+success. The ledger exited 1.
 
-The previous `admission-400+8` evidence (400/400 and 8/8 on the corrected
-broker) is **no longer accepted**, for the following reason:
-- The evidence was produced at 2026-12-07T23:14Z.
-- It records OMS source `dc89a867`.
-- `dc89a867` does not contain `admission_acceptance.py`, which was first
-  committed 37 minutes later.
-- So the evidence came from uncommitted source and cannot be bound to a commit.
+`final-r2` (`9a89eea693ff252c528e8be2dda810bbc31a2df6`) ended with 22 closed
+launcher stages (20 zero, 2 nonzero), and one interrupted stage
+(`ada-task102-default-16`, no exit record). No launcher remained active at
+inspection. `final-r3` did not start: it waited for `RESUME-ADA-DONE`, which
+was never written. Its evidence directory was never created. The R2 runs,
+including the two failures and interrupted stage, were left untouched.
 
-The evidence is preserved, and the gate is rerun from committed source in
-`final-r3`.
+### Main reconciliation: input impact
 
-`final-r3` waits for `final-r2` to finish, then runs, strictly sequentially:
-- both gates, from fresh broker clones and targets;
-- baseline CPP-OMS-011;
-- Task100 on GNAT 14 and 16, against both brokers.
+The complete merge delta from `b31fd98` was eight paths:
 
-See [`evidence/cpp-oms-014r2/ledger.md`](evidence/cpp-oms-014r2/ledger.md).
+| Changed paths | Impact |
+| --- | --- |
+| `.github/workflows/deep-ci.yml` | Real-Sleet hosted budget 120 → 180 minutes; same runner, slot and commands. |
+| `.github/workflows/pr-smoke.yml`, `scripts/test_pr_smoke.py` | Mandatory workflow contracts and Actionlint run regardless of diff routing; rerun smoke controls and require exact-head hosted smoke. |
+| `.github/workflows/uci-pages.yml`, `scripts/test_validate_uci_pages.py` | Add the Ada preservation test to Pages path coverage; rerun Pages checkout history/security control. |
+| `scripts/check-task077b-ci-layout.py`, `scripts/test-task077b-ci-layout.py` | Verify the existing standalone dependency fetch in the alternating offline lane, and verify it cannot move or disappear. |
+| `scripts/test_ada_deep_pack.py` | Review exact allowed changes to the alternating and real-Sleet jobs; test that unrelated bytes stay frozen. No compiler, lane or inventory change. |
+
+None of those eight files is executed by the standalone broker campaign
+commands. The existing verifier nevertheless treats unlisted differences as
+inputs; all 22 closed R2 stages had already failed provenance **even against
+`b31fd98`**, because the baseline binary no longer matched the R2 run manifest.
+The `LATER` list and the verifier were not changed. R3 re-execution is required
+by the existing provenance and missing/failed execution, not just by a new SHA.
+
+| Campaigns | Preserved result and required action |
+| --- | --- |
+| Both admission gates (2) | Earlier 400+8 reports claimed `dc89a867`, which lacks the acceptance module; invalidated. Rerun from clean committed source and freshly built brokers. |
+| Ordinary Rust/Python (2) | Both exited 0; the baseline manifest binary changed and the corrected owned Python receipts recorded a different executable digest. Rerun with separate broker checkouts and manifests per ordinary runner. |
+| C++ 003/004/005/008 and clients (12) | All exited 0, but share the invalid R2 manifest. Baseline 008 independently recorded a different broker digest. Replace run-bound evidence, retaining GCC/Clang and all sanitizer requirements. |
+| CPP-OMS-011 (2) | Corrected run exited 1 on a stale baseline-only no-reply assertion; recorded client and broker Close payloads were both `03e8`. The test now requires one exact echo on the corrected broker and no response on baseline. No relay or production behavior changed. Baseline was never run. |
+| Ada Task100 (4) | Never run by `final-r3`. Execute both brokers and both compilers, using the committed Task100 selector. |
+| Ada Task101–106 originals (12) | Six completed with exit 0 but used a different baseline digest than the manifest. Task102/14 failed in the existing Alire hook check (`python` instead of `python3.13`); Task102/16 was interrupted; four others never started. Use the same private-Alire setup with the existing permitted interpreter name. |
+| Ada Task101–106 replays (6), Task109–115 WSS (14) | Never started. Replays need verified original consumers; WSS needs GNAT 14/16 × OpenSSL/mbedTLS for each broker. |
+
+Replacement run directories are `~/cpp-oms-014r2-evidence/r3-integration-*`.
+`launch-r3-integration.sh` records each group and its stage intervals in
+separate source/evidence directories. The first R3 ordinary attempts are
+preserved but not counted: both launchers hashed a prebuild without the ordinary
+runner's Cargo profile override and both broker hashes changed. The
+`-profile-aligned` attempts are queued behind those launchers without polling;
+they set the same build override before taking the manifest. Use the evidence-side `r3-audit/ledger-records.py`
+with `ledger.py` and `provenance.py` to generate a new snapshot after completion.
+No production defect was established in the old run failures described here.
+
+### Integration controls
+
+Passed locally: Ada deep-pack preservation (23), PR smoke router/execution
+controls (44), mandatory workflow contracts and Actionlint 1.7.12, qualification
+Cargo cold/offline positive and negative controls, provenance negative controls
+(60), ledger acceptance (7), and the CPP-OMS-011 Close mutation cases. The
+missing `strace` was supplied from the Debian package in a user-owned tool
+directory; all 5 `test_perf005_profile.py` tests pass unmodified.
 
 Failures found and corrected during this task. The failed evidence is kept in
 the external evidence tree:
@@ -310,7 +350,7 @@ the external evidence tree:
 | `ada/task10{1..6}/14.2.0` | all 60 replay cells | drivers required broker admission of invalid documents | `a0589dea`, `0a3fa48a` |
 | (not runnable) | Task109–115 | harnesses hard-wired to `e38f61d8` | `0f4db77d`, `9a89eea6` |
 | (not runnable) | Task100 | `real_sleet.py` asserted `e38f61d8` | `267844d`, `4c7495b` |
-| `gate-*` (2026-12-07) | provenance | recorded `dc89a867`, which lacks the acceptance module that produced it | rerun in `final-r3` |
+| `gate-*` (2026-12-07) | provenance | recorded `dc89a867`, which lacks the acceptance module that produced it | fresh R3 admission runs |
 
 ## Security and hosted CI (Sleet)
 
@@ -350,17 +390,15 @@ Local, recorded advisory database `b5747e8b3a855e37e7667a550df07110e553de13`
    minutes, runner or CI policy were changed. The candidate's hosted
    qualification, including Semgrep and KICS for this SHA, remains incomplete
    even when every local test passes.
-3. **OMS hosted CI for this PR**: exact-head PR smoke and the OMS Trusted PR
-   Signal are reported on the PR. The main-only Deep CI does not run on a PR.
-4. **`test_ada_deep_pack.py` failure inherited from `origin/main`.**
-   `test_unrelated_deep_jobs_remain_exactly_current_main`
-   (`real-uci-regressions-alternating`) fails identically on unmodified `dc89a867`
-   (cause: `2963479`, PR #226). Open PR #227 (OMS-CI-004) edits that test. It
-   has not merged, so nothing was reconciled here. Recommended: complete PR
-   #227 or a separate corrective task.
-5. **`test_perf005_profile.py`** requires `strace`, which this host lacks. That
-   is an environment limitation, unrelated to this task.
-6. Adoption of the candidate (moving the default pin, `sleet-client`) is a
+   The read-only namespace check still reported 554 monthly compute minutes
+   consumed on the Free plan and zero purchased minutes used. No restoration
+   is demonstrated; no pipeline was triggered.
+3. **OMS hosted CI for this PR**: require PR smoke and the OMS Trusted PR
+   Signal on the exact pushed head. Older green runs do not count. The
+   main-only Deep CI does not run on a PR.
+4. Independent technical review and approval are still required. Auto-merge is
+   disabled; do not lift the engineering merge hold while a gate is unmet.
+5. Adoption of the candidate (moving the default pin, `sleet-client`) is a
    separate task. PR #198 and PR #208 are untouched.
 
 ## Reproduction
@@ -395,6 +433,12 @@ CPP_OMS_011_SANITIZERS=1 scripts/check-cpp-oms-011-verified-wss.sh "$S/c011"
 for cxx in g++ clang++; do CXX=$cxx scripts/cpp_oms_014/cpp_client_campaign.sh "$S/client-$cxx" "$S/sleet"; done
 
 # Baseline controls: unset "${!AMS_GRA_QUALIFICATION_BROKER@}" and repeat on "$S/baseline".
-python3 -B scripts/cpp_oms_014/ledger.py RECORDS.json --json L.json --markdown L.md \
-  --run "$E/final-r2" --run "$E/final-r3" --head HEAD   # nonzero unless all 54 PASS with provenance
+E="$HOME/cpp-oms-014r2-evidence"
+python3 -B "$E/r3-audit/ledger-records.py" "$PWD" "$S/records.json"
+runs=()
+for run in "$E"/r3-integration-{gates,cpp,ada,ordinary-corrected-profile-aligned,ordinary-baseline-profile-aligned}; do
+  runs+=(--run "$run")
+done
+python3 -B scripts/cpp_oms_014/ledger.py "$S/records.json" --json "$S/ledger.json" \
+  --markdown "$S/ledger.md" "${runs[@]}" --head HEAD  # nonzero unless all 54 PASS with provenance
 ```

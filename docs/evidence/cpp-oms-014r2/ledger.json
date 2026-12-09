@@ -7,13 +7,27 @@
   "BLOCKED_BY_BROKER_VALIDATION",
   "NOT_RUN"
  ],
- "reviewed_head": "4c7495bfa0958dd2220d28d64396ec6d16639d54",
+ "reviewed_head": "b2ba47b60a250ae71cb77464ad396aa1024cd63a",
  "runs": [
   {
-   "directory": "$HOME/cpp-oms-014r2-evidence/final-r2",
+   "directory": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-gates",
    "oms_source": [
-    "9a89eea693ff252c528e8be2dda810bbc31a2df6",
-    "45be6d332913dc482d8baa515468e868c03f9ede"
+    "b2ba47b60a250ae71cb77464ad396aa1024cd63a",
+    "d29d40706970e8739f385ab425076ce160d32e47"
+   ]
+  },
+  {
+   "directory": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp",
+   "oms_source": [
+    "b2ba47b60a250ae71cb77464ad396aa1024cd63a",
+    "d29d40706970e8739f385ab425076ce160d32e47"
+   ]
+  },
+  {
+   "directory": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada",
+   "oms_source": [
+    "b2ba47b60a250ae71cb77464ad396aa1024cd63a",
+    "d29d40706970e8739f385ab425076ce160d32e47"
    ]
   }
  ],
@@ -29,12 +43,10 @@
    "tests": "400 verdicts + 8 Close",
    "expected_layer": "exact verdict per case",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/gate-corrected.log",
-   "result": "FAIL",
-   "exit": null,
-   "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/gate-corrected.exit"
-   ],
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-gates/gate-corrected.log",
+   "result": "PASS",
+   "exit": 0,
+   "reasons": [],
    "required": true,
    "matrix_cells": 0
   },
@@ -48,12 +60,10 @@
    "tests": "400 verdicts + 8 Close",
    "expected_layer": "exact verdict per case",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/gate-baseline.log",
-   "result": "FAIL",
-   "exit": null,
-   "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/gate-baseline.exit"
-   ],
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-gates/gate-baseline.log",
+   "result": "PASS",
+   "exit": 0,
+   "reasons": [],
    "required": true,
    "matrix_cells": 0
   },
@@ -67,11 +77,11 @@
    "tests": "CPP-OMS-011 + ASan/UBSan + TSan probe",
    "expected_layer": "original expectations",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/cpp-011-verified-wss-baseline.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-011-verified-wss-baseline.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/cpp-011-verified-wss-baseline.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-011-verified-wss-baseline.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -86,11 +96,11 @@
    "tests": "Task100 WebSocket transport (6 real-broker cells)",
    "expected_layer": "transport, no facet dependency",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-default-14.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task100-default-14.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-default-14.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task100-default-14.exit"
    ],
    "required": true,
    "matrix_cells": 24
@@ -105,11 +115,11 @@
    "tests": "Task100 WebSocket transport (6 real-broker cells)",
    "expected_layer": "transport, no facet dependency",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-default-16.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task100-default-16.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-default-16.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task100-default-16.exit"
    ],
    "required": true,
    "matrix_cells": 24
@@ -124,11 +134,11 @@
    "tests": "Task100 WebSocket transport (6 real-broker cells)",
    "expected_layer": "transport, no facet dependency",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-corrected-14.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task100-corrected-14.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-corrected-14.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task100-corrected-14.exit"
    ],
    "required": true,
    "matrix_cells": 24
@@ -143,11 +153,11 @@
    "tests": "Task100 WebSocket transport (6 real-broker cells)",
    "expected_layer": "transport, no facet dependency",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-corrected-16.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task100-corrected-16.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r3/ada/ada-task100-corrected-16.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task100-corrected-16.exit"
    ],
    "required": true,
    "matrix_cells": 24
@@ -162,11 +172,11 @@
    "tests": "full ordinary runner; Python registered+owned 3.11/3.13 normal/-O",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/rust-ordinary-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ordinary-corrected-profile-aligned/rust-ordinary-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/rust-ordinary-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ordinary-corrected-profile-aligned/rust-ordinary-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -181,11 +191,11 @@
    "tests": "full ordinary runner (no selector variables)",
    "expected_layer": "original expectations",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/rust-ordinary-baseline.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ordinary-baseline-profile-aligned/rust-ordinary-baseline.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/rust-ordinary-baseline.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ordinary-baseline-profile-aligned/rust-ordinary-baseline.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -200,11 +210,11 @@
    "tests": "CPP-OMS-003",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-003-real-log-sleet-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-003-real-log-sleet-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-003-real-log-sleet-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-003-real-log-sleet-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -219,11 +229,11 @@
    "tests": "CPP-OMS-004",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-004-position-report-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-004-position-report-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-004-position-report-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-004-position-report-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -238,11 +248,11 @@
    "tests": "CPP-OMS-005",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-005-amti-settings-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-005-amti-settings-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-005-amti-settings-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-005-amti-settings-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -257,11 +267,11 @@
    "tests": "CPP-OMS-008",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-008-log-client-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-008-log-client-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-008-log-client-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-008-log-client-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -276,11 +286,11 @@
    "tests": "CPP-OMS-009/010/012/013",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-g++-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-client-g++-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-g++-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-client-g++-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -295,11 +305,11 @@
    "tests": "CPP-OMS-009/010/012/013",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-clang++-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-client-clang++-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-clang++-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-client-clang++-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -314,11 +324,11 @@
    "tests": "CPP-OMS-003",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-003-real-log-sleet-baseline.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-003-real-log-sleet-baseline.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-003-real-log-sleet-baseline.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-003-real-log-sleet-baseline.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -333,11 +343,11 @@
    "tests": "CPP-OMS-004",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-004-position-report-baseline.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-004-position-report-baseline.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-004-position-report-baseline.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-004-position-report-baseline.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -352,11 +362,11 @@
    "tests": "CPP-OMS-005",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-005-amti-settings-baseline.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-005-amti-settings-baseline.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-005-amti-settings-baseline.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-005-amti-settings-baseline.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -371,11 +381,11 @@
    "tests": "CPP-OMS-008",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-008-log-client-baseline.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-008-log-client-baseline.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-008-log-client-baseline.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-008-log-client-baseline.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -390,11 +400,11 @@
    "tests": "CPP-OMS-009/010/012",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-g++-baseline.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-client-g++-baseline.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-g++-baseline.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-client-g++-baseline.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -409,11 +419,11 @@
    "tests": "CPP-OMS-009/010/012",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-clang++-baseline.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-client-clang++-baseline.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-clang++-baseline.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-client-clang++-baseline.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -428,11 +438,11 @@
    "tests": "CPP-OMS-011 + ASan/UBSan + TSan probe",
    "expected_layer": "BROKER_REJECTED + independent-decoder-recovery",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-011-verified-wss-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-011-verified-wss-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-011-verified-wss-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-cpp/cpp-011-verified-wss-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 0
@@ -447,11 +457,11 @@
    "tests": "Task101 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-default-14.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task101-default-14.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-default-14.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task101-default-14.exit"
    ],
    "required": true,
    "matrix_cells": 12
@@ -466,11 +476,11 @@
    "tests": "Task101 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-default-16.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task101-default-16.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-default-16.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task101-default-16.exit"
    ],
    "required": true,
    "matrix_cells": 12
@@ -485,11 +495,11 @@
    "tests": "Task101 replay of both GNAT campaigns",
    "expected_layer": "BROKER_REJECTED + independent-peer decoder",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task101-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task101-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 24
@@ -504,11 +514,11 @@
    "tests": "Task102 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-default-14.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task102-default-14.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-default-14.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task102-default-14.exit"
    ],
    "required": true,
    "matrix_cells": 12
@@ -523,11 +533,11 @@
    "tests": "Task102 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-default-16.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task102-default-16.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-default-16.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task102-default-16.exit"
    ],
    "required": true,
    "matrix_cells": 12
@@ -542,11 +552,11 @@
    "tests": "Task102 replay of both GNAT campaigns",
    "expected_layer": "BROKER_REJECTED + independent-peer decoder",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task102-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task102-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 24
@@ -561,11 +571,11 @@
    "tests": "Task103 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-default-14.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task103-default-14.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-default-14.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task103-default-14.exit"
    ],
    "required": true,
    "matrix_cells": 12
@@ -580,11 +590,11 @@
    "tests": "Task103 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-default-16.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task103-default-16.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-default-16.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task103-default-16.exit"
    ],
    "required": true,
    "matrix_cells": 12
@@ -599,11 +609,11 @@
    "tests": "Task103 replay of both GNAT campaigns",
    "expected_layer": "BROKER_REJECTED + independent-peer decoder",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task103-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task103-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 24
@@ -618,11 +628,11 @@
    "tests": "Task104 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-default-14.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task104-default-14.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-default-14.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task104-default-14.exit"
    ],
    "required": true,
    "matrix_cells": 6
@@ -637,11 +647,11 @@
    "tests": "Task104 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-default-16.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task104-default-16.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-default-16.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task104-default-16.exit"
    ],
    "required": true,
    "matrix_cells": 6
@@ -656,11 +666,11 @@
    "tests": "Task104 replay of both GNAT campaigns",
    "expected_layer": "BROKER_REJECTED + independent-peer decoder",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task104-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task104-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 12
@@ -675,11 +685,11 @@
    "tests": "Task105 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-default-14.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task105-default-14.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-default-14.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task105-default-14.exit"
    ],
    "required": true,
    "matrix_cells": 6
@@ -694,11 +704,11 @@
    "tests": "Task105 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-default-16.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task105-default-16.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-default-16.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task105-default-16.exit"
    ],
    "required": true,
    "matrix_cells": 6
@@ -713,11 +723,11 @@
    "tests": "Task105 replay of both GNAT campaigns",
    "expected_layer": "BROKER_REJECTED + independent-peer decoder",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task105-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task105-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 12
@@ -732,11 +742,11 @@
    "tests": "Task106 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-default-14.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task106-default-14.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-default-14.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task106-default-14.exit"
    ],
    "required": true,
    "matrix_cells": 6
@@ -751,11 +761,11 @@
    "tests": "Task106 original campaign",
    "expected_layer": "CLIENT_DECODER_REJECTED",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-default-16.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task106-default-16.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-default-16.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task106-default-16.exit"
    ],
    "required": true,
    "matrix_cells": 6
@@ -770,11 +780,11 @@
    "tests": "Task106 replay of both GNAT campaigns",
    "expected_layer": "BROKER_REJECTED + independent-peer decoder",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-corrected.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task106-corrected.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-corrected.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task106-corrected.exit"
    ],
    "required": true,
    "matrix_cells": 12
@@ -789,11 +799,11 @@
    "tests": "Task109 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task109-wss-default-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task109-wss-default-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task109-wss-default-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task109-wss-default-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -808,11 +818,11 @@
    "tests": "Task109 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task109-wss-corrected-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task109-wss-corrected-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task109-wss-corrected-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task109-wss-corrected-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -827,11 +837,11 @@
    "tests": "Task110 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task110-wss-default-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task110-wss-default-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task110-wss-default-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task110-wss-default-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -846,11 +856,11 @@
    "tests": "Task110 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task110-wss-corrected-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task110-wss-corrected-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task110-wss-corrected-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task110-wss-corrected-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -865,11 +875,11 @@
    "tests": "Task111 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task111-wss-default-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task111-wss-default-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task111-wss-default-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task111-wss-default-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -884,11 +894,11 @@
    "tests": "Task111 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task111-wss-corrected-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task111-wss-corrected-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task111-wss-corrected-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task111-wss-corrected-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -903,11 +913,11 @@
    "tests": "Task112 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task112-wss-default-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task112-wss-default-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task112-wss-default-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task112-wss-default-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -922,11 +932,11 @@
    "tests": "Task112 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task112-wss-corrected-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task112-wss-corrected-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task112-wss-corrected-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task112-wss-corrected-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -941,11 +951,11 @@
    "tests": "Task113 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task113-wss-default-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task113-wss-default-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task113-wss-default-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task113-wss-default-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -960,11 +970,11 @@
    "tests": "Task113 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task113-wss-corrected-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task113-wss-corrected-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task113-wss-corrected-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task113-wss-corrected-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -979,11 +989,11 @@
    "tests": "Task114 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task114-wss-default-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task114-wss-default-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task114-wss-default-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task114-wss-default-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -998,11 +1008,11 @@
    "tests": "Task114 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task114-wss-corrected-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task114-wss-corrected-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task114-wss-corrected-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task114-wss-corrected-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -1017,11 +1027,11 @@
    "tests": "Task115 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task115-wss-default-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task115-wss-default-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task115-wss-default-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task115-wss-default-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
@@ -1036,11 +1046,11 @@
    "tests": "Task115 GNAT 14/16 x OpenSSL/mbedTLS",
    "expected_layer": "by verified identity",
    "observed_layer": "from evidence",
-   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task115-wss-corrected-16-openssl.log",
+   "evidence": "/home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task115-wss-corrected-16-openssl.log",
    "result": "FAIL",
    "exit": null,
    "reasons": [
-    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task115-wss-corrected-16-openssl.exit"
+    "missing or unreadable exit file /home/zboll/cpp-oms-014r2-evidence/r3-integration-ada/ada/ada-task115-wss-corrected-16-openssl.exit"
    ],
    "required": true,
    "matrix_cells": 4
