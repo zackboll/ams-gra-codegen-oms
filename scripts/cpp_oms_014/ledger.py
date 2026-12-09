@@ -3,15 +3,22 @@
 
 Input is a JSON list of campaign records written outside the repository. Each
 record names its required status file; the result is derived from that file,
-never from a summary string. A campaign is PASS only when its recorded exit is 0
-and every listed marker is present in its log. Anything else is FAIL, or the
-explicitly recorded BLOCKED_BY_ENVIRONMENT / BLOCKED_BY_BROKER_VALIDATION /
-NOT_RUN. The acceptance exit is nonzero unless every required campaign is PASS.
+never from a summary string. A campaign is PASS only when its recorded exit is 0,
+every listed marker is present in its log, AND scripts/cpp_oms_014/provenance.py
+independently accepts its evidence from the --run directories (exact OMS source,
+exact broker, toolchain, reviewed markers and counts, distinct per-cell evidence,
+freshness). A record whose files are not the ones provenance located fails.
+Anything else is FAIL, or the explicitly recorded BLOCKED_BY_ENVIRONMENT /
+BLOCKED_BY_BROKER_VALIDATION / NOT_RUN. The acceptance exit is nonzero unless
+every required campaign is PASS.
 """
 import argparse
 import json
 from pathlib import Path
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import provenance  # noqa: E402
 
 RESULTS = ('PASS', 'FAIL', 'BLOCKED_BY_ENVIRONMENT', 'BLOCKED_BY_BROKER_VALIDATION', 'NOT_RUN')
 FIELDS = ('language', 'campaign', 'broker', 'uci', 'toolchain', 'client_dependency', 'tests',
@@ -22,6 +29,8 @@ FIELDS = ('language', 'campaign', 'broker', 'uci', 'toolchain', 'client_dependen
 # execution matrix is refused before any result is evaluated.
 CORRECTED, BASELINE = 'corrected-53393423', 'baseline e38f61d8'
 ADA_TASKS = tuple(range(101, 107))
+TASK100_CELLS = tuple(f'{n}-{p}-{a}-O{o}' for n in ('oam', 'qualified') for p in ('portable', 'lossless')
+                      for a in ('Normal', 'Check', 'Ignore') for o in ('0', '2'))
 ADA_COMPILERS = ('14', '16')
 ADA_POLICIES = ('Normal', 'Check', 'Ignore')
 ADA_RELEASES = {101: ('25', '26'), 102: ('25', '26'), 103: ('25', '26'), 104: ('25',), 105: ('26',), 106: ('25',)}
@@ -33,7 +42,12 @@ def required_inventory():
     """{campaign: required matrix (sorted cell names, or [] when not a matrix)}."""
     inventory = {f'admission-400+8 {CORRECTED}': [], f'admission-400+8 {BASELINE}': [],
                  'rust-ordinary-corrected': [], 'rust-ordinary-baseline': [],
-                 'cpp-011-verified-wss-corrected': []}
+                 'cpp-011-verified-wss-corrected': [], 'cpp-011-verified-wss-baseline': []}
+    # Task100 (deep-pack lane ada-websocket-real-sleet): 24 cells per GNAT
+    # campaign; its six oam-portable cells execute the real broker.
+    for broker in ('default', 'corrected'):
+        for compiler in ADA_COMPILERS:
+            inventory[f'ada-task100-{broker}-{compiler}'] = sorted(TASK100_CELLS)
     for suffix in ('corrected', 'baseline'):
         for name in ('003-real-log-sleet', '004-position-report', '005-amti-settings', '008-log-client'):
             inventory[f'cpp-{name}-{suffix}'] = []
@@ -81,8 +95,8 @@ def inventory_errors(records, required=None):
     return errors
 
 
-def evaluate(record):
-    """(result, exit, reasons) for one record; missing evidence never passes."""
+def evaluate(record, runs=None, head='HEAD'):
+    """(result, exit, reasons) for one record; missing or unproven evidence never passes."""
     declared = record.get('declared')
     if declared is not None:
         if declared not in RESULTS[2:]:
@@ -109,6 +123,12 @@ def evaluate(record):
             continue
         if cell_status != 0:
             reasons.append(f'cell {cell}: exit {cell_status}')
+    if runs is not None:
+        errors, located = provenance.verify(record['campaign'], record.get('matrix', []), runs, head)
+        reasons += errors
+        for path in (exit_file, log):
+            if located and path.resolve() not in located:
+                reasons.append(f'record names {path}, which is not the evidence provenance located')
     return ('PASS' if not reasons else 'FAIL'), status, reasons
 
 
@@ -117,7 +137,11 @@ def main():
     parser.add_argument('records', type=Path)
     parser.add_argument('--json', type=Path, required=True)
     parser.add_argument('--markdown', type=Path, required=True)
+    parser.add_argument('--run', type=Path, action='append', required=True,
+                        help='launcher run directory (sequence.log, oms-source.txt, executables.sha256)')
+    parser.add_argument('--head', default='HEAD', help='reviewed OMS head the evidence must qualify')
     args = parser.parse_args()
+    runs = [provenance.Run.load(directory) for directory in args.run]
     records = json.loads(args.records.read_text())
     if not records:
         parser.error('empty campaign inventory')
@@ -127,14 +151,16 @@ def main():
         missing = [field for field in FIELDS if field not in record]
         if missing:
             parser.error(f"{record.get('campaign')}: missing fields {missing}")
-        result, status, reasons = evaluate(record)
+        result, status, reasons = evaluate(record, runs, args.head)
         row = {field: record[field] for field in FIELDS}
         row.update(result=result, exit=status, reasons=reasons, required=record.get('required', True),
                    matrix_cells=len(record.get('matrix', [])))
         rows.append(row)
         if row['required'] and result != 'PASS':
             failing.append(row)
-    args.json.write_text(json.dumps(dict(task='CPP-OMS-014R2', allowed_results=RESULTS,
+    head = provenance.git('rev-parse', args.head)
+    args.json.write_text(json.dumps(dict(task='CPP-OMS-014R2', allowed_results=RESULTS, reviewed_head=head,
+                                         runs=[dict(directory=str(r.dir), oms_source=list(r.source)) for r in runs],
                                          inventory_errors=structural, rows=rows), indent=1) + '\n')
     lines = ['| Language | Campaign | Broker | UCI | Toolchain | Tests | Expected / observed layer | Result | Exit |',
              '| --- | --- | --- | --- | --- | --- | --- | --- | --- |']
