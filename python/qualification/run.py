@@ -80,11 +80,15 @@ def require_inputs(mode):
         value = os.environ.get('AMS_GRA_SLEET_BIN')
         if not value or not Path(value).is_file():
             raise ValueError('missing shared pinned-Sleet binary')
-        sys.path.insert(0, str(ROOT / 'scripts'))
-        import qualification_broker
-        request = qualification_broker.requested()
-        if request is not None:
-            qualification_broker.verify_installed(request[0], Path(value))
+        # CPP-OMS-014R2: as in the shell runners, any selector variable (even a
+        # partial one) enters the fail-closed broker selection; none keeps the
+        # unchanged default-pin path with no additional imports.
+        if any(name.startswith('AMS_GRA_QUALIFICATION_BROKER') for name in os.environ):
+            sys.path.insert(0, str(ROOT / 'scripts'))
+            import qualification_broker
+            request = qualification_broker.requested()
+            if request is not None:
+                qualification_broker.verify_installed(request[0], Path(value))
 
 
 class QualificationResult(unittest.TextTestResult):
