@@ -159,6 +159,8 @@ class HarnessIdentity(unittest.TestCase):
         for path in ('scripts/task106/admission.py', 'scripts/task110/admission.py', 'scripts/task110/verify.py',
                      'scripts/task106_evidence.py'):
             self.assertIn('REV, TREE = ada_broker_identity.sleet(REV, TREE)', (ROOT / path).read_text(), path)
+        self.assertIn('revision = ada_broker_identity.sleet(REV, None, checkout)[0]',
+                      (ROOT / 'scripts/task100/real_sleet.py').read_text())
         for path in ('scripts/task111/qualify.py', 'scripts/task112/qualify.py', 'scripts/task115/build.py'):
             self.assertIn('PINS = ada_broker_identity.pins(PINS)', (ROOT / path).read_text(), path)
 
