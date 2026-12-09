@@ -821,6 +821,37 @@ class Execution(unittest.TestCase):
         self.assertIn("  workflow_dispatch:", main)
         self.assertNotIn("inputs.selection", (workflows / "deep-ci.yml").read_text())
 
+    def test_workflow_contracts_and_syntax_run_without_a_diff_route(self):
+        pr = (smoke.ROOT / ".github/workflows/pr-smoke.yml").read_text()
+        checkout, = re.findall(r"^      - uses: actions/checkout@v4\n(.*?)(?=^      - )", pr, re.M | re.S)
+        self.assertIn("          fetch-depth: 0\n", checkout)
+        contract, install, syntax = [re.findall(
+            rf"^      - name: {name}\n(.*?)(?=^      - )", pr, re.M | re.S)
+            for name in ("Validate mandatory workflow contracts", "Install workflow syntax validator",
+                         "Validate workflow syntax")]
+        self.assertEqual([len(contract), len(install), len(syntax)], [1, 1, 1])
+        self.assertEqual(contract[0].splitlines(), [
+            "        shell: bash",
+            "        run: |",
+            "          set -euo pipefail",
+            "          python3 scripts/test-task077b-ci-layout.py",
+            "          python3 -m unittest discover -s scripts -p 'test_ada_deep_pack.py'",
+            "          PYTHONPATH=scripts python3 -m unittest test_validate_uci_pages.MemberDestinationTests.test_pages_checkout_preserves_history_and_security",
+            "          python3 -m unittest discover -s scripts -p 'test_real_uci*.py'",
+            "          python3 scripts/test-task060-ci-wrappers.py",
+            "          python3 scripts/test-task061-ci-wrappers.py",
+            "          python3 scripts/test-task062-ci-wrappers.py",
+            "          python3 scripts/test-task063-ci-wrappers.py",
+            "          python3 scripts/test-task066-ci-wrappers.py",
+            "          python3 -m unittest discover -s scripts -p 'test_rust_orders_metadata_runner.py'",
+        ])
+        self.assertTrue(install[0].startswith("        run: |\n"))
+        self.assertEqual(syntax[0], "        run: bash scripts/check-ci-actionlint.sh\n")
+        self.assertRegex(pr, r"(?m)^  smoke:\n    name: PR smoke\n    runs-on: ubuntu-24\.04\n")
+        self.assertNotRegex(pr, r"(?m)^    if\s*:")
+        self.assertLess(pr.index("      - name: Validate workflow syntax\n"),
+                        pr.index("      - uses: dtolnay/rust-toolchain@"))
+
 
 if __name__ == "__main__":
     unittest.main()

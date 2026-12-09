@@ -71,6 +71,8 @@ GATES = [('Named TimeZulu pinned inventory and impact (Task 061)',
 
 SHARDS = ('real-uci-regressions', 'real-uci-regressions-ascii',
           'real-uci-regressions-alternating')
+ALTERNATING = SHARDS[-1]
+STANDALONE_FETCH = 'python3 scripts/qualification_cargo.py fetch'
 QUALIFICATION_JOBS = tuple(PRIMARY_SHARDS) + SHARDS
 GATES = [(name, next((job for job, tasks in PRIMARY_SHARDS.items()
                       if re.search(r'Task (\d+)', name)[1] in tasks), owner)
@@ -219,8 +221,12 @@ def check(path):
                                      'test -n "$AMS_GRA_UCI_2_6_ROOT"',
                                      'echo "TMPDIR=$RUNNER_TEMP" >> "$GITHUB_ENV"', 'cargo fetch --locked',
                                      'cargo build --release --locked -p ams-gra-codegen-oms'))
-            require(commands.count(preparation) == 1 and
-                    body.find(preparation.splitlines()[-1]) < body.find('cargo test '),
+            if job == ALTERNATING:
+                preparation += '\n' + STANDALONE_FETCH
+                require(sum(command.count(STANDALONE_FETCH) for command in commands) == 1,
+                        'standalone Cargo fetch ownership: ' + job)
+            require(commands.count(preparation) == 1 and commands.index(preparation) < next(
+                    (i for i, command in enumerate(commands) if 'cargo test ' in command), -1),
                     'release CLI preparation: ' + job)
             fetch = '\n'.join(('set -euo pipefail',
                                'UCI25="$(scripts/fetch-pinned-uci-2.5.sh "$RUNNER_TEMP/uci-2.5")"',
