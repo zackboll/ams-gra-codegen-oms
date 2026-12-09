@@ -1,0 +1,940 @@
+{
+ "task": "CPP-OMS-014R2",
+ "allowed_results": [
+  "PASS",
+  "FAIL",
+  "BLOCKED_BY_ENVIRONMENT",
+  "BLOCKED_BY_BROKER_VALIDATION",
+  "NOT_RUN"
+ ],
+ "inventory_errors": [],
+ "rows": [
+  {
+   "language": "broker",
+   "campaign": "admission-400+8 corrected-53393423",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "rustc 1.95.0",
+   "client_dependency": "raw OWP probe",
+   "tests": "400 verdicts + 8 Close",
+   "expected_layer": "exact verdict per case",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/gate-corrected-53393423.log",
+   "result": "PASS",
+   "exit": 0,
+   "reasons": [],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "broker",
+   "campaign": "admission-400+8 baseline e38f61d8",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "rustc 1.95.0",
+   "client_dependency": "raw OWP probe",
+   "tests": "400 verdicts + 8 Close",
+   "expected_layer": "exact verdict per case",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/gate-baseline.log",
+   "result": "PASS",
+   "exit": 0,
+   "reasons": [],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "rust+python",
+   "campaign": "rust-ordinary-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "rustc 1.95.0; CPython 3.11.17/3.13.16",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "full ordinary runner; Python registered+owned 3.11/3.13 normal/-O",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/rust-ordinary-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/rust-ordinary-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "rust+python",
+   "campaign": "rust-ordinary-baseline",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "rustc 1.95.0; CPython 3.11.17/3.13.16",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "full ordinary runner (no selector variables)",
+   "expected_layer": "original expectations",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/rust-ordinary-baseline.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/rust-ordinary-baseline.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-003-real-log-sleet-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14 / clang++-19; Boost 1.83",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-003",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-003-real-log-sleet-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-003-real-log-sleet-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-004-position-report-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14 / clang++-19; Boost 1.83",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-004",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-004-position-report-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-004-position-report-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-005-amti-settings-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14 / clang++-19; Boost 1.83",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-005",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-005-amti-settings-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-005-amti-settings-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-008-log-client-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14 / clang++-19; Boost 1.83",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-008",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-008-log-client-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-008-log-client-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-client-g++-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "g++",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-009/010/012/013",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-g++-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-g++-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-client-clang++-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "clang++",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-009/010/012/013",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-clang++-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-clang++-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-003-real-log-sleet-baseline",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14 / clang++-19; Boost 1.83",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-003",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-003-real-log-sleet-baseline.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-003-real-log-sleet-baseline.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-004-position-report-baseline",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14 / clang++-19; Boost 1.83",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-004",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-004-position-report-baseline.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-004-position-report-baseline.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-005-amti-settings-baseline",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14 / clang++-19; Boost 1.83",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-005",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-005-amti-settings-baseline.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-005-amti-settings-baseline.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-008-log-client-baseline",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14 / clang++-19; Boost 1.83",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-008",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-008-log-client-baseline.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-008-log-client-baseline.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-client-g++-baseline",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "g++",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-009/010/012",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-g++-baseline.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-g++-baseline.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-client-clang++-baseline",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "clang++",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-009/010/012",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-clang++-baseline.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-client-clang++-baseline.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "c++",
+   "campaign": "cpp-011-verified-wss-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "g++-14, clang++-19",
+   "client_dependency": "sleet-client e38f61d8 (unchanged)",
+   "tests": "CPP-OMS-011 + ASan/UBSan + TSan probe",
+   "expected_layer": "BROKER_REJECTED + independent-decoder-recovery",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/cpp-011-verified-wss-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/cpp-011-verified-wss-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 0
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task101-default-14",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task101 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-default-14.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-default-14.exit"
+   ],
+   "required": true,
+   "matrix_cells": 12
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task101-default-16",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task101 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-default-16.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-default-16.exit"
+   ],
+   "required": true,
+   "matrix_cells": 12
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task101-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task101 replay of both GNAT campaigns",
+   "expected_layer": "BROKER_REJECTED + independent-peer decoder",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task101-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 24
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task102-default-14",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task102 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-default-14.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-default-14.exit"
+   ],
+   "required": true,
+   "matrix_cells": 12
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task102-default-16",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task102 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-default-16.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-default-16.exit"
+   ],
+   "required": true,
+   "matrix_cells": 12
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task102-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task102 replay of both GNAT campaigns",
+   "expected_layer": "BROKER_REJECTED + independent-peer decoder",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task102-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 24
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task103-default-14",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task103 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-default-14.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-default-14.exit"
+   ],
+   "required": true,
+   "matrix_cells": 12
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task103-default-16",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task103 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-default-16.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-default-16.exit"
+   ],
+   "required": true,
+   "matrix_cells": 12
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task103-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task103 replay of both GNAT campaigns",
+   "expected_layer": "BROKER_REJECTED + independent-peer decoder",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task103-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 24
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task104-default-14",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task104 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-default-14.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-default-14.exit"
+   ],
+   "required": true,
+   "matrix_cells": 6
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task104-default-16",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task104 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-default-16.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-default-16.exit"
+   ],
+   "required": true,
+   "matrix_cells": 6
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task104-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task104 replay of both GNAT campaigns",
+   "expected_layer": "BROKER_REJECTED + independent-peer decoder",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task104-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 12
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task105-default-14",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task105 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-default-14.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-default-14.exit"
+   ],
+   "required": true,
+   "matrix_cells": 6
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task105-default-16",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task105 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-default-16.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-default-16.exit"
+   ],
+   "required": true,
+   "matrix_cells": 6
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task105-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task105 replay of both GNAT campaigns",
+   "expected_layer": "BROKER_REJECTED + independent-peer decoder",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task105-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 12
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task106-default-14",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task106 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-default-14.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-default-14.exit"
+   ],
+   "required": true,
+   "matrix_cells": 6
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task106-default-16",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task106 original campaign",
+   "expected_layer": "CLIENT_DECODER_REJECTED",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-default-16.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-default-16.exit"
+   ],
+   "required": true,
+   "matrix_cells": 6
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task106-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task106 replay of both GNAT campaigns",
+   "expected_layer": "BROKER_REJECTED + independent-peer decoder",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-corrected.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task106-corrected.exit"
+   ],
+   "required": true,
+   "matrix_cells": 12
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task109-wss-default",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task109 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task109-wss-default-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task109-wss-default-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task109-wss-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task109 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task109-wss-corrected-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task109-wss-corrected-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task110-wss-default",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task110 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task110-wss-default-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task110-wss-default-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task110-wss-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task110 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task110-wss-corrected-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task110-wss-corrected-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task111-wss-default",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task111 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task111-wss-default-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task111-wss-default-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task111-wss-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task111 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task111-wss-corrected-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task111-wss-corrected-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task112-wss-default",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task112 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task112-wss-default-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task112-wss-default-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task112-wss-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task112 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task112-wss-corrected-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task112-wss-corrected-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task113-wss-default",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task113 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task113-wss-default-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task113-wss-default-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task113-wss-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task113 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task113-wss-corrected-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task113-wss-corrected-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task114-wss-default",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task114 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task114-wss-default-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task114-wss-default-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task114-wss-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task114 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task114-wss-corrected-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task114-wss-corrected-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task115-wss-default",
+   "broker": "baseline e38f61d8",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task115 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task115-wss-default-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task115-wss-default-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  },
+  {
+   "language": "ada",
+   "campaign": "ada-task115-wss-corrected",
+   "broker": "corrected-53393423",
+   "uci": "2.5+2.6",
+   "toolchain": "GNAT 14.2.0 + 16.1.0; OpenSSL / mbedTLS 3.6.7",
+   "client_dependency": "AHT 827b0c17, websocket-ada 765d9cd6",
+   "tests": "Task115 GNAT 14/16 x OpenSSL/mbedTLS",
+   "expected_layer": "by verified identity",
+   "observed_layer": "from evidence",
+   "evidence": "$HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task115-wss-corrected-16-openssl.log",
+   "result": "FAIL",
+   "exit": null,
+   "reasons": [
+    "missing or unreadable exit file $HOME/cpp-oms-014r2-evidence/final-r2/ada/ada-task115-wss-corrected-16-openssl.exit"
+   ],
+   "required": true,
+   "matrix_cells": 4
+  }
+ ]
+}

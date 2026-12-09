@@ -1,8 +1,10 @@
 # CPP-OMS-014R2 — qualification against the corrected cumulative Sleet broker
 
-**Disposition: `CANDIDATE_PARTIALLY_QUALIFIED`, `HOSTED_CI_PENDING`,
-`CORRECTIVE_WORK_REQUIRED` (Ada Task106 cleanup, Sleet hosted pipeline).**
+**Disposition: `QUALIFICATION_RUNNING` (local final campaign in progress),
+`HOSTED_CI_BLOCKED_BY_COMPUTE_QUOTA` (Sleet), `ENGINEERING_MERGE_HOLD`.**
 The candidate is **not** adopted. Every production pin is unchanged.
+This record is updated from `ledger.py` output only. A campaign counts as
+passed when the ledger shows it as `PASS`, and not before.
 
 This branch changes test and qualification infrastructure only. A later, focused
 adoption task can move the default broker without also reconciling tests.
@@ -182,7 +184,49 @@ See [`evidence/cpp-oms-014r2/ledger.md`](evidence/cpp-oms-014r2/ledger.md) for
 one row per campaign with exit status and evidence path. All results below are
 **local** (one developer host). None is hosted CI.
 
-RESULTS_PLACEHOLDER
+Qualified OMS source: `9a89eea693ff252c528e8be2dda810bbc31a2df6` (the final
+campaign launchers refuse a dirty tree and record `oms-source.txt`). Executables:
+the OMS generator `79f082ba…` (`oms-release-target`), the corrected broker
+`08a348b4…5982`, and the baseline broker `4a2e9ee8…1c94`. Dependency identities
+are unchanged:
+`sleet-client` e38f61d8, AHT `827b0c17`, websocket-ada `765d9cd6`, UCI 2.5
+`093610b7`, UCI 2.6 `78eb61b6`, rustc 1.95.0, CPython 3.11.17 and 3.13.16,
+GNAT 14.2.0 and 16.1.0, gprbuild 26.0.1, g++-14, clang++-19, Boost 1.83 headers.
+
+`scripts/cpp_oms_014/ledger.py` enforces a mandatory inventory of **49
+campaigns**. It refuses any missing, duplicate or non-required campaign. It
+also refuses an Ada matrix that is not exactly the required cells, a cell
+without its own exit file, and any nonzero cell exit:
+
+| Group | Campaigns | Matrix |
+| --- | --- | --- |
+| Admission + Close gate | 2 (corrected, baseline) | 400 cases + 8 Close each |
+| Ordinary Rust/Python runner | 2 (corrected, baseline) | full runner incl. Python 3.11/3.13 × normal/`-O`, registered and owned |
+| C++ 003/004/005/008 | 8 (both brokers) | as scripted, incl. sanitizer lanes |
+| C++ client campaigns | 4 (GCC/Clang × both brokers) | 009/010/012/013 corrected; 009/010/012 baseline |
+| C++ 011 verified WSS | 1 | ASan/UBSan + TSan probe |
+| Ada Task101–106 original pin | 12 (6 tasks × GNAT 14/16) | release × Normal/Check/Ignore × O0/O2 |
+| Ada Task101–106 corrected | 6 | both GNAT campaigns' cells replayed (24/24/24/12/12/12) |
+| Ada Task109–115 | 14 (7 tasks × both brokers) | GNAT 14/16 × OpenSSL/mbedTLS |
+
+**Current evidence (interim ledger at the time of publication):** 2 of 49 are
+`PASS` (both admission gates). The other 47 are `FAIL` because their final run
+has not completed yet. The final-r2 sequence is running strictly sequentially.
+See [`evidence/cpp-oms-014r2/ledger.md`](evidence/cpp-oms-014r2/ledger.md).
+
+Failures found and corrected during this task. The failed evidence is kept in
+the external evidence tree:
+
+| Evidence | Failure | Cause | Correction |
+| --- | --- | --- | --- |
+| `rust-ordinary-5` | RUST-OMS-006 | padded `xs:time` is collapsed and accepted by the corrected broker | `02815644` |
+| `cpp008-r1-failed` | CPP-OMS-008 receiver | `"000"` now `BROKER_REJECTED` | `c42e37ad` |
+| `rust-ordinary-6` | `py005` | interpreter without `websockets` on `PATH` (environment) | launcher `PATH` |
+| `script-tests` | `test_python_qualification` (44) | unconditional selector import in isolated copies | `22b5ab1d` |
+| `final/rust-ordinary-corrected` | PY-OMS-020…023, PY-012 | impossible date / malformed sequences now `BROKER_REJECTED` | `08a25a9e` |
+| `final/cpp-*-corrected` | every C++ stage | launcher cleared the Boost `CPLUS_INCLUDE_PATH` (environment) | `final-resume.sh` |
+| `ada/task10{1..6}/14.2.0` | all 60 replay cells | drivers required broker admission of invalid documents | `a0589dea`, `0a3fa48a` |
+| (not runnable) | Task109–115 | harnesses hard-wired to `e38f61d8` | `0f4db77d`, `9a89eea6` |
 
 ## Security and hosted CI (Sleet)
 
@@ -214,7 +258,26 @@ Local, recorded advisory database `b5747e8b3a855e37e7667a550df07110e553de13`
 
 ## Remaining blockers before adoption
 
-BLOCKERS_PLACEHOLDER
+1. **Local qualification incomplete.** The ledger exits nonzero until all 49
+   mandatory campaigns are `PASS`. The engineering merge hold stays in place
+   until then.
+2. **`HOSTED_CI_BLOCKED_BY_COMPUTE_QUOTA`.** Sleet GitLab pipeline 3167559092
+   (`53393423`) failed with `ci_quota_exceeded`. It was not re-triggered, and no
+   minutes, runner or CI policy were changed. The candidate's hosted
+   qualification, including Semgrep and KICS for this SHA, remains incomplete
+   even when every local test passes.
+3. **OMS hosted CI for this PR**: exact-head PR smoke and the OMS Trusted PR
+   Signal are reported on the PR. The main-only Deep CI does not run on a PR.
+4. **`test_ada_deep_pack.py` failure inherited from `origin/main`.**
+   `test_unrelated_deep_jobs_remain_exactly_current_main`
+   (`real-uci-regressions-alternating`) fails identically on unmodified `dc89a867`
+   (cause: `2963479`, PR #226). Open PR #227 (OMS-CI-004) edits that test. It
+   has not merged, so nothing was reconciled here. Recommended: complete PR
+   #227 or a separate corrective task.
+5. **`test_perf005_profile.py`** requires `strace`, which this host lacks. That
+   is an environment limitation, unrelated to this task.
+6. Adoption of the candidate (moving the default pin, `sleet-client`) is a
+   separate task. PR #198 and PR #208 are untouched.
 
 ## Reproduction
 
