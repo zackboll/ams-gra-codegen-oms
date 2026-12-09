@@ -38,6 +38,8 @@ REVIEWED = {f'scripts/task{task}/sleet.py' for task in range(101, 107)}
 # Task106 admission probe and evidence verifier: identical original-pin bytes of
 # behaviour; only the corrected identity selection (ada_broker_identity.sleet).
 REVIEWED |= {'scripts/task106/admission.py', 'scripts/task106_evidence.py'}
+# Task100 real-broker driver: same original-pin behaviour; identity selection only.
+REVIEWED |= {'scripts/task100/real_sleet.py'}
 
 
 def sha(data):

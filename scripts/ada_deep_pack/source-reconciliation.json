@@ -44,6 +44,13 @@
       "previous_sha256": "e9cb8d527eb10213d528f6d72e3fbef738a785094dc02ef6dd806e4e39dc6ae7",
       "current_sha256": "56f6bc1f27eca92d6c52c4abfe598f788392358e7ccb21642419ba0ccba2624a",
       "review": "CPP-OMS-014R2: select the broker/decoder boundary from the exact verified broker identity. The original pin (default) keeps every original expectation byte for byte; only the reviewed corrected-53393423 identity requires the exact BROKER_REJECTED category and member path, no observer MSG and recovery on the original subscription, with CLIENT_DECODER_REJECTED coverage kept by an independent MSG peer (scripts/cpp_oms_014/ada_decoder_peer.py). Compiler matrix, policies, consumers, counts and evidence checks are unchanged. No historical receipt qualifies these bytes."
+    },
+    "scripts/task100/real_sleet.py": {
+      "source_sha": "267844d3ce18b4fc9bbc8738fc3f0a447e556294",
+      "pull_request": null,
+      "previous_sha256": "3f9df6f4910a93e2d1ee486a70f17c887ec4a6b58e6140629d0aa3cba3fc985d",
+      "current_sha256": "32212aaeef2738ac9c2f07b56717c74283a288cca040ac68bc9982664dc9d649",
+      "review": "CPP-OMS-014R2: select the broker/decoder boundary from the exact verified broker identity. The original pin (default) keeps every original expectation byte for byte; only the reviewed corrected-53393423 identity requires the exact BROKER_REJECTED category and member path, no observer MSG and recovery on the original subscription, with CLIENT_DECODER_REJECTED coverage kept by an independent MSG peer (scripts/cpp_oms_014/ada_decoder_peer.py). Compiler matrix, policies, consumers, counts and evidence checks are unchanged. No historical receipt qualifies these bytes."
     }
   },
   "reviewed_inputs": 330,
@@ -306,7 +313,7 @@
     "scripts/task098/sweep.py": "a96a32988638186f0a18ea7061b6e4a492b8ef4e193bf9ece14a2932e60cf2d2",
     "scripts/task100/local_peer.py": "c732342601eb33b78c294d43a424b4900cd05bfbcd4903f5ed0fcf43c7d0bb8a",
     "scripts/task100/qualify.py": "c0c1a940033b5231b4c1a5a2631d253839e91f4ed5af31dba8916f361df40080",
-    "scripts/task100/real_sleet.py": "3f9df6f4910a93e2d1ee486a70f17c887ec4a6b58e6140629d0aa3cba3fc985d",
+    "scripts/task100/real_sleet.py": "32212aaeef2738ac9c2f07b56717c74283a288cca040ac68bc9982664dc9d649",
     "scripts/task100_evidence.py": "28bd210d8b554d6eb8b98bf36bea6e591b43d80399e61185cf67303c999b4dcf",
     "scripts/task101/cases.py": "1c97f49ad35c220361bb7d3d45eca179cc9a7ab5a055bf3f280d4f2f6507ee5b",
     "scripts/task101/qualify.py": "e8d235ae6a56ad6250ee5a65a30e4ecf64d7bd57086033c80e058acd5b20a034",
