@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # Local/deep qualification only: authenticated UCI, strict toolchains,
 # sanitizers, and REAL pinned Sleet via the existing C++ LA-CAL runtime.
+#
+# Default: the ORIGINAL production pin, whose hash-present failure is expected
+# and reported as a failure (nonzero exit). A corrected broker is used ONLY when
+# all of CPP_OMS_007_SLEET_CANDIDATE_{REPOSITORY,REV,TREE,LOCK_SHA256} are stated
+# and equal the exact reviewed identity below (the CPP-OMS-014 exact-identity
+# approach; PR #228 records the same corrected-53393423 descriptor). A branch
+# name, abbreviation, partial or different identity fails closed.
 # Usage: bash scripts/check-cpp-oms-007-file-metadata.sh SCRATCH SLEET_CHECKOUT
 set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,18 +16,38 @@ checkout="$(realpath "${2:?existing pinned Sleet checkout required}")"
 mkdir -p "$scratch"
 cd "$repo"
 # Candidate qualification is explicit and does not change the production pin.
-sleet_rev="${CPP_OMS_007_SLEET_CANDIDATE_REV:-e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b}"
-sleet_tree="${CPP_OMS_007_SLEET_CANDIDATE_TREE:-7e705f4eb5f658957bd414b4abc8207311f3c1e4}"
+original=(https://github.com/open-arsenal/ams-gra-hello-world-sk-infra-sleet
+          e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b 7e705f4eb5f658957bd414b4abc8207311f3c1e4
+          744f8610779d47502092d08e2cfe3e59b72deeb36199042b990db36195f090ac)
+corrected=(https://gitlab.com/zackboll/sleet.git
+           53393423af7078000b07176a24bf4b838fbe8e48 20fc993bd5860c53c5cc1edd2063c6a3ac2bdd60
+           be57e8d7934fced9cc04ebc9c34c0bdd525e18b597d44d9b012ce8d789e08437)
+requested=("${CPP_OMS_007_SLEET_CANDIDATE_REPOSITORY:-}" "${CPP_OMS_007_SLEET_CANDIDATE_REV:-}"
+           "${CPP_OMS_007_SLEET_CANDIDATE_TREE:-}" "${CPP_OMS_007_SLEET_CANDIDATE_LOCK_SHA256:-}")
+if [[ -z "${requested[*]// /}" ]]; then
+    broker=original; identity=("${original[@]}")
+elif [[ "${requested[*]}" == "${corrected[*]}" ]]; then
+    broker=corrected; identity=("${corrected[@]}")
+else
+    echo "FAILED: CPP_OMS_007_SLEET_CANDIDATE_* is not the exact reviewed corrected identity" >&2; exit 2
+fi
+sleet_repo="${identity[0]}" sleet_rev="${identity[1]}" sleet_tree="${identity[2]}" sleet_lock="${identity[3]}"
+[[ "$(git -C "$checkout" config --get remote.origin.url)" == "$sleet_repo" ]]
 [[ "$(git -C "$checkout" rev-parse HEAD)" == "$sleet_rev" ]]
 [[ "$(git -C "$checkout" rev-parse 'HEAD^{tree}')" == "$sleet_tree" ]]
-git -C "$checkout" merge-base --is-ancestor e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b HEAD
-[[ -z "$(git -C "$checkout" status --porcelain)" ]]
-(cd "$checkout" && cargo build --release --locked -p sleet --target-dir "$scratch/sleet-target")
+[[ "$(git -C "$checkout" rev-parse --symbolic-full-name HEAD)" == HEAD ]]  # detached, not a moving branch
+[[ -z "$(git -C "$checkout" status --porcelain=v1 --untracked-files=all)" ]]
+[[ "$(sha256sum "$checkout/Cargo.lock" | cut -d' ' -f1)" == "$sleet_lock" ]]
+case "$scratch/" in "$checkout"/*|"$repo"/*) echo "FAILED: scratch must be outside both source trees" >&2; exit 2;; esac
+(cd "$checkout" && cargo +1.95.0 build --release --locked -p sleet --target-dir "$scratch/sleet-target")
+[[ -z "$(git -C "$checkout" status --porcelain=v1 --untracked-files=all)" ]]
 sleet_bin="$scratch/sleet-target/release/sleet"
-printf 'Sleet source commit=%s tree=%s\n' "$sleet_rev" "$sleet_tree"
+printf 'Sleet broker=%s repository=%s commit=%s tree=%s lock=%s\n' "$broker" "$sleet_repo" "$sleet_rev" "$sleet_tree" "$sleet_lock"
 sha256sum "$sleet_bin"
-if [[ -n "${CPP_OMS_007_SLEET_CANDIDATE_REV:-}" ]]; then
+if [[ "$broker" == corrected ]]; then
     echo 'CONDITIONAL CANDIDATE qualification only; production Sleet pin unchanged'
+else
+    echo 'ORIGINAL production pin: hash-present interoperability is EXPECTED TO FAIL and is reported as failure'
 fi
 cli="${AMS_GRA_CLI:-$repo/target/release/ams-gra-codegen-oms}"
 if [[ -z "${AMS_GRA_CLI:-}" ]]; then cargo build --locked --release -p ams-gra-codegen-oms; fi
@@ -73,10 +100,19 @@ configs=()
 for compiler in g++ clang++; do
     command -v "$compiler" >/dev/null
     "$compiler" --version | head -1
-    configs+=("$compiler strict" "$compiler asan" "$compiler tsan")
+    for flavour in strict asan tsan; do
+        # CPP_OMS_007_CONFIGS (e.g. "g++:strict") narrows a FOCUSED run; the
+        # summary then states it was focused, never a full-matrix pass.
+        if [[ -z "${CPP_OMS_007_CONFIGS:-}" || " $CPP_OMS_007_CONFIGS " == *" $compiler:$flavour "* ]]; then
+            configs+=("$compiler $flavour")
+        fi
+    done
 done
+((${#configs[@]} > 0)) || { echo "FAILED: CPP_OMS_007_CONFIGS selected nothing" >&2; exit 2; }
+matrix=full; [[ -z "${CPP_OMS_007_CONFIGS:-}" ]] || matrix="FOCUSED (${#configs[@]}/6 configurations, not a full-matrix pass)"
 skips=0
 failures=0
+mutations_done=0
 for entry in "${configs[@]}"; do
     read -r compiler flavour <<< "$entry"
     flags=("${strict[@]}" -O1 -g)
@@ -137,13 +173,23 @@ for entry in "${configs[@]}"; do
                 echo "FAILED: $label UCI $v $test exit=$status"
                 failures=$((failures+1))
             else
-                [[ "$summary" == "CPP_OMS_007_REAL_FILE_METADATA uci=$v tests=1 checks=75" ]]
+                # Exact counts: 3 valid publications, 11 broker negatives each
+                # with dual-subscription recovery, UNSUB/sentinel and cleanup.
+                if [[ "$test" == *with_hash ]]; then checks=170; else checks=142; fi
+                [[ "$summary" == "CPP_OMS_007_REAL_FILE_METADATA uci=$v tests=1 checks=$checks" ]]
                 echo "$label $test $summary"
             fi
         done
+        # Observer negative controls: once per release, strict g++, corrected broker
+        # only (the original broker cannot carry a valid hash at all).
+        if [[ "$broker" == corrected && "$label" == gpp-strict ]]; then
+            CPP_OMS_007_SLEET_URL="$sleet_url" python3 -I tests/cpp-lacal/file_metadata_wire_mutations.py \
+                "$gen" "$repo" "$scratch/wire-mutations-$v" "$out/owp.o" "$out/runtime.o" "$v" g++
+            mutations_done=$((mutations_done+1))
+        fi
         stop_sleet
     done
 done
-echo "CPP-OMS-007 qualification completed; failures=$failures unavailable configurations=$skips (not passes)"
+echo "CPP-OMS-007 qualification completed; broker=$broker matrix=$matrix failures=$failures unavailable configurations=$skips (not passes) observer mutation releases=$mutations_done"
 ((failures == 0))
 ((skips == 0)) || exit 3

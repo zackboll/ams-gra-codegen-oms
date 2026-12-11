@@ -1,5 +1,12 @@
 # CPP-OMS-007R1 acceptance follow-up
 
+> **R2 follow-up:** the independent raw-OWP wire witness of the generated
+> publisher and the exact corrected-broker identity (`53393423…` / tree
+> `20fc993b…`) are recorded in
+> [task-cpp-oms-007r2-wire-witness.md](task-cpp-oms-007r2-wire-witness.md).
+> That changes the transport summaries below (now 170 / 142 checks) and the
+> candidate selection variables. The R1 results below are historical.
+
 Status: **READY_FOR_INDEPENDENT_REVIEW** for the Sleet correction;
 **BLOCKED_EXTERNAL_DEPENDENCY** for feature acceptance. The production Sleet
 pin remains `e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b`. No merge, approval,
