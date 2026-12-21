@@ -237,12 +237,15 @@ GCC 12.4.0 run passed all three synthetic modes (exit 0).
 | Offline campaign | Completed scope | Exit |
 | --- | --- | ---: |
 | Core and C++ backend | 601 tests, none failed or ignored | 0 |
+| Focused CLI suites | 166 tests: 30 C++ codec, 28 service codec, 68 service generation, 17 service API, 13 service facade, 5 batch service check, 2 constrained Binary parity and 3 authentic constrained Binary tests | 0 per suite |
+| Additional CLI and pinned C++ readiness | 42 CLI/check/plan/session tests and the separate authentic structured-ASCII/FileMetadata readiness test (both pinned roots); none failed or ignored | 0 |
 | PR smoke router and runner tests | 46 tests | 0 |
 | C++ PR smoke | 5 Rust tests; 6,313 baseline codec checks; 23/15/36 shape checks; 48 runtime tests (682 checks); 141 client checks; loopback WSS; Float64 focused oracle (6,693 decode and 161 encode rows); bounded/structured/hex checks (289/323/272); Float32 bounded edge consumer | 0 |
 | Plain generation and readiness parity | 59 fixture pairs, 472 comparisons across C++, Rust and Ada; no mismatches | 0 |
 | Broad C++ codec artifact comparison | 65 fixture selections: 44 unchanged (132 identical files), 15 unchanged atomic rejections, 6 newly admitted (12 identical model/API files) | 0 |
 | Extended generated-file parity | All 27 files from 9 selections repeat byte-for-byte; 10 model/API files for 5 newly admitted selections match model-only baseline; 12 files for the 4 authentic `PositionReport` and `FileMetadata` controls match baseline; 5 expected baseline codec-generation exits of 1, no partial files | 0 |
 | Float64 full numerical regression | GCC and Clang strict plus both ASan+UBSan; 305 edge checks, 27,167 decode rows and 20,474 independent encoder-token checks per configuration. Two comma-decimal locale runs (5 checks each); all 6 existing mutation controls detected. | 0 |
+| Static checks | Rust formatting, scoped all-target Clippy, and whitespace checks | 0 |
 
 No live Sleet process was started. Stop for independent manual technical
 review; no automated Codex review, approval, merge or auto-merge.
