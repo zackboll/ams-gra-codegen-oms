@@ -216,3 +216,48 @@ nonzero and missing/wrong execution-marker controls for the new consumer.
 | Legacy structured-ASCII inventory, message impact and C++ readiness (both pins) | 3 | 0 |
 
 Formatting, scoped all-target Clippy and whitespace checks exited 0.
+
+## CPP-OMS-012-R1 — Restore the mandatory Task 050 registration
+
+[Main CI run 50724170766, job 156523052162](https://github.com/zackboll/ams-gra-codegen-oms/actions/runs/50724170766/job/156523052162)
+failed in **Generated Rust OMS JSON codec (must execute)**. PR #230 renamed
+`task050_ada_and_cpp_have_no_generated_codec` without updating its exact
+selector. Cargo returned success for the zero-test selection; the workflow's
+execution guard correctly returned 1. R1 restores the historical identifier
+without changing the test body. The C++ check still requires the `ShapeBase`
+polymorphic `$type` blocker, a READY model, and atomic rejection of codec
+generation; generation with the codec disabled still succeeds.
+
+The audit compared removed or renamed Rust functions across 17 merged C++ OMS
+PRs (#164 through #230) and CPP-OMS-012, and reviewed selector changes in the
+codec PRs. It cross-checked the identifiers against workflow selectors, the
+qualification inventory, and script runners. Task 050 was the only stale
+mandatory exact registration found in those changes. The workflow,
+qualification inventory, and execution guards are byte-unchanged from the
+pre-R1 PR head `dbee9efc8eef02b3536ea119948cf598a1d9fbc9`.
+
+| Local R1 qualification | Observed result | Exit |
+| --- | --- | ---: |
+| Unchanged workflow helper and exact selector, pre-R1 PR head | 0 ran (28 filtered out); guard rejected | 1 |
+| Same helper and selector, restored identifier | 1 passed, 0 failed, 0 ignored | 0 |
+| Complete **Generated Rust OMS JSON codec (must execute)** workflow step, unmodified `run` block | 28 distinct exact selections each passed once; standalone dependency fetch ran | 0 |
+| CLI `service_codec` and `cpp_codec` suites, release, with both authentic address controls required | 28 and 31 passed, respectively; 0 failed or ignored | 0 |
+| Registered exact C++ PR smoke Rust selectors | 3 passed, 0 failed, 0 ignored | 0 |
+| `cargo fmt --all -- --check` and all-target Clippy for codegen core, C++ backend and CLI (`-D warnings`) | Passed | 0 |
+
+No production source changed. The rebuilt release CLI was byte-identical to
+the pre-R1 qualification CLI (`f2160a83b6f00959d73f73ff9c956c262ef3319faea83308440f2ed91987bebe`,
+SHA-256). Regenerating the same 15 selections (synthetic Choice, both pinned
+releases' witnesses and authentic controls, and six synthetic controls)
+produced 45 byte-identical model, service API, and codec headers.
+
+A fresh four-worker, no-loss sweep of both pins against the original #230
+baseline completed successfully (2,894 checks). All 114 ledger gains are
+still READY in each release: 545/722 for UCI 2.5 and 545/725 for UCI 2.6. The
+per-message candidate results were byte-identical to the prior qualification,
+including model status, codec status, closure sizes, renderable-declaration
+counts, and first blockers. The regenerated ledger and delta also matched
+byte-for-byte.
+
+No Sleet pins, engineering holds, or mandatory gates changed. Stop for
+independent manual re-review in ChatGPT.

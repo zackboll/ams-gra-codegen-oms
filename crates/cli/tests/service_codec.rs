@@ -1190,8 +1190,9 @@ fn task050_zero_oms_service_needs_no_codec() {
 /// boundary, and nothing is generated. (C++ gained a narrow codec in
 /// CPP-OMS-001. CPP-OMS-010 and CPP-OMS-012 admit this fixture's Float32 and
 /// repeated Choice alternative; polymorphic values remain outside the subset.)
+/// Keep the historical name: CI selects it by exact identifier.
 #[test]
-fn task050_mixed_fixture_stays_outside_ada_and_cpp_codec_subsets() {
+fn task050_ada_and_cpp_have_no_generated_codec() {
     for language in ["ada", "cpp"] {
         let (code, report) = check("codec-oam.xsd", "codec-oam.yaml", language, true);
         assert_eq!(code, Some(1));
