@@ -632,14 +632,6 @@ int main() {{
 #[test]
 fn unsupported_constructs_are_rejected_before_any_output() {
     let cases: &[(&str, &str)] = &[
-        // CPP-OMS-004: Float64 is now in the subset; this fixture's blocker
-        // is its direct xs:float member, not its Float64 members.
-        ("codec-ada-float64", "PathLength.Single is Float32"),
-        (
-            "codec-ada-float32",
-            "named Float32 has no C++ codec mapping",
-        ),
-        ("constrained-float", "ThrustRatio: named Float32"),
         ("codec-time-zulu", "Time"),
         ("codec-unicode31", "Unicode 3.1"),
         ("codec-shape", "abstract structural value"),
@@ -687,6 +679,34 @@ fn unsupported_constructs_are_rejected_before_any_output() {
             Some(&scratch(&format!("plain-{name}"))),
         );
         assert_eq!(plain.status.code(), Some(0), "{name}");
+    }
+}
+
+#[test]
+fn float32_readiness_agrees_with_generation() {
+    for name in [
+        "codec-ada-float64",
+        "codec-ada-float32",
+        "constrained-float",
+    ] {
+        let case = shared_case(name);
+        let check = run("service-check", &case, true, None);
+        let report = String::from_utf8(check.stdout).unwrap();
+        assert!(check.status.success(), "{name}: {report}");
+        assert!(report.contains("codec status: READY\n"), "{report}");
+        let dir = generate(&case, true, name);
+        let codec = std::fs::read_to_string(dir.join("service_codec.hpp")).unwrap();
+        assert!(codec.contains("inline std::optional<float> get_f32("));
+        assert_eq!(
+            codec
+                .matches("inline bool lexeme_magnitude_below_one(")
+                .count(),
+            1
+        );
+        assert_eq!(
+            codec.contains("inline std::optional<double> get_f64("),
+            name != "codec-ada-float32"
+        );
     }
 }
 

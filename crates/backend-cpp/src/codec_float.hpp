@@ -1,9 +1,8 @@
-// ---- Float64 (CPP-OMS-004) -------------------------------------------------
+// ---- Float@BITS@ (CPP-OMS-@TAG@) -------------------------------------------------
 //
-// Emitted only when the selected closure contains a Float64 value; a
-// Float64-free codec is byte-identical to CPP-OMS-002.
+// Emitted only when the selected closure contains a Float@BITS@ value; @NOTE@
 //
-// OMSC-SPC-013 Rev B 6.1.4 maps `xs:double` to a JSON number or to exactly one
+// OMSC-SPC-013 Rev B 6.1.4 maps `xs:@TYPE@` to a JSON number or to exactly one
 // of the strings "NaN", "Infinity", "-Infinity".
 //
 // Decode: a finite JSON number lexeme (already restricted to the RFC 8259
@@ -14,13 +13,13 @@
 // a special value); one whose correctly rounded value is zero becomes a zero of
 // the lexeme's sign (`from_chars` reports both as `result_out_of_range` and
 // leaves the output untouched, so the codec tells them apart from the decimal
-// exponent alone). Signed zero, subnormals and every finite binary64 are kept
+// exponent alone). Signed zero, subnormals and every finite binary@BITS@ are kept
 // bit for bit. Quoted numbers, other special spellings ("nan", "inf",
 // "+Infinity", ...), booleans, null, arrays and objects are rejected.
 //
 // Encode: NaN (any payload or sign) -> "NaN", +inf -> "Infinity", -inf ->
 // "-Infinity". A finite value is written with the SHORTEST decimal digit
-// string that converts back to the same binary64 (the closest such string if
+// string that converts back to the same binary@BITS@ (the closest such string if
 // several exist), obtained from `std::to_chars(..., chars_format::scientific)`
 // without a precision, and laid out by the ECMAScript Number::toString rule
 // (ECMA-262 6.1.6.1.20) except that a negative zero keeps its sign ("-0").
@@ -33,17 +32,18 @@
 // standard library is refused at compile time unless the integrator defines
 // SERVICE_CODEC_ASSUME_CONFORMING_CHARCONV after qualifying it.
 #if !defined(__cpp_lib_to_chars) || __cpp_lib_to_chars < 201611L
-#error "OMS Float64 codec requires C++17 floating-point std::from_chars/std::to_chars (__cpp_lib_to_chars >= 201611L)"
+#error "OMS Float@BITS@ codec requires C++17 floating-point std::from_chars/std::to_chars (__cpp_lib_to_chars >= 201611L)"
 #endif
 #if !defined(SERVICE_CODEC_ASSUME_CONFORMING_CHARCONV)
 #if !defined(__GLIBCXX__) || !defined(_GLIBCXX_RELEASE) || _GLIBCXX_RELEASE < 12
-#error "OMS Float64 codec is qualified only with libstdc++ >= 12 <charconv>; define SERVICE_CODEC_ASSUME_CONFORMING_CHARCONV after qualifying another library"
+#error "OMS Float@BITS@ codec is qualified only with libstdc++ >= 12 <charconv>; define SERVICE_CODEC_ASSUME_CONFORMING_CHARCONV after qualifying another library"
 #endif
 #endif
-static_assert(std::numeric_limits<double>::is_iec559 && std::numeric_limits<double>::radix == 2 &&
-                  std::numeric_limits<double>::digits == 53,
-              "OMS Float64 requires IEEE binary64 double");
+static_assert(std::numeric_limits<@TYPE@>::is_iec559 && std::numeric_limits<@TYPE@>::radix == 2 &&
+                  std::numeric_limits<@TYPE@>::digits == @DIGITS@,
+              "OMS Float@BITS@ requires IEEE binary@BITS@ @TYPE@");
 
+@COMMON@
 /// True when a JSON number lexeme's decimal magnitude is below one (its first
 /// significant digit lies right of the decimal point after applying the
 /// exponent). Linear in the lexeme; the exponent saturates, so arbitrarily
@@ -102,32 +102,33 @@ inline bool lexeme_magnitude_below_one(std::string_view lexeme) {
     return adjusted < 0;
 }
 
-/// Decode one Float64 JSON value (number, or one of the three OMS strings).
-inline std::optional<double> get_f64(const Value& value, CodecError& error, const Path* path) {
+@SCALAR@
+/// Decode one Float@BITS@ JSON value (number, or one of the three OMS strings).
+inline std::optional<@TYPE@> get_@FN@(const Value& value, CodecError& error, const Path* path) {
     if (value.kind == Value::Kind::String) {
         if (value.text == "NaN") {
-            return std::numeric_limits<double>::quiet_NaN();
+            return std::numeric_limits<@TYPE@>::quiet_NaN();
         }
         if (value.text == "Infinity") {
-            return std::numeric_limits<double>::infinity();
+            return std::numeric_limits<@TYPE@>::infinity();
         }
         if (value.text == "-Infinity") {
-            return -std::numeric_limits<double>::infinity();
+            return -std::numeric_limits<@TYPE@>::infinity();
         }
         return fail(error, path,
-                    "Float64 string must be exactly \"NaN\", \"Infinity\" or \"-Infinity\"");
+                    "Float@BITS@ string must be exactly \"NaN\", \"Infinity\" or \"-Infinity\"");
     }
     if (value.kind != Value::Kind::Number) {
         return fail(error, path,
-                    std::string("expected a Float64 number or \"NaN\"/\"Infinity\"/\"-Infinity\", found ") +
+                    std::string("expected a Float@BITS@ number or \"NaN\"/\"Infinity\"/\"-Infinity\", found ") +
                         kind_name(value.kind));
     }
     const char* const first = value.text.data();
     const char* const last = first + value.text.size();
-    double result = 0.0;
+    @TYPE@ result = @ZERO@;
     const std::from_chars_result parsed = std::from_chars(first, last, result, std::chars_format::general);
     if (parsed.ptr != last) {
-        return fail(error, path, "number is not a complete binary64 lexeme");
+        return fail(error, path, "number is not a complete binary@BITS@ lexeme");
     }
     if (parsed.ec == std::errc()) {
         return result;
@@ -135,18 +136,18 @@ inline std::optional<double> get_f64(const Value& value, CodecError& error, cons
     if (parsed.ec == std::errc::result_out_of_range) {
         if (lexeme_magnitude_below_one(value.text)) {
             // Correctly rounded to zero: keep the lexeme's sign.
-            return value.text[0] == '-' ? -0.0 : 0.0;
+            return value.text[0] == '-' ? -@ZERO@ : @ZERO@;
         }
-        return fail(error, path, "number overflows binary64 (magnitude exceeds the largest finite double)");
+        return fail(error, path, "number overflows binary@BITS@ (magnitude exceeds the largest finite @TYPE@)");
     }
-    return fail(error, path, "number is not a valid binary64 lexeme");
+    return fail(error, path, "number is not a valid binary@BITS@ lexeme");
 }
 
-/// A checked named Float64 carrier (`Carrier::create(double)`): the generated
+/// A checked named Float@BITS@ carrier (`Carrier::create(@TYPE@)`): the generated
 /// model alone decides domain membership.
 template <typename Carrier>
-std::optional<Carrier> get_checked_f64(const Value& value, CodecError& error, const Path* path) {
-    const std::optional<double> number = get_f64(value, error, path);
+std::optional<Carrier> get_checked_@FN@(const Value& value, CodecError& error, const Path* path) {
+    const std::optional<@TYPE@> number = get_@FN@(value, error, path);
     if (!number) {
         return std::nullopt;
     }
@@ -157,23 +158,23 @@ std::optional<Carrier> get_checked_f64(const Value& value, CodecError& error, co
     return checked;
 }
 
-/// Write one Float64 (see the layout rule at the top of this section).
-inline bool put_f64(std::string& out, double value, CodecError& error, const Path* path) {
+/// Write one Float@BITS@ (see the layout rule at the top of this section).
+inline bool put_@FN@(std::string& out, @TYPE@ value, CodecError& error, const Path* path) {
     if (std::isnan(value)) {
         out += "\"NaN\"";
         return true;
     }
     if (std::isinf(value)) {
-        out += value > 0.0 ? "\"Infinity\"" : "\"-Infinity\"";
+        out += value > @ZERO@ ? "\"Infinity\"" : "\"-Infinity\"";
         return true;
     }
-    // Longest shortest-scientific form is 24 characters
-    // ("-2.2250738585072014e-308").
+    // Longest shortest-scientific form is @LONGEST@ characters
+    // ("@EXAMPLE@").
     char buffer[40];
     const std::to_chars_result written =
         std::to_chars(buffer, buffer + sizeof buffer, value, std::chars_format::scientific);
     if (written.ec != std::errc()) {
-        return fail_bool(error, path, "Float64 could not be formatted");
+        return fail_bool(error, path, "Float@BITS@ could not be formatted");
     }
     const std::string_view text(buffer, static_cast<std::size_t>(written.ptr - buffer));
     std::size_t at = 0;
@@ -227,14 +228,14 @@ inline bool put_f64(std::string& out, double value, CodecError& error, const Pat
     return true;
 }
 
-/// Encode a checked named Float64 carrier, re-validating the stored value
+/// Encode a checked named Float@BITS@ carrier, re-validating the stored value
 /// through the model's own `create` (a carrier whose bytes were forged cannot
 /// leave the process).
 template <typename Carrier>
-bool put_checked_f64(std::string& out, const Carrier& value, CodecError& error, const Path* path) {
+bool put_checked_@FN@(std::string& out, const Carrier& value, CodecError& error, const Path* path) {
     if (!Carrier::create(value.value())) {
         return fail_bool(error, path, "value rejected by the generated model's domain check");
     }
-    return put_f64(out, value.value(), error, path);
+    return put_@FN@(out, value.value(), error, path);
 }
 

@@ -1188,12 +1188,11 @@ fn task050_zero_oms_service_needs_no_codec() {
 /// The comprehensive Task 050 fixture is outside the initial Ada and C++ codec
 /// subsets: an OMS service is NOT READY with --with-codec at the codec
 /// boundary, and nothing is generated. (C++ gained a narrow codec in
-/// CPP-OMS-001 and extended for the Log profiles in CPP-OMS-002 and for Float64
-/// in CPP-OMS-004; this fixture's Float32 and polymorphic values remain outside
-/// it: the first C++ blocker is now `Ratio`, a named Float32.)
+/// CPP-OMS-001. CPP-OMS-010 admits this fixture's Float32, but its repeated
+/// Choice alternative and polymorphic values remain outside the C++ subset.)
 #[test]
-fn task050_ada_and_cpp_have_no_generated_codec() {
-    for (language, name) in [("ada", "Ada"), ("cpp", "C++")] {
+fn task050_mixed_fixture_stays_outside_ada_and_cpp_codec_subsets() {
+    for language in ["ada", "cpp"] {
         let (code, report) = check("codec-oam.xsd", "codec-oam.yaml", language, true);
         assert_eq!(code, Some(1));
         assert!(
@@ -1202,9 +1201,7 @@ fn task050_ada_and_cpp_have_no_generated_codec() {
         );
         if language == "cpp" {
             assert!(
-                report.contains(&format!(
-                    "service codec boundary: Ratio: named Float32 has no {name} codec mapping\n"
-                )),
+                report.contains("service codec boundary: SourceChoice.Levels: only required single Choice alternatives are in the C++ codec subset\n"),
                 "{report}"
             );
         } else {

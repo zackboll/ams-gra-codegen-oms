@@ -578,12 +578,12 @@ fn check_cpp_codec_artifact(schema: &SchemaIr) -> Result<(), ServiceCodecError> 
 ///   unconstrained `xs:dateTime` / `xs:duration` members;
 /// * unconstrained `xs:hexBinary`, direct or named, from IR provenance, and
 ///   named length-only restrictions backed by a checked model carrier;
-/// * (CPP-OMS-004) named Float64 declarations whose effective constraints the
+/// * (CPP-OMS-004/010) named Float32/Float64 declarations whose effective constraints the
 ///   shared `floating_domain` classifier accepts (unconstrained or bound-only,
-///   inclusive or exclusive), and direct unconstrained `xs:double` members.
+///   inclusive or exclusive), and direct unconstrained `xs:float`/`xs:double` members.
 ///
-/// Float32 (named or direct) and field-local constrained direct Float64 stay
-/// NOT READY. Everything else fails closed here, before any file is written.
+/// Field-local constrained direct floating members stay NOT READY. Everything
+/// else fails closed here, before any file is written.
 fn cpp_emission_codec_support(
     schema: &SchemaIr,
     emission: &TypeEmission<'_>,
@@ -643,12 +643,12 @@ fn cpp_emission_codec_support(
                 .map_err(|reason| unsupported(owner, reason.to_string()))?;
             binary_support(declaration_binary_encoding(schema, declaration), owner)
         }
-        // CPP-OMS-004: a named Float64, unconstrained (public explicit
+        // A named float, unconstrained (public explicit
         // constructor) or with the bound-only effective domain the SHARED
         // classifier accepts (checked `create`). The codec never restates a
         // bound: decode calls the model's `create`, encode re-checks with it.
-        TypeKind::Primitive(PrimitiveKind::Float64) => {
-            crate::floating_domain(PrimitiveKind::Float64, &declaration.constraints)
+        TypeKind::Primitive(kind @ (PrimitiveKind::Float32 | PrimitiveKind::Float64)) => {
+            crate::floating_domain(*kind, &declaration.constraints)
                 .map(|_| ())
                 .map_err(|reason| unsupported(owner, reason.to_string()))
         }
@@ -830,14 +830,13 @@ fn cpp_member_support(
             }
             binary_support(resolve_binary_encoding(schema, &field.type_ref), location)
         }
-        // CPP-OMS-004: a direct, unconstrained `xs:double` member is the
-        // model's plain `double`. A field-local constrained direct Float64 has
-        // no checked model carrier and stays outside the subset.
-        TypeRefTarget::Primitive(PrimitiveKind::Float64) => {
+        // Direct floating members use the model's plain `float` or `double`;
+        // there is no checked carrier for field-local floating constraints.
+        TypeRefTarget::Primitive(kind @ (PrimitiveKind::Float32 | PrimitiveKind::Float64)) => {
             if field.constraints != ConstraintSet::default() {
                 return Err(unsupported(
                     location,
-                    "field-local constrained direct Float64 has no C++ codec mapping".into(),
+                    format!("field-local constrained direct {kind:?} has no C++ codec mapping"),
                 ));
             }
             Ok(())
@@ -1558,6 +1557,36 @@ mod tests {
     }
 
     #[test]
+    fn cpp_float32_rejects_field_local_and_non_bound_facets() {
+        let ty = PrimitiveKind::Float32;
+        let mut member = field("Single", TypeRef::primitive(ty));
+        assert!(cpp_member_support(&SchemaIr::empty(), &member, "P.Single").is_ok());
+        member.constraints.min_inclusive = Some(ams_gra_oms_ir::NumericValue::Float32(
+            ams_gra_oms_ir::Float32Value::from_value(0.0),
+        ));
+        assert!(
+            cpp_member_support(&SchemaIr::empty(), &member, "P.Single")
+                .unwrap_err()
+                .to_string()
+                .contains("field-local constrained direct Float32")
+        );
+
+        let mut schema = record(OAM_NAMESPACE, vec![]);
+        schema.types[0].kind = TypeKind::Primitive(ty);
+        schema.types[0].constraints = member.constraints;
+        let check = |schema: &SchemaIr| {
+            cpp_emission_codec_support(
+                schema,
+                &TypeEmission::Declaration(&schema.types[0]),
+                GenerationWorld::ClosedSchemaSet,
+            )
+        };
+        assert!(check(&schema).is_ok());
+        schema.types[0].constraints.min_length = Some(1);
+        assert!(check(&schema).is_err());
+    }
+
+    #[test]
     fn cpp_checked_hex_binary_admission_retains_encoding_and_facet_gates() {
         let check_cpp = |schema: &SchemaIr| {
             let world = GenerationWorld::ClosedSchemaSet;
@@ -1801,10 +1830,8 @@ mod tests {
         }
     }
 
-    /// CPP-OMS-004: the C++ analyzer admits named Float64 declarations whose
-    /// effective constraints the shared classifier accepts and direct
-    /// unconstrained Float64 members; Float32, field-local constrained direct
-    /// Float64 and classifier-rejected facets stay NOT READY.
+    /// CPP-OMS-004: Float64 admits the shared named bounds and unconstrained
+    /// direct members. CPP-OMS-010 does not allow mixing widths in the bounds.
     #[test]
     fn cpp_oms_004_float64_admission_boundary() {
         use ams_gra_oms_ir::{Float64Value, NumericValue};
@@ -1864,8 +1891,8 @@ mod tests {
                 Ok(()),
                 "{constraints:?}"
             );
-            // Float32 stays outside the C++ codec, whatever its facets.
-            assert!(cpp(&named(PrimitiveKind::Float32, constraints)).is_err());
+            let outcome = cpp(&named(PrimitiveKind::Float32, constraints.clone()));
+            assert_eq!(outcome.is_ok(), constraints == ConstraintSet::default());
         }
         for rejected in [
             ConstraintSet {
@@ -1883,8 +1910,8 @@ mod tests {
                 "{rejected:?}"
             );
         }
-        // Direct members: unconstrained Float64 in every occurrence shape and
-        // as a Choice alternative; constrained direct Float64 and Float32 no.
+        // Unconstrained direct members in every supported occurrence shape
+        // and as required-single Choice alternatives, at both widths.
         for cardinality in [
             Cardinality::REQUIRED_ONE,
             Cardinality {
@@ -1900,9 +1927,11 @@ mod tests {
                 max_occurs: None,
             },
         ] {
-            let mut f = field("F", TypeRef::primitive(PrimitiveKind::Float64));
-            f.cardinality = cardinality;
-            assert_eq!(cpp(&record(OAM_NAMESPACE, vec![f])), Ok(()));
+            for kind in [PrimitiveKind::Float32, PrimitiveKind::Float64] {
+                let mut f = field("F", TypeRef::primitive(kind));
+                f.cardinality = cardinality;
+                assert_eq!(cpp(&record(OAM_NAMESPACE, vec![f])), Ok(()));
+            }
         }
         let mut constrained = field("F", TypeRef::primitive(PrimitiveKind::Float64));
         constrained.constraints.min_inclusive = f64v(0.0);
@@ -1913,25 +1942,13 @@ mod tests {
                 .contains("field-local constrained direct Float64"),
             "{failure}"
         );
-        let direct32 = field("F", TypeRef::primitive(PrimitiveKind::Float32));
-        assert!(matches!(
-            cpp(&record(OAM_NAMESPACE, vec![direct32])),
-            Err(ServiceCodecError::UnsupportedPrimitive {
-                kind: PrimitiveKind::Float32,
-                ..
-            })
-        ));
-        let mut choice = record(
-            OAM_NAMESPACE,
-            vec![field("F", TypeRef::primitive(PrimitiveKind::Float64))],
-        );
-        let TypeKind::Record { fields } = choice.types[0].kind.clone() else {
-            unreachable!()
-        };
-        choice.types[0].kind = TypeKind::Choice {
-            alternatives: fields,
-        };
-        assert_eq!(cpp(&choice), Ok(()));
+        for kind in [PrimitiveKind::Float32, PrimitiveKind::Float64] {
+            let mut choice = record(OAM_NAMESPACE, vec![]);
+            choice.types[0].kind = TypeKind::Choice {
+                alternatives: vec![field("F", TypeRef::primitive(kind))],
+            };
+            assert_eq!(cpp(&choice), Ok(()));
+        }
     }
 
     /// CPP-OMS-005: the C++ codec admits exactly the String profiles the

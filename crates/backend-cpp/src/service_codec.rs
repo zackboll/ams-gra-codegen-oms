@@ -15,7 +15,7 @@
 //! concrete Record declarations with required, optional and repeated members,
 //! plus checked String profiles (including Task 058 bounded ASCII, Task 059
 //! structured ASCII, Task 060 alternating ASCII and Task 062 IPv6), temporal,
-//! hexBinary (including checked named length restrictions) and Float64.
+//! hexBinary (including checked named length restrictions), Float32 and Float64.
 //! This renderer calls that analyzer first and refuses anything it rejects, so
 //! readiness (`service-check`) and generation can never disagree.
 //!
@@ -57,14 +57,13 @@ pub const SERVICE_CODEC_FILE: &str = CPP_SERVICE_CODEC_FILE;
 /// `namespace service_codec { namespace detail {`.
 const RUNTIME: &str = include_str!("codec_runtime.hpp");
 
-/// CPP-OMS-004 Float64 helpers, appended to the runtime (still inside
-/// `service_codec::detail`) ONLY when an emitted declaration needs them, so a
-/// Float64-free codec stays byte-identical.
-const FLOAT64_RUNTIME: &str = include_str!("codec_float64.hpp");
+/// Floating helpers are emitted only for widths used by this closure. The
+/// shared decimal magnitude helper and charconv guard are emitted once.
+const FLOAT_RUNTIME: &str = include_str!("codec_float.hpp");
 
-/// Standard headers the Float64 helpers need, spliced into the runtime's
+/// Standard headers the floating helpers need, spliced into the runtime's
 /// include block under the same condition.
-const FLOAT64_INCLUDES: &str = "#include <charconv>\n#include <cmath>\n#include <system_error>\n";
+const FLOAT_INCLUDES: &str = "#include <charconv>\n#include <cmath>\n#include <system_error>\n";
 
 /// Render `service_codec.hpp` for a service with at least one OMS exchange.
 ///
@@ -105,22 +104,47 @@ pub fn generate_service_codec(
     }
     let renderer = Renderer { schema, ids };
 
-    let float64 = emitted.iter().any(|emission| match emission {
-        TypeEmission::Declaration(declaration) => uses_float64(schema, declaration),
-        TypeEmission::AbstractValue(_) => false,
-    });
+    let uses = |kind| {
+        emitted.iter().any(|emission| match emission {
+            TypeEmission::Declaration(declaration) => uses_float(schema, declaration, kind),
+            TypeEmission::AbstractValue(_) => false,
+        })
+    };
+    let float32 = uses(PrimitiveKind::Float32);
+    let float64 = uses(PrimitiveKind::Float64);
     let mut output = RUNTIME
         .replace(
-            "@FLOAT64_INCLUDES@",
-            if float64 { FLOAT64_INCLUDES } else { "" },
+            "@FLOAT_INCLUDES@",
+            if float32 || float64 {
+                FLOAT_INCLUDES
+            } else {
+                ""
+            },
         )
         .replace(
             "@MODEL_INCLUDE@",
             &format!("#include \"{}\"", cpp_model_header_name(schema)?),
         );
-    if float64 {
+    if float32 || float64 {
+        let (common, scalar) = FLOAT_RUNTIME
+            .split_once("@SCALAR@\n")
+            .expect("floating runtime sections");
+        let (header, common) = common
+            .split_once("@COMMON@\n")
+            .expect("floating runtime sections");
         output.push('\n');
-        output.push_str(FLOAT64_RUNTIME);
+        let first = if float64 {
+            FloatWidth::F64
+        } else {
+            FloatWidth::F32
+        };
+        output.push_str(&first.runtime(header));
+        output.push_str(common);
+        output.push_str(&first.runtime(scalar));
+        if float32 && float64 {
+            output.push_str("\n// Float32 uses the same wire rules, directly at binary32 width.\n");
+            output.push_str(&FloatWidth::F32.runtime(scalar));
+        }
     }
     let namespace = namespace_name(schema)?;
     writeln!(output, "namespace M = ::{namespace};\n").expect("infallible");
@@ -178,26 +202,80 @@ pub fn generate_service_codec(
     }])
 }
 
-/// Does this emitted declaration store a Float64 value (a named Float64, or a
-/// Record/Choice with a direct `xs:double` member)? Named Float64 member
-/// types are emitted declarations themselves and answer for themselves.
-fn uses_float64(schema: &SchemaIr, declaration: &TypeDecl) -> bool {
+/// Does this emitted declaration store this floating width, directly or as a
+/// named scalar declaration? Named member types are checked on their own.
+fn uses_float(schema: &SchemaIr, declaration: &TypeDecl, kind: PrimitiveKind) -> bool {
     let direct = |fields: &[&FieldDecl]| {
         fields.iter().any(|field| {
             matches!(
                 field.type_ref.target,
-                TypeRefTarget::Primitive(PrimitiveKind::Float64)
+                TypeRefTarget::Primitive(value) if value == kind
             )
         })
     };
     match &declaration.kind {
-        TypeKind::Primitive(PrimitiveKind::Float64) => true,
+        TypeKind::Primitive(value) => *value == kind,
         TypeKind::Record { .. } => {
             effective_record_fields(schema, &declaration.name).is_ok_and(|fields| direct(&fields))
         }
         TypeKind::Choice { .. } => effective_choice_alternatives(schema, &declaration.name)
             .is_ok_and(|fields| direct(&fields)),
         _ => false,
+    }
+}
+
+#[derive(Clone, Copy)]
+enum FloatWidth {
+    F32,
+    F64,
+}
+
+impl FloatWidth {
+    fn scalar(self) -> &'static str {
+        match self {
+            Self::F32 => "float",
+            Self::F64 => "double",
+        }
+    }
+
+    fn suffix(self) -> &'static str {
+        match self {
+            Self::F32 => "f32",
+            Self::F64 => "f64",
+        }
+    }
+
+    fn runtime(self, template: &str) -> String {
+        let (bits, digits, tag, zero, longest, example, note) = match self {
+            Self::F32 => (
+                "32",
+                "24",
+                "010",
+                "0.0f",
+                "15",
+                "-1.17549435e-38",
+                "the\n// original JSON lexeme is converted directly to float, not via double.",
+            ),
+            Self::F64 => (
+                "64",
+                "53",
+                "004",
+                "0.0",
+                "24",
+                "-2.2250738585072014e-308",
+                "a\n// Float64-free codec is byte-identical to CPP-OMS-002.",
+            ),
+        };
+        template
+            .replace("@BITS@", bits)
+            .replace("@DIGITS@", digits)
+            .replace("@TAG@", tag)
+            .replace("@TYPE@", self.scalar())
+            .replace("@FN@", self.suffix())
+            .replace("@ZERO@", zero)
+            .replace("@LONGEST@", longest)
+            .replace("@EXAMPLE@", example)
+            .replace("@NOTE@", note)
     }
 }
 
@@ -247,8 +325,8 @@ enum Base {
     },
     /// A direct `xs:hexBinary` member: `std::vector<std::uint8_t>`.
     Hex,
-    /// A direct unconstrained `xs:double` member: `double` (CPP-OMS-004).
-    Float64,
+    /// A direct unconstrained `xs:float` or `xs:double` member.
+    Float(FloatWidth),
     Named {
         id: usize,
         cpp: String,
@@ -297,7 +375,8 @@ impl Renderer<'_> {
                 what: "duration",
             }),
             TypeRefTarget::Primitive(PrimitiveKind::Binary) => Ok(Base::Hex),
-            TypeRefTarget::Primitive(PrimitiveKind::Float64) => Ok(Base::Float64),
+            TypeRefTarget::Primitive(PrimitiveKind::Float32) => Ok(Base::Float(FloatWidth::F32)),
+            TypeRefTarget::Primitive(PrimitiveKind::Float64) => Ok(Base::Float(FloatWidth::F64)),
             TypeRefTarget::Primitive(kind) => Err(error(format!(
                 "service codec boundary: member {} is {kind:?}, which has no C++ codec mapping",
                 field.name
@@ -328,7 +407,7 @@ impl Renderer<'_> {
             ),
             Base::Text { cpp, .. } => (*cpp).to_owned(),
             Base::Hex => "std::vector<std::uint8_t>".to_owned(),
-            Base::Float64 => "double".to_owned(),
+            Base::Float(width) => width.scalar().to_owned(),
             Base::Named { cpp, .. } => cpp.clone(),
         }
     }
@@ -344,7 +423,7 @@ impl Renderer<'_> {
             Base::Unsigned(Some(_)) => format!("put_u64(out, {access}.value())"),
             Base::Text { .. } => format!("put_string(out, {access}.value(), error, {path})"),
             Base::Hex => format!("put_hex_binary(out, {access})"),
-            Base::Float64 => format!("put_f64(out, {access}, error, {path})"),
+            Base::Float(width) => format!("put_{}(out, {access}, error, {path})", width.suffix()),
             Base::Named { id, .. } => format!("encode_t{id:03}({access}, out, error, {path})"),
         }
     }
@@ -368,7 +447,7 @@ impl Renderer<'_> {
                 format!("get_checked_text<{cpp}>({value}, error, {path}, \"{what}\")")
             }
             Base::Hex => format!("get_hex_binary({value}, error, {path})"),
-            Base::Float64 => format!("get_f64({value}, error, {path})"),
+            Base::Float(width) => format!("get_{}({value}, error, {path})", width.suffix()),
             Base::Named { id, .. } => format!("decode_t{id:03}({value}, error, {path})"),
         }
     }
@@ -528,11 +607,18 @@ impl Renderer<'_> {
                 )
                 .expect("infallible");
             }
-            TypeKind::Primitive(PrimitiveKind::Float64) => {
+            TypeKind::Primitive(kind @ (PrimitiveKind::Float32 | PrimitiveKind::Float64)) => {
+                let (width, label) = if *kind == PrimitiveKind::Float32 {
+                    (FloatWidth::F32, "Float32")
+                } else {
+                    (FloatWidth::F64, "Float64")
+                };
+                let scalar = width.scalar();
+                let suffix = width.suffix();
                 // The SHARED classifier decides the model shape: unconstrained
-                // (public explicit constructor, every double legal) or checked
+                // (public explicit constructor, every value legal) or checked
                 // (`create`). No bound is restated here.
-                let checked = floating_domain(PrimitiveKind::Float64, &declaration.constraints)
+                let checked = floating_domain(*kind, &declaration.constraints)
                     .map_err(|reason| {
                         error(format!("service codec boundary: {reason} on {local}"))
                     })?
@@ -540,20 +626,20 @@ impl Renderer<'_> {
                 if checked {
                     writeln!(
                         output,
-                        "// {local} (named Float64, checked domain; the generated factory validates)\n\
+                        "// {local} (named {label}, checked domain; the generated factory validates)\n\
                          inline bool encode_t{id:03}(const {cpp}& value, std::string& out, CodecError& error, const Path* path) {{\n    \
-                         return put_checked_f64<{cpp}>(out, value, error, path);\n}}\n\n\
+                         return put_checked_{suffix}<{cpp}>(out, value, error, path);\n}}\n\n\
                          inline std::optional<{cpp}> decode_t{id:03}(const Value& value, CodecError& error, const Path* path) {{\n    \
-                         return get_checked_f64<{cpp}>(value, error, path);\n}}\n"
+                         return get_checked_{suffix}<{cpp}>(value, error, path);\n}}\n"
                     )
                 } else {
                     writeln!(
                         output,
-                        "// {local} (named Float64, unconstrained)\n\
+                        "// {local} (named {label}, unconstrained)\n\
                          inline bool encode_t{id:03}(const {cpp}& value, std::string& out, CodecError& error, const Path* path) {{\n    \
-                         return put_f64(out, value.value(), error, path);\n}}\n\n\
+                         return put_{suffix}(out, value.value(), error, path);\n}}\n\n\
                          inline std::optional<{cpp}> decode_t{id:03}(const Value& value, CodecError& error, const Path* path) {{\n    \
-                         const std::optional<double> number = get_f64(value, error, path);\n    \
+                         const std::optional<{scalar}> number = get_{suffix}(value, error, path);\n    \
                          if (!number) {{\n        return std::nullopt;\n    }}\n    return {cpp}(*number);\n}}\n"
                     )
                 }

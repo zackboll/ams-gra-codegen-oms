@@ -996,15 +996,19 @@ releases (61 selected types, 59/59). Since CPP-OMS-006, the Task 059
 structured-ASCII String profiles are supported too. CPP-OMS-009A adds checked
 alternating-ASCII and IPv6 profiles. OMS-SLEET-002 adds checked named length-only
 `xs:hexBinary`, making `FileMetadata` READY (50/50 in UCI 2.5, 52/52 in UCI 2.6).
-Float32, field-local constrained direct Float64, `Time`, Unicode 3.1 String
+CPP-OMS-010 adds named unconstrained and bound-only Float32 and direct
+unconstrained `xs:float`. It rounds the original token directly to binary32;
+22 additional messages in each pinned release are codec READY offline.
+Field-local constrained direct floating members, `Time`, Unicode 3.1 String
 profiles, unsupported Binary restrictions/encodings, optional/repeated Choice alternatives and
 polymorphic constructs report a `service codec boundary:` and write nothing; the
 model and service API headers are byte-identical with and without the flag. See
 [CPP-OMS-001](docs/task-cpp-oms-001-cpp-oms-json-codecs.md),
 [CPP-OMS-002](docs/task-cpp-oms-002-real-log.md),
 [CPP-OMS-004](docs/task-cpp-oms-004-float64-position-report.md),
-[CPP-OMS-005](docs/task-cpp-oms-005-bounded-ascii-amti-settings.md) and
-[CPP-OMS-006](docs/task-cpp-oms-006-structured-ascii-file-metadata.md).
+[CPP-OMS-005](docs/task-cpp-oms-005-bounded-ascii-amti-settings.md),
+[CPP-OMS-006](docs/task-cpp-oms-006-structured-ascii-file-metadata.md) and
+[CPP-OMS-010](docs/task-cpp-oms-010-float32.md).
 
 **hexBinary (Task 052).** Schema IR keeps each Binary value's XSD lexical
 primitive (`xs:hexBinary`) as provenance separate from its value kind, resolved

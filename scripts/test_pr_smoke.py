@@ -277,7 +277,9 @@ class Routing(unittest.TestCase):
                      "tests/cpp-lacal/runtime_shutdown_test.cpp",
                      "tests/cpp-lacal/real_log_sleet.cpp", "scripts/check-cpp-oms-003-runtime.sh",
                      "scripts/check-cpp-oms-003-real-log-sleet.sh",
-                     "crates/backend-cpp/src/codec_float64.hpp", "tests/cpp-codec/float64_consumer.cpp",
+                     "crates/backend-cpp/src/codec_float.hpp", "tests/cpp-codec/float64_consumer.cpp",
+                     "tests/cpp-codec/float32_consumer.cpp", "tests/cpp-codec/float32_oracle.py",
+                     "scripts/check-cpp-oms-010-float32.py",
                      "tests/cpp-codec/float64_oracle.py", "tests/cpp-codec/position_report_consumer.cpp",
                      "tests/cpp-codec/position_report_documents.hpp",
                      "tests/fixtures/cpp-codec/float64/float64.xsd",
@@ -461,6 +463,8 @@ class Execution(unittest.TestCase):
                     return smoke.CPP_STRUCTURED_ASCII_MARKER + "\n"
                 if Path(str(command[0])).name == "constrained-hex-consumer":
                     return smoke.CPP_HEX_MARKER + "\n"
+                if Path(str(command[0])).name == "float32-consumer":
+                    return smoke.CPP_FLOAT32_MARKER + "\n"
                 if Path(str(command[0])).name.startswith("shapes-"):
                     return "".join(smoke.cpp_shape_marker(*row[1:]) + "\n" for row in smoke.CPP_SHAPES)
                 for binary, _, _, marker in smoke.CPP_RUNTIME_SUITES:
@@ -509,6 +513,8 @@ class Execution(unittest.TestCase):
                 self.assertIn("tests/fixtures/service-generate/codec-structured-ascii.xsd", joined)
                 self.assertIn("tests/cpp-codec/structured_ascii_consumer.cpp", joined)
                 self.assertIn("tests/cpp-codec/constrained_hex_consumer.cpp", joined)
+                self.assertIn("tests/cpp-codec/float32_consumer.cpp", joined)
+                self.assertNotIn("float32_oracle.py", joined)
                 # Offline: the C++ smoke never fetches or reads authentic UCI
                 # schemas and never starts Sleet.
                 for forbidden in ("fetch-pinned-uci", "UCI_MessageDefinitions", "check-cpp-oms-002-real-log",
@@ -528,7 +534,7 @@ class Execution(unittest.TestCase):
     def run_cpp_smoke(self, consumer_output="6313 checks, 0 failures\n", write_codec=True,
                       failing=None, missing=None, shape_outputs=None, runtime_outputs=None,
                       float64_outputs=None, bounded_ascii_output=None, structured_ascii_output=None,
-                      hex_output=None):
+                      hex_output=None, float32_output=None):
         float64_outputs = float64_outputs or {}
         if bounded_ascii_output is None:
             bounded_ascii_output = smoke.CPP_BOUNDED_ASCII_MARKER + "\n"
@@ -536,6 +542,8 @@ class Execution(unittest.TestCase):
             structured_ascii_output = smoke.CPP_STRUCTURED_ASCII_MARKER + "\n"
         if hex_output is None:
             hex_output = smoke.CPP_HEX_MARKER + "\n"
+        if float32_output is None:
+            float32_output = smoke.CPP_FLOAT32_MARKER + "\n"
         shape_outputs = dict({shape: smoke.cpp_shape_marker(shape, checks, rejections) + "\n"
                               for _, shape, checks, rejections in smoke.CPP_SHAPES},
                              **(shape_outputs or {}))
@@ -564,6 +572,8 @@ class Execution(unittest.TestCase):
                 return structured_ascii_output
             if name == "constrained-hex-consumer":
                 return hex_output
+            if name == "float32-consumer":
+                return float32_output
             if name in runtime_outputs:
                 return runtime_outputs[name]
             if "--smoke" in command:
@@ -581,7 +591,7 @@ class Execution(unittest.TestCase):
         seen = self.run_cpp_smoke()
         commands = [" ".join(command) for command, _ in seen]
         self.assertEqual([c.split()[0] for c in commands if c.startswith(("g++", "cargo"))].count("g++"),
-                         2 + len(smoke.CPP_SHAPES) + len(smoke.CPP_RUNTIME_SUITES) + 1 + 1 + 1 + 1 + 1 + 1)
+                         2 + len(smoke.CPP_SHAPES) + len(smoke.CPP_RUNTIME_SUITES) + 7)
         tls = next(c for c in commands if "runtime_tls_probe.cpp" in c)
         for flag in (*smoke.CPP_STRICT, "-O1", "-DAMS_GRA_LACAL_ENABLE_TLS=1", "-lssl", "-lcrypto"):
             self.assertIn(flag, tls.split())
@@ -594,8 +604,8 @@ class Execution(unittest.TestCase):
             self.assertIn(name, cargo_command)
         self.assertIn("--exact", cargo_command)
         generates = [c for c in commands if "--language cpp" in c]
-        self.assertEqual(len(generates), 1 + len(smoke.CPP_SHAPES) + 1 + 1 + 1 + 1 + 1)
-        for (fixture, shape, _, _), command in zip(smoke.CPP_SHAPES, generates[1:-5]):
+        self.assertEqual(len(generates), 1 + len(smoke.CPP_SHAPES) + 6)
+        for (fixture, shape, _, _), command in zip(smoke.CPP_SHAPES, generates[1:-6], strict=True):
             self.assertIn(f"tests/fixtures/{fixture}.xsd", command)
             self.assertIn(f"tests/fixtures/{fixture}.yaml", command)
             self.assertIn("--with-codec", command)
@@ -619,7 +629,7 @@ class Execution(unittest.TestCase):
         order.append(next(i for i, c in enumerate(commands) if "-DSHAPE_" in c))
         # CPP-OMS-003 runtime: generated after the shapes, then each suite is
         # strict-compiled and executed; the last command runs the mock suite.
-        runtime_generate = generates[-5]
+        runtime_generate = generates[-6]
         self.assertIn("tests/fixtures/service-generate/runtime-test.xsd", runtime_generate)
         self.assertIn("tests/fixtures/service-generate/runtime-test.yaml", runtime_generate)
         self.assertIn("--with-codec", runtime_generate)
@@ -649,7 +659,7 @@ class Execution(unittest.TestCase):
         # CPP-OMS-004 Float64: generated after the runtime suites; corpus,
         # oracle self-test, strict compile, the three consumer modes, and the
         # oracle check of the encoder tokens comes last.
-        float64_generate = generates[-4]
+        float64_generate = generates[-5]
         self.assertIn("tests/fixtures/cpp-codec/float64/float64.xsd", float64_generate)
         self.assertIn("tests/fixtures/cpp-codec/float64/service.yaml", float64_generate)
         self.assertIn("--with-codec", float64_generate)
@@ -666,7 +676,7 @@ class Execution(unittest.TestCase):
         order.append(next(i for i, c in enumerate(commands) if "float64_oracle.py check-encoding" in c))
         # CPP-OMS-005 bounded ASCII: generated after Float64, strict compile,
         # and executing the consumer is the last command.
-        bounded_generate = generates[-3]
+        bounded_generate = generates[-4]
         self.assertIn("tests/fixtures/cpp-codec/bounded-ascii/bounded-ascii.xsd", bounded_generate)
         self.assertIn("tests/fixtures/cpp-codec/bounded-ascii/service.yaml", bounded_generate)
         self.assertIn("--with-codec", bounded_generate)
@@ -680,7 +690,7 @@ class Execution(unittest.TestCase):
                           if c.endswith("/bounded-ascii-consumer") and " " not in c))
         # CPP-OMS-006 structured ASCII: generated after bounded ASCII, strict
         # compile and execution, followed by constrained hexBinary.
-        structured_generate = generates[-2]
+        structured_generate = generates[-3]
         self.assertIn("tests/fixtures/service-generate/codec-structured-ascii.xsd", structured_generate)
         self.assertIn("tests/fixtures/service-generate/codec-structured-ascii.yaml", structured_generate)
         self.assertIn("--with-codec", structured_generate)
@@ -692,15 +702,23 @@ class Execution(unittest.TestCase):
         order.append(commands.index(compile_command))
         order.append(next(i for i, c in enumerate(commands)
                           if c.endswith("/structured-ascii-consumer") and " " not in c))
-        hex_generate = generates[-1]
+        hex_generate = generates[-2]
         self.assertIn("tests/fixtures/cpp-codec/constrained-hex/constrained-hex.xsd", hex_generate)
         self.assertIn("tests/fixtures/cpp-codec/constrained-hex/service.yaml", hex_generate)
         compile_command = next(c for c in commands if "constrained_hex_consumer.cpp" in c)
         for flag in smoke.CPP_STRICT:
             self.assertIn(flag, compile_command.split())
-        order.extend([commands.index(hex_generate), commands.index(compile_command), len(commands) - 1])
+        hex_run = next(i for i, c in enumerate(commands) if c.endswith("/constrained-hex-consumer") and " " not in c)
+        order.extend([commands.index(hex_generate), commands.index(compile_command), hex_run])
+        float32_generate = generates[-1]
+        self.assertIn("tests/fixtures/cpp-codec/float32/float32.xsd", float32_generate)
+        self.assertIn("tests/fixtures/cpp-codec/float32/service.yaml", float32_generate)
+        compile_command = next(c for c in commands if "float32_consumer.cpp" in c)
+        for flag in (*smoke.CPP_STRICT, "-pthread"):
+            self.assertIn(flag, compile_command.split())
+        order.extend([commands.index(float32_generate), commands.index(compile_command), len(commands) - 1])
         self.assertEqual(order, sorted(order))
-        self.assertTrue(commands[-1].endswith("/constrained-hex-consumer") and " " not in commands[-1])
+        self.assertTrue(commands[-1].endswith("/float32-consumer") and " " not in commands[-1])
 
     def test_cpp_smoke_fails_closed(self):
         with self.assertRaises(FileNotFoundError):  # no compiler
@@ -800,6 +818,14 @@ class Execution(unittest.TestCase):
         with patch.object(smoke.subprocess, "run", side_effect=FileNotFoundError("g++")), \
                 tempfile.TemporaryDirectory() as directory, self.assertRaises(FileNotFoundError):
             smoke.cpp_smoke(Path(directory) / "consumer")
+
+    def test_cpp_float32_smoke_fails_closed(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_cpp_smoke(failing="float32-consumer")
+        marker = smoke.CPP_FLOAT32_MARKER
+        for output in ("", marker.replace("rejections=36", "rejections=0"), marker + " trailing\n"):
+            with self.subTest(float32_output=output), self.assertRaises(RuntimeError):
+                self.run_cpp_smoke(float32_output=output)
 
     def test_actual_main_outcome_gate_fails_on_every_unsuccessful_result(self):
         text = (smoke.ROOT / ".github/workflows/ci.yml").read_text()

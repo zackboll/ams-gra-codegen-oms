@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:uci="https://www.vdl.afrl.af.mil/programs/oam"
+           targetNamespace="https://www.vdl.afrl.af.mil/programs/oam"
+           elementFormDefault="qualified">
+  <xs:simpleType name="SingleType"><xs:restriction base="xs:float"/></xs:simpleType>
+  <xs:simpleType name="NonnegativeType">
+    <xs:restriction base="xs:float"><xs:minInclusive value="0"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="UnitType">
+    <xs:restriction base="uci:NonnegativeType"><xs:maxInclusive value="1"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="PositiveType">
+    <xs:restriction base="xs:float"><xs:minExclusive value="0"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="BelowOneType">
+    <xs:restriction base="xs:float"><xs:maxExclusive value="1"/></xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="InnerType">
+    <xs:sequence><xs:element name="Value" type="xs:float"/></xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="PickType">
+    <xs:choice>
+      <xs:element name="Single" type="xs:float"/>
+      <xs:element name="Checked" type="uci:UnitType"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:complexType name="FloatPayloadType">
+    <xs:sequence>
+      <xs:element name="Direct" type="xs:float"/>
+      <xs:element name="Named" type="uci:SingleType" minOccurs="0"/>
+      <xs:element name="Unit" type="uci:UnitType" minOccurs="0"/>
+      <xs:element name="Positive" type="uci:PositiveType" minOccurs="0"/>
+      <xs:element name="BelowOne" type="uci:BelowOneType" minOccurs="0"/>
+      <xs:element name="Samples" type="xs:float" minOccurs="0" maxOccurs="3"/>
+      <xs:element name="CheckedSamples" type="uci:UnitType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="Inner" type="uci:InnerType" minOccurs="0"/>
+      <xs:element name="Pick" type="uci:PickType" minOccurs="0"/>
+      <xs:element name="Wide" type="xs:double" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="FloatReport" type="uci:FloatPayloadType" uci:version="001.000.000.000"/>
+</xs:schema>
