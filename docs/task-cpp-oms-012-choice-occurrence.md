@@ -148,3 +148,67 @@ and concurrent independent calls. The authentic witnesses are
 releases. They check hand-written wire inputs, reconstructed enum/checked
 String values, canonical re-encoding, and rejection/recovery. Authentic
 `PositionReport` and `FileMetadata` also serve as generated-byte controls.
+
+## Qualification evidence
+
+Qualified code and test sources: `1ecc65c1fa5b17ab688c771625ec735e4a37d125`
+(tree `7d0f0ad4a9487260436bd170660a634985b136f0`). The release CLI rebuilt
+from that tree was byte-identical to the matrix CLI. Baseline and candidate
+CLI SHA-256, respectively:
+
+```text
+b7b9e92ca5dd485fc541b3f19b7897187ea726158ab83ad1b0d19474fba43166
+f2160a83b6f00959d73f73ff9c956c262ef3319faea83308440f2ed91987bebe
+```
+
+Local toolchain: Debian 13 x86-64, GCC 14.2.0 (`14.2.0-19`), Clang 19.1.7
+(`3+b1`), libstdc++ 14.2.0, Rust 1.98.1, and Python 3.13.5. All compiler
+configurations use strict C++17 warnings as errors. The sanitizer runs use
+non-PIE binaries and halt on a finding. The extended campaign compares
+all 45 generated files from 15 selections with a deterministic repeat;
+10 newly admitted model/API files match the baseline and 30 unaffected
+files (including both authentic controls) match byte-for-byte. Five baseline
+codec generations reject with exit 1 and do not create an output directory.
+
+| Compiler/configuration | Compiles | Native executions | Float64 oracle |
+| --- | ---: | ---: | ---: |
+| GCC strict | 11 × 0 | 15 × 0 | 1 × 0 |
+| GCC ASan+UBSan | 11 × 0 | 15 × 0 | 1 × 0 |
+| GCC TSan | 11 × 0 | 15 × 0 | 1 × 0 |
+| Clang strict | 11 × 0 | 15 × 0 | 1 × 0 |
+| Clang ASan+UBSan | 11 × 0 | 15 × 0 | 1 × 0 |
+| Clang TSan | 11 × 0 | 15 × 0 | 1 × 0 |
+
+The driver exited 0: 66 successful compiles, 90 successful native executions
+(24 authentic Choice executions), and six successful Float64 oracle checks.
+Each cell included six synthetic Choice documents, 24 decode rejections,
+24 recoveries and 64 concurrent iterations; each authentic execution tested
+two documents and either six bounded or five unbounded rejections and
+recoveries. The unchanged required-single Choice, hexBinary, bounded-ASCII,
+structured-ASCII, Float32 and Float64 controls ran in every cell. Each cell
+processed 16,968 Float32 decode rows and 10,758 Float32 encode rows;
+the Float64 full corpus had 27,167 decode rows and 20,474 encode rows.
+
+The broader C++ artifact comparison covered 67 fixture selections: 153
+byte-identical files across 51 unaffected successes, 14 unchanged
+atomic rejections, and 2 newly admitted deterministic outputs with unchanged
+model/API files. The no-codec and cross-backend parity runner made 472
+comparisons across 59 fixture pairs with no mismatches (exit 0).
+
+The complete offline C++ PR smoke passed (exit 0): 5 Rust checks, 6,313
+baseline codec checks with zero failures, the existing controls, and the new
+Choice test. The machine initially lacked Boost headers; the rerun used Debian
+`libboost1.83-dev` `1.83.0-4.2` extracted outside the repo, without bypassing
+the runtime smoke. The 47 routing/runner tests passed (exit 0), including
+nonzero and missing/wrong execution-marker controls for the new consumer.
+
+| Rust/frontend/CLI campaign | Passed | Exit |
+| --- | ---: | ---: |
+| Shared codegen core and C++ backend | 602 | 0 |
+| XSD frontend | 84 | 0 |
+| CLI service check, batch, plan, schema session, codec, generate, API and facade | 168 | 0 |
+| C++ codec suite (release; both authentic Log/RDMA controls executed) | 31 | 0 |
+| Constrained Binary parity | 2 | 0 |
+| Authentic UCI constrained Binary inventory and message impact | 3 | 0 |
+
+Formatting, scoped all-target Clippy and whitespace checks exited 0.
