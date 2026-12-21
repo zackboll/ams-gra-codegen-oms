@@ -15,6 +15,9 @@ on [the preceding main run](https://github.com/zackboll/ams-gra-codegen-oms/acti
 at `65c67935b615d7f08f99fbe3663602e2accbd346`, with the exact three-test
 count and both releases' inventory and impact markers enforced by the job.
 That is distinct from [the post-merge rerun](https://github.com/zackboll/ams-gra-codegen-oms/actions/runs/50724170766/job/156523052481).
+The #230 hosted rerun was still pending at handoff. The complete local
+release-mode legacy replay on the CPP-OMS-012 candidate passed both pinned
+releases' inventory and message-impact markers, plus C++ readiness.
 The three open PRs at refresh were #198 (constrained hexBinary; shared C++
 generator and smoke files, but no Choice occurrence implementation), #208
 (Sleet pin/interoperability), and #228 (Sleet qualification on hold).
@@ -210,5 +213,6 @@ nonzero and missing/wrong execution-marker controls for the new consumer.
 | C++ codec suite (release; both authentic Log/RDMA controls executed) | 31 | 0 |
 | Constrained Binary parity | 2 | 0 |
 | Authentic UCI constrained Binary inventory and message impact | 3 | 0 |
+| Legacy structured-ASCII inventory, message impact and C++ readiness (both pins) | 3 | 0 |
 
 Formatting, scoped all-target Clippy and whitespace checks exited 0.
