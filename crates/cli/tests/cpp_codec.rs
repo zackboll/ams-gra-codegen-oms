@@ -368,6 +368,90 @@ const SANITIZE: &[&str] = &[
     "-fno-sanitize-recover=all",
 ];
 
+fn constrained_hex_case() -> Case {
+    Case {
+        schema: fixtures().join("cpp-codec/constrained-hex/constrained-hex.xsd"),
+        contract: fixtures().join("cpp-codec/constrained-hex/service.yaml"),
+    }
+}
+
+#[test]
+fn constrained_hex_codecs_use_checked_carriers() {
+    let case = constrained_hex_case();
+    let with = generate(&case, true, "hex-with");
+    let again = generate(&case, true, "hex-again");
+    let plain = generate(&case, false, "hex-plain");
+    for file in ["oam.hpp", "service_api.hpp"] {
+        let expected = std::fs::read(with.join(file)).unwrap();
+        assert_eq!(expected, std::fs::read(plain.join(file)).unwrap());
+        assert_eq!(expected, std::fs::read(again.join(file)).unwrap());
+    }
+    assert!(!plain.join("service_codec.hpp").exists());
+    assert_eq!(
+        std::fs::read(with.join("service_codec.hpp")).unwrap(),
+        std::fs::read(again.join("service_codec.hpp")).unwrap(),
+    );
+    for name in ["codec-ada-hexbinary-single", "codec-ada-hexbinary-combined"] {
+        let case = shared_case(name);
+        let output = run("service-check", &case, true, None);
+        let report = String::from_utf8(output.stdout).unwrap();
+        assert!(output.status.success(), "{name}: {report}");
+        assert!(
+            report.ends_with("codec status: READY\n"),
+            "{name}: {report}"
+        );
+        assert!(
+            generate(&case, true, name)
+                .join("service_codec.hpp")
+                .is_file()
+        );
+    }
+    for (suite, expected) in [
+        ("consumer", "CPP_OMS_007_HEX checks=272 rejections=67\n"),
+        ("boundaries", "CPP_OMS_007_BOUNDARIES checks=98\n"),
+    ] {
+        let source = root().join(format!("tests/cpp-codec/constrained_hex_{suite}.cpp"));
+        for compiler in ["g++", "clang++"] {
+            if compiler == "clang++" && !compiler_available(compiler) {
+                eprintln!("SKIPPED {suite}: {compiler} unavailable");
+                continue;
+            }
+            assert_eq!(
+                compile_and_run(
+                    compiler,
+                    STRICT,
+                    &with,
+                    std::slice::from_ref(&source),
+                    &format!("hex-{suite}-{compiler}"),
+                ),
+                expected,
+            );
+        }
+    }
+}
+
+#[test]
+fn constrained_hex_mutations_are_detected() {
+    let dir = generate(&constrained_hex_case(), true, "hex-mutants-src");
+    let result = Command::new("python3")
+        .arg("-I")
+        .arg(root().join("tests/cpp-codec/constrained_hex_mutations.py"))
+        .arg(dir)
+        .arg(root().join("tests/cpp-codec/constrained_hex_consumer.cpp"))
+        .arg(scratch("hex-mutants"))
+        .output()
+        .expect("mutation controls run");
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr),
+    );
+    assert!(
+        String::from_utf8_lossy(&result.stdout).ends_with("CPP_OMS_007_MUTATIONS detected=5/5\n")
+    );
+}
+
 /// CPP-OMS-002: the synthetic shapes the authentic Log closure does not use
 /// (repeated hexBinary / dateTime / duration, a named hexBinary chain, a Choice
 /// with a reserved-word member and a nested Choice) compile under strict flags
@@ -557,14 +641,6 @@ fn unsupported_constructs_are_rejected_before_any_output() {
         ),
         ("constrained-float", "ThrustRatio: named Float32"),
         ("codec-time-zulu", "Time"),
-        (
-            "codec-ada-hexbinary-single",
-            "length-constrained named hexBinary",
-        ),
-        (
-            "codec-ada-hexbinary-combined",
-            "length-constrained named hexBinary",
-        ),
         ("codec-unicode31", "Unicode 3.1"),
         ("codec-shape", "abstract structural value"),
         ("codec-form-unqualified", "unqualified local element"),
