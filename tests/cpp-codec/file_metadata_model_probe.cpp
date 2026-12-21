@@ -2,11 +2,9 @@
 //
 // Compiled against the generated model header (oam.hpp) for production
 // `service-generate` of FileMetadata, separately for UCI 2.5 and 2.6
-// (-DUCI_FILE_METADATA_VERSION=25|26), WITHOUT --with-codec. With the flag,
-// FileMetadata stays NOT READY in both releases: its one remaining codec
-// blocker is the length-constrained hexBinary SHA_2_256_HashType. This probe
-// therefore exercises only the authentic checked FileNameType carrier and
-// where it sits in FileMetadataMDT. It claims nothing about JSON encoding,
+// (-DUCI_FILE_METADATA_VERSION=25|26), WITHOUT --with-codec. This probe
+// exercises only the authentic checked FileNameType carrier and where it
+// sits in FileMetadataMDT. It claims nothing about JSON encoding,
 // decoding or Sleet.
 //
 //   file_metadata_model_probe -> CPP_OMS_006_FILE_METADATA_MODEL uci=NN checks=N
@@ -35,7 +33,7 @@ static_assert(std::is_same<decltype(m::FileMetadataMDT::filename), m::FileNameTy
 static_assert(std::is_same<decltype(m::FileMetadataMT::messagedata), m::FileMetadataMDT>::value,
               "FileMetadataMT.MessageData");
 static_assert(std::is_same<decltype(m::FileMetadataMDT::sha_2_hash), std::optional<m::SHA2256HashType>>::value,
-              "the optional SHA_2_Hash member is the codec blocker");
+              "SHA_2_Hash remains an optional checked carrier");
 static_assert(!std::is_default_constructible<m::FileNameType>::value &&
                   !std::is_constructible<m::FileNameType, std::string>::value &&
                   !std::is_constructible<m::FileNameType, std::string_view>::value &&

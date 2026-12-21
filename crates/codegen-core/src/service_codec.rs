@@ -576,7 +576,8 @@ fn check_cpp_codec_artifact(schema: &SchemaIr) -> Result<(), ServiceCodecError> 
 ///   IPv6 profiles — see [`cpp_codec_admits_string_profile`];
 /// * named `DateTimeZulu` and `Duration` declarations and the direct
 ///   unconstrained `xs:dateTime` / `xs:duration` members;
-/// * unconstrained `xs:hexBinary`, direct or named, from IR provenance;
+/// * unconstrained `xs:hexBinary`, direct or named, from IR provenance, and
+///   named length-only restrictions backed by a checked model carrier;
 /// * (CPP-OMS-004) named Float64 declarations whose effective constraints the
 ///   shared `floating_domain` classifier accepts (unconstrained or bound-only,
 ///   inclusive or exclusive), and direct unconstrained `xs:double` members.
@@ -636,17 +637,10 @@ fn cpp_emission_codec_support(
             }
         }
         TypeKind::Primitive(PrimitiveKind::Binary) => {
-            // Length-constrained named Binary carriers (`create` over octets)
-            // are outside the CPP-OMS-002 Log vertical.
-            match binary_length_domain(PrimitiveKind::Binary, &declaration.constraints) {
-                Ok(None) => {}
-                Ok(Some(_)) | Err(_) => {
-                    return Err(unsupported(
-                        owner,
-                        "length-constrained named hexBinary has no C++ codec mapping".into(),
-                    ));
-                }
-            }
+            // Use the model's octet-length domain; lexical provenance is
+            // independently checked so other Binary encodings stay unsupported.
+            binary_length_domain(PrimitiveKind::Binary, &declaration.constraints)
+                .map_err(|reason| unsupported(owner, reason.to_string()))?;
             binary_support(declaration_binary_encoding(schema, declaration), owner)
         }
         // CPP-OMS-004: a named Float64, unconstrained (public explicit
@@ -1561,6 +1555,63 @@ mod tests {
             source: source(),
         });
         schema
+    }
+
+    #[test]
+    fn cpp_checked_hex_binary_admission_retains_encoding_and_facet_gates() {
+        let check_cpp = |schema: &SchemaIr| {
+            let world = GenerationWorld::ClosedSchemaSet;
+            plan_type_emissions(schema, world)
+                .expect("plan")
+                .iter()
+                .try_for_each(|emission| cpp_emission_codec_support(schema, emission, world))
+        };
+        let named = |encoding: Option<BinaryLexicalEncoding>, constraints| {
+            let mut schema = record(OAM_NAMESPACE, vec![]);
+            schema.types[0] = TypeDecl {
+                name: QualifiedName::new(OAM_NAMESPACE, "Digest"),
+                is_abstract: false,
+                base_type: encoding.map(TypeRef::binary),
+                kind: TypeKind::Primitive(PrimitiveKind::Binary),
+                constraints,
+                documentation: None,
+                source: source(),
+            };
+            schema
+        };
+        let exact = ConstraintSet {
+            length: Some(32),
+            ..Default::default()
+        };
+        for constraints in [ConstraintSet::default(), exact.clone()] {
+            assert!(
+                check_cpp(&named(
+                    Some(BinaryLexicalEncoding::HexBinary),
+                    constraints.clone(),
+                ))
+                .is_ok()
+            );
+            assert!(
+                check_cpp(&named(
+                    Some(BinaryLexicalEncoding::Base64Binary),
+                    constraints.clone(),
+                ))
+                .is_err()
+            );
+            assert!(check_cpp(&named(None, constraints)).is_err());
+        }
+        let mut patterned = exact;
+        patterned
+            .lexical
+            .pattern_groups
+            .push(ams_gra_oms_ir::PatternGroup {
+                alternatives: vec![ams_gra_oms_ir::PatternExpression::xml_schema("[A-F]+")],
+            });
+        assert!(check_cpp(&named(Some(BinaryLexicalEncoding::HexBinary), patterned)).is_err());
+
+        let mut direct = field("Data", TypeRef::binary(BinaryLexicalEncoding::HexBinary));
+        direct.constraints.length = Some(32);
+        assert!(check_cpp(&record(OAM_NAMESPACE, vec![direct])).is_err());
     }
 
     fn check(schema: &SchemaIr) -> Result<(), ServiceCodecError> {

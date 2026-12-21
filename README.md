@@ -155,10 +155,11 @@ same runtime and pinned Sleet.
 27 pinned Task 059 structured-ASCII String profiles (e.g. `FileNameType`,
 `IMO_NumberType`, the length-guided `AO_PRF_CodeType`) to the generated C++
 codec, again only through the model carrier's `create`/`value()`. Six authentic
-messages per release become codec READY (compile smoke only). The authentic
-`FileMetadata` gets past `FileNameType` but stays codec NOT READY in UCI 2.5
-and 2.6 on the length-constrained hexBinary `SHA_2_256_HashType`, so its codec
-and Sleet interoperability are not claimed.
+messages per release became codec READY (compile smoke only).
+[OMS-SLEET-002](docs/oms-sleet-002-offline-file-metadata.md) adds checked named
+length-only `hexBinary` codecs. Authentic `FileMetadata` is now codec READY
+in UCI 2.5 and 2.6; the optional `SHA_2_Hash` is validated as exactly 32 octets.
+This is offline codec support, not Sleet interoperability or acceptance.
 
 [PY-006](docs/task-py-006-uci-header-profiles.md) adds exact checked UCI
 schema-version and UUID String carriers, preserving lexical spelling (including
@@ -992,10 +993,11 @@ supported and the authentic `PositionReport` is READY in both releases (60
 selected types, 59/59). Since CPP-OMS-005, the Task 058 bounded-ASCII String
 profiles are supported and the authentic `AMTI_SettingsCommand` is READY in both
 releases (61 selected types, 59/59). Since CPP-OMS-006, the Task 059
-structured-ASCII String profiles are supported too (the authentic `FileMetadata`
-still stops at its length-constrained hexBinary). Float32, field-local
-constrained direct Float64, `Time`, the alternating-ASCII, IPv6 and Unicode 3.1
-String profiles, constrained Binary, optional/repeated Choice alternatives and
+structured-ASCII String profiles are supported too. CPP-OMS-009A adds checked
+alternating-ASCII and IPv6 profiles. OMS-SLEET-002 adds checked named length-only
+`xs:hexBinary`, making `FileMetadata` READY (50/50 in UCI 2.5, 52/52 in UCI 2.6).
+Float32, field-local constrained direct Float64, `Time`, Unicode 3.1 String
+profiles, unsupported Binary restrictions/encodings, optional/repeated Choice alternatives and
 polymorphic constructs report a `service codec boundary:` and write nothing; the
 model and service API headers are byte-identical with and without the flag. See
 [CPP-OMS-001](docs/task-cpp-oms-001-cpp-oms-json-codecs.md),
