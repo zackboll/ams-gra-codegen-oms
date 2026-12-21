@@ -365,10 +365,10 @@ WITH CODEC (--with-codec, Task 050):
     is added (Y counts every emitted model type, including generated support
     types). A codec failure is reported on its own 'service codec boundary:'
     line, never as an unsupported UCI type. Rust and the initial Ada scalar /
-    concrete Record subset have generated codecs. C++ (CPP-OMS-001) supports
-    only Boolean, integral, plain String, enumeration and concrete Record
-    declarations with required, optional and repeated members; Float, temporal,
-    Binary, constrained String, Choice and polymorphic constructs are NOT READY.
+    concrete Record subset have generated codecs. C++ supports a subset of
+    scalar, Record and Choice shapes, including Float32 and Float64 as named
+    unconstrained or bound-only declarations and direct unconstrained members.
+    Field-local constrained floats and polymorphic constructs are NOT READY.
     Python 3.11+ supports its qualified Boolean/integer/String/enum/concrete
     Record subset, reported as separate model, API and codec status lines.
     Python has no Binary, temporal, floating, polymorphic or transport support.
