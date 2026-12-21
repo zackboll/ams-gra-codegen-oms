@@ -72,6 +72,8 @@ CPP_FLOAT64_ORACLE = "tests/cpp-codec/float64_oracle.py"
 CPP_FLOAT32_FIXTURE = "cpp-codec/float32/float32"
 CPP_FLOAT32_MARKER = ("CPP_OMS_010_FLOAT32 edges=22 documents=3 rejections=36 "
                       "encode_rejections=1 recovery=13 concurrent_iterations=64")
+CPP_CHOICE_OCCURRENCE_FIXTURE = "cpp-codec/choice-occurrence/choice-occurrence"
+CPP_CHOICE_OCCURRENCE_MARKER = "CPP_OMS_012_CHOICE documents=6 rejections=24 recovery=24 concurrent_iterations=64"
 CPP_FLOAT64_MARKERS = {
     # The focused subset's SHA-256 is pinned too: a changed oracle or subset fails.
     "focused": ("CPP_OMS_004_FOCUSED conversions=6693 encodings=161 "
@@ -179,6 +181,7 @@ def classify(paths):
                           "scripts/check-cpp-oms-004-position-report.sh",
                           "scripts/check-cpp-oms-005-amti-settings.sh",
                           "scripts/check-cpp-oms-010-float32.py",
+                          "scripts/check-cpp-oms-012-choice-occurrence.py",
                           "scripts/check-cpp-oms-006-file-metadata.sh",
                           "scripts/check-cpp-oms-006-codec-sweep.py")):
             selected.add("cpp")
@@ -229,6 +232,7 @@ def generate(language, scratch, fixture):
                 "cpp-codec/oam": "cpp-codec/service",
                 CPP_FLOAT64_FIXTURE: "cpp-codec/float64/service",
                 CPP_FLOAT32_FIXTURE: "cpp-codec/float32/service",
+                CPP_CHOICE_OCCURRENCE_FIXTURE: "cpp-codec/choice-occurrence/service",
                 CPP_BOUNDED_ASCII_FIXTURE: "cpp-codec/bounded-ascii/service",
                 CPP_HEX_FIXTURE: "cpp-codec/constrained-hex/service"}.get(fixture, fixture)
     checked([ROOT / "target/debug/ams-gra-codegen-oms", "service-generate",
@@ -279,6 +283,7 @@ def cpp_smoke(scratch):
     cpp_structured_ascii_smoke(scratch.parent / "cpp-structured-ascii")
     cpp_hex_smoke(scratch.parent / "cpp-constrained-hex")
     cpp_float32_smoke(scratch.parent / "cpp-float32")
+    cpp_choice_occurrence_smoke(scratch.parent / "cpp-choice-occurrence")
     print("CPP SMOKE PASSED", flush=True)
 
 
@@ -408,6 +413,19 @@ def cpp_float32_smoke(out):
     if checked([binary]).strip() != CPP_FLOAT32_MARKER:
         raise RuntimeError("C++ smoke: missing exact Float32 edge summary")
     print("CPP OMS-010 FLOAT32 PASSED", flush=True)
+
+
+def cpp_choice_occurrence_smoke(out):
+    """Bounded, offline C++ Choice alternative occurrence regression."""
+    out.mkdir(parents=True, exist_ok=True)
+    generated = out / "generated"
+    generate("cpp", generated, CPP_CHOICE_OCCURRENCE_FIXTURE)
+    binary = out / "choice-occurrence-consumer"
+    checked(["g++", *CPP_STRICT, "-pthread", "-I", generated,
+             ROOT / "tests/cpp-codec/choice_occurrence_consumer.cpp", "-o", binary])
+    if checked([binary]).strip() != CPP_CHOICE_OCCURRENCE_MARKER:
+        raise RuntimeError(f"C++ smoke: Choice occurrence consumer did not report exactly: {CPP_CHOICE_OCCURRENCE_MARKER}")
+    print("CPP OMS-012 CHOICE OCCURRENCE PASSED", flush=True)
 
 
 def smoke(backend):

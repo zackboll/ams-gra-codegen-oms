@@ -1,0 +1,586 @@
+uci	message	status	first blocker (before for newly READY; after otherwise)
+2.5	AMTI_Activity	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	AMTI_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	AMTI_Command	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	AO_Activity	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	AO_CapabilityStatus	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	AO_Command	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	AO_SettingsCommand	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	AccessAssessment	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	AccessAssessmentRequest	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	AccessAssessmentRequestStatus	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	Action	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ActionActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	ActionCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ActionPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ActionPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ActionStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ActivityMetrics	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	ActivityPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	ActivityPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ActivityPlanExecutionStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	AirRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	AirSampleActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	AirSampleCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	AirSampleCommand	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	AirfieldReport	codec blocked	"AirfieldStoresPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	AnalysisRoute	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	AnalysisRouteRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	AnalysisRouteRequestStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	ApprovalManagementCommand	newly READY	ApprovalRequestItemReferenceType.MissionPlanActivationApproval: only required single Choice alternatives are in the C++ codec subset
+2.5	ApprovalPolicy	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ApprovalRequest	newly READY	ApprovalRequestItemReferenceType.MissionPlanActivationApproval: only required single Choice alternatives are in the C++ codec subset
+2.5	Assessment	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	AssessmentRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	AssessmentRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	Authorization	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	AuthorizationRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	COMINT_Activity	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	COMINT_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	COMINT_Command	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.5	CapabilityCoverageArea	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	CapabilityCoverageAreaRequestStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	CommPointing	codec blocked	CommPointingMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupport	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	CommSupportActivity	codec blocked	CommPointingActivityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportCapability	codec blocked	CommSupportCapabilityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	CommSupportCommand	codec blocked	CommSupportCapabilityCommandType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportCommandStatus	codec blocked	CommSupportCommandStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	CommSupportPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	CommSupportPlanningStatus	codec blocked	CommSupportPlanningStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	CommTerminalActivity	codec blocked	"CommWaveformActivityPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	CommTerminalCommand	codec blocked	"CommWaveformActivityCommandPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	CommTerminalPlan	codec blocked	"CommWaveformCapabilityCommandPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	CommTerminalPlanOverrideRequest	codec blocked	"CommWaveformCapabilityCommandPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	CommandedTimelineActivity	codec blocked	"CommandedTimelineActivityReportPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	CommandedTimelineCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	CommandedTimelineCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ComponentConfiguration	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	ComponentConfigurationDataRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	ComponentStatus	codec blocked	"ComponentExtendedStatusPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	ComponentStatusDataRequestStatus	codec blocked	"ComponentExtendedStatusPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	ControlInterfacesCommand	newly READY	ControlInterfacesControlType.CapabilityControl: only required single Choice alternatives are in the C++ codec subset
+2.5	ControlSourcesCommand	newly READY	ControlSourcesControlType.CapabilityControl: only required single Choice alternatives are in the C++ codec subset
+2.5	CoordinatedRequirementSet	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	CounterSpaceActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	DE_Activity	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	DE_Command	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	DLZ	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	DLZ_RequestStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	DMPI	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	DMPI_Pattern	newly READY	DMPI_PatternChoiceType.FreePatternDMPI_ID: only required single Choice alternatives are in the C++ codec subset
+2.5	DamageAssessment	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	DamageAssessmentRequest	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	DamageEstimate	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	DamageEstimateRequest	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	DamageReport	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	DamageSummary	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	DataDeleteRequest	newly READY	DataDeleteChoiceType.CapabilityID: only required single Choice alternatives are in the C++ codec subset
+2.5	DataPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	DataPlanOverrideRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	DataRecordListManagementRequest	codec blocked	"ManagedListBaseType: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	DataRecordManagementRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	DataUpdateRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	Designation	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	DesignationRequest	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	EA_Activity	codec blocked	"EA_TechniqueParametersPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	EA_Capability	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	EA_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	EA_Command	codec blocked	"EA_TechniqueParametersPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	ESM_Activity	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.5	ESM_Capability	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	ESM_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ESM_Command	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.5	ESM_SettingsCommand	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	EW_Configuration	newly READY	RFD_GainSettingType.ValidGainSettings: only required single Choice alternatives are in the C++ codec subset
+2.5	Effect	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	EffectActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	EffectCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	EffectPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	EffectPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	EffectStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ElevationVisibilityRequestStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	EmitterRecord	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.5	Entity	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	EntityConfirmationRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	EntityManagementRequest	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	EntityMetadata	codec blocked	"EntityMetadataPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	EntityOrbitalEphemeris	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	EntityOrbitalEphemerisRequestStatus	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	EntityOrbitalManeuver	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	EntityPropagation	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	FlightActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	FusionSettings	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	FusionSettingsRequest	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	GatewayActivity	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	GatewayCommand	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	IFF_Activity	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	IFF_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	IFF_Command	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	IFF_MeasurementAndDataReport	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	JamStrobeReport	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	LAR	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	LAR_Request	newly READY	WeaponTargetPairingChoiceType.DMPI_ID: only required single Choice alternatives are in the C++ codec subset
+2.5	LAR_RequestStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	LandRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	MessageTransmissionFilterRecord	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	MissileRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	MissionContingencyAlert	newly READY	AutonomousActionStatusChoiceType.AutonomousPlanningActionStatus: only required single Choice alternatives are in the C++ codec subset
+2.5	MissionEnvironmentOverride	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	MissionPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	MissionPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	MissionPlanValidation	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	MissionRequirementStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	MultistaticEmitterData	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.5	MvAnomalyEvent	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	NavigationActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	NavigationCapability	newly READY	NavigationCapabilityOptionsChoiceType.MissionPlanNavigation: only required single Choice alternatives are in the C++ codec subset
+2.5	NavigationCommand	codec blocked	NavigationConstraintsBaseType.Other: uninhabited abstract structural member is not in the C++ codec subset
+2.5	NavigationReport	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	OB_CorrelationRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	ObservationMeasurementReport	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	ObservationReport	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	OpLine	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	OpNotification	codec blocked	OpNotificationMDT.Extension: uninhabited abstract structural member is not in the C++ codec subset
+2.5	OpPoint	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	OpRouting	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	OpVolume	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	OpZone	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	OperatorLocationOfInterest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	OperatorNotification	newly READY	OperatorNotificationActionType.AutonomousActions: only required single Choice alternatives are in the C++ codec subset
+2.5	OrbitActivityPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	OrbitActivityPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	OrbitActivityPlanExecutionStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	OrbitChangeActivity	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	OrbitConjunctionAssessmentRequest	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	OrbitModificationRequest	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	OrbitPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	OrbitPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	OrbitalDebrisEstimate	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	OrbitalDebrisEstimateRequest	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	OrbitalSurveillanceActivity	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	OrbitalSurveillanceSensorActivity	newly READY	SensorPointListType.AzimuthElevationRangePointList: only required single Choice alternatives are in the C++ codec subset
+2.5	OrderOfBattle	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	OrderOfBattleRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	PO_Activity	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_Capability	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_CapabilityStatus	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_Command	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_SettingsCommand	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PackageReadiness	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	PlanningFunction	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	PlanningFunctionSettingsCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	PlanningFunctionStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	PrioritizationList	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ProductDownloadPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductDownloadReport	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.5	ProductDownloadRequest	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.5	ProductDownloadRequestStatus	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.5	ProductDownloadTask	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductDownloadTaskStatus	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.5	ProductMetadata	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	ProductOrFileClassificationPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationReport	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationTask	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationTaskStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileDisseminationDestination	codec blocked	"DataLinkNativeInfoPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	ProductOrFileDisseminationPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	ProductOrFileDisseminationReport	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	ProductOrFileDisseminationRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	ProductOrFileDisseminationRequestStatus	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.5	ProductOrFileDisseminationTask	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	ProductOrFileDisseminationTaskStatus	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.5	ProductProcessingFunction	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingReport	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingTask	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingTaskStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	PulseData	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.5	QueryDataRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	QueryDataRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	RF_ControlCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	RF_Report	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	RF_ResourceAllocation	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	RF_ResourceAllocationRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	RF_ThreadInstanceSetupCommand	newly READY	RF_ThreadInstanceCommandType.SetupRF_ThreadInstance: only required single Choice alternatives are in the C++ codec subset
+2.5	RadarAltimeterActivity	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	RadarAltimeterCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	RadarAltimeterCommand	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	RadarAltimeterReport	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ReferenceActivity	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	RefuelActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	RelationshipDesignation	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	RequirementMetrics	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	RequirementOptions	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	RequirementOptionsCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ResendDataRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	Response	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType
+2.5	ResponseActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	ResponseCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ResponsePlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ResponsePlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	ResponseStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	RouteActivityPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	RouteActivityPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	RouteActivityPlanExecutionStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	RouteMetrics	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	RouteModificationRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	RoutePlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	RoutePlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	RoutePlanValidation	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	SAR_Activity	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	SAR_Capability	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	SAR_CapabilityStatus	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	SAR_Command	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	SAR_SettingsCommand	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	SMTI_Activity	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	SMTI_Capability	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	SMTI_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	SMTI_Command	codec blocked	"STANAG_4607_PackingPlanPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SMTI_SettingsCommand	codec blocked	"STANAG_4607_PackingPlanPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SeaSubsurfaceRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SeaSurfaceRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	ServiceConfigurationChangeRequest	newly READY	ServiceConfigurationChangeType.ParameterChange: only required single Choice alternatives are in the C++ codec subset
+2.5	ServiceConfigurationParams	newly READY	ConfigurationParameterValueRestrictionsType.Enumeration: only required single Choice alternatives are in the C++ codec subset
+2.5	ServiceConfigurationParamsDataRequestStatus	newly READY	ConfigurationParameterValueRestrictionsType.Enumeration: only required single Choice alternatives are in the C++ codec subset
+2.5	SignalReport	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SpaceCharacteristics	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	SpaceRecord	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	StoreLoadoutConfiguration	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutCarriageType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemPET -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType
+2.5	StrikeActivity	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	SubsystemBIT_Command	newly READY	SubsystemBIT_CommandType.InitiateBIT_ID: only required single Choice alternatives are in the C++ codec subset
+2.5	SubsystemConfiguration	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	SubsystemConfigurationDataRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	SubsystemMaintenanceCommand	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestCommandChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType
+2.5	SubsystemMaintenanceConfiguration	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType
+2.5	SubsystemMaintenanceStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestResultChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType
+2.5	SubsystemStatus	codec blocked	"SubsystemExtendedStatusPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SubsystemStatusDataRequestStatus	codec blocked	"SubsystemExtendedStatusPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SupportManagementRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	SupportPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	SupportPlanRequest	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	SupportRequest	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	SystemDeploymentActivity	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	SystemDeploymentCapability	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SystemEstimationRequestStatus	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SystemManagementRequest	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SystemMetadata	codec blocked	"SystemMetadataPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SystemOrbitalEphemeris	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	SystemOrbitalEphemerisRequestStatus	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.5	SystemReadiness	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	SystemStatus	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.5	SystemsNeededRequest	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	TacticalOrderActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	Task	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	TaskCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	TaskPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	TaskPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	TaskStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	TurretCommand	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	TurretReport	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.5	Weather	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.5	WeatherDataset	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	WeatherRadarActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.5	WeatherRadarCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.5	WeatherRadarCommand	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	AMTI_Activity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	AMTI_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	AMTI_Command	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	AO_Activity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	AO_CapabilityStatus	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	AO_Command	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	AO_SettingsCommand	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	AccessAssessment	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	AccessAssessmentRequest	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	AccessAssessmentRequestStatus	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	Action	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ActionActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	ActionCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ActionPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ActionPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ActionStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ActivityMetrics	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	ActivityPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	ActivityPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ActivityPlanExecutionStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	AirRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	AirSampleActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	AirSampleCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	AirSampleCommand	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	AirfieldReport	codec blocked	"AirfieldStoresPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	AnalysisRoute	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	AnalysisRouteRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	AnalysisRouteRequestStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	ApprovalManagementCommand	newly READY	ApprovalRequestItemReferenceType.MissionPlanActivationApproval: only required single Choice alternatives are in the C++ codec subset
+2.6	ApprovalPolicy	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ApprovalRequest	newly READY	ApprovalRequestItemReferenceType.MissionPlanActivationApproval: only required single Choice alternatives are in the C++ codec subset
+2.6	Assessment	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	AssessmentRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	AssessmentRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	Authorization	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	AuthorizationRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	COMINT_Activity	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	COMINT_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	COMINT_Command	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.6	CapabilityCoverageArea	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	CapabilityCoverageAreaRequestStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	CommPointing	codec blocked	CommPointingMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupport	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	CommSupportActivity	codec blocked	CommPointingActivityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportCapability	codec blocked	CommSupportCapabilityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	CommSupportCommand	codec blocked	CommSupportCapabilityCommandType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportCommandStatus	codec blocked	CommSupportCommandStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	CommSupportPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	CommSupportPlanningStatus	codec blocked	CommSupportPlanningStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	CommTerminalActivity	codec blocked	"CommWaveformActivityPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	CommTerminalCommand	codec blocked	"CommWaveformActivityCommandPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	CommTerminalPlan	codec blocked	"CommWaveformCapabilityCommandPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	CommTerminalPlanOverrideRequest	codec blocked	"CommWaveformCapabilityCommandPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	CommandedTimelineActivity	codec blocked	"CommandedTimelineActivityReportPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	CommandedTimelineCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	CommandedTimelineCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ComponentConfiguration	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	ComponentConfigurationDataRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	ComponentStatus	codec blocked	"ComponentExtendedStatusPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	ComponentStatusDataRequestStatus	codec blocked	"ComponentExtendedStatusPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	ControlInterfacesCommand	newly READY	ControlInterfacesControlType.CapabilityControl: only required single Choice alternatives are in the C++ codec subset
+2.6	ControlSourcesCommand	newly READY	ControlSourcesControlType.CapabilityControl: only required single Choice alternatives are in the C++ codec subset
+2.6	CoordinatedRequirementSet	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	CounterSpaceActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	DE_Activity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	DE_Command	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	DLZ	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	DLZ_RequestStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	DMPI	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	DMPI_Pattern	newly READY	DMPI_PatternChoiceType.FreePatternDMPI_ID: only required single Choice alternatives are in the C++ codec subset
+2.6	DamageAssessment	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.6	DamageAssessmentRequest	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.6	DamageEstimate	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	DamageEstimateRequest	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.6	DamageReport	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.6	DamageSummary	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.6	DataDeleteRequest	newly READY	DataDeleteChoiceType.CapabilityID: only required single Choice alternatives are in the C++ codec subset
+2.6	DataPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	DataPlanOverrideRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	DataRecordListManagementRequest	codec blocked	"ManagedListBaseType: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	DataRecordManagementRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	DataUpdateRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	Designation	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.6	DesignationRequest	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.6	EA_Activity	codec blocked	"EA_TechniqueParametersPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	EA_Capability	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	EA_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	EA_Command	codec blocked	"EA_TechniqueParametersPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	ESM_Activity	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.6	ESM_Capability	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	ESM_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ESM_Command	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.6	ESM_SettingsCommand	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	EW_Configuration	newly READY	RFD_GainSettingType.ValidGainSettings: only required single Choice alternatives are in the C++ codec subset
+2.6	Effect	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	EffectActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	EffectCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	EffectPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	EffectPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	EffectStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ElevationVisibilityRequestStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	EmitterRecord	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.6	Entity	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	EntityConfirmationRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	EntityManagementRequest	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	EntityMetadata	codec blocked	"EntityMetadataPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	EntityOrbitalEphemeris	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	EntityOrbitalEphemerisRequestStatus	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	EntityOrbitalManeuver	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	EntityPropagation	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	FlightActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	FusionSettings	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	FusionSettingsRequest	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	GatewayActivity	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	GatewayCommand	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	IFF_Activity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	IFF_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	IFF_Command	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	IFF_MeasurementAndDataReport	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	JamStrobeReport	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	LAR	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	LAR_Request	newly READY	WeaponTargetPairingChoiceType.DMPI_ID: only required single Choice alternatives are in the C++ codec subset
+2.6	LAR_RequestStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	LandRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	MessageTransmissionFilterRecord	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	MissileRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	MissionContingencyAlert	newly READY	AutonomousActionStatusChoiceType.AutonomousPlanningActionStatus: only required single Choice alternatives are in the C++ codec subset
+2.6	MissionEnvironmentOverride	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	MissionPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	MissionPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	MissionPlanValidation	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	MissionRequirementStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	MultistaticEmitterData	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.6	MvAnomalyEvent	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	NavigationActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	NavigationCapability	newly READY	NavigationCapabilityOptionsChoiceType.MissionPlanNavigation: only required single Choice alternatives are in the C++ codec subset
+2.6	NavigationCommand	codec blocked	NavigationConstraintsBaseType.Other: uninhabited abstract structural member is not in the C++ codec subset
+2.6	NavigationReport	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	OB_CorrelationRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	ObservationMeasurementReport	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	ObservationReport	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	OpLine	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	OpNotification	codec blocked	OpNotificationMDT.Extension: uninhabited abstract structural member is not in the C++ codec subset
+2.6	OpPoint	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	OpRouting	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	OpVolume	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	OpZone	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	OperatorLocationOfInterest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	OperatorNotification	newly READY	OperatorNotificationActionType.AutonomousActions: only required single Choice alternatives are in the C++ codec subset
+2.6	OrbitActivityPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	OrbitActivityPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	OrbitActivityPlanExecutionStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	OrbitChangeActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	OrbitConjunctionAssessmentRequest	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	OrbitModificationRequest	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	OrbitPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	OrbitPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	OrbitalDebrisEstimate	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	OrbitalDebrisEstimateRequest	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	OrbitalSurveillanceActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	OrbitalSurveillanceSensorActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	OrderOfBattle	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	OrderOfBattleRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	PO_Activity	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_Capability	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_CapabilityStatus	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_Command	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_SettingsCommand	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PackageReadiness	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	PlanningFunction	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	PlanningFunctionSettingsCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	PlanningFunctionStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	PrioritizationList	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ProductDownloadPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductDownloadReport	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.6	ProductDownloadRequest	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.6	ProductDownloadRequestStatus	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.6	ProductDownloadTask	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductDownloadTaskStatus	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.6	ProductMetadata	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	ProductOrFileClassificationPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationReport	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationTask	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationTaskStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileDisseminationDestination	codec blocked	"DataLinkNativeInfoPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	ProductOrFileDisseminationPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	ProductOrFileDisseminationReport	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	ProductOrFileDisseminationRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	ProductOrFileDisseminationRequestStatus	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.6	ProductOrFileDisseminationTask	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	ProductOrFileDisseminationTaskStatus	newly READY	ProductParentType.ProductProcessingRequestID: only required single Choice alternatives are in the C++ codec subset
+2.6	ProductProcessingFunction	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingReport	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingTask	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingTaskStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	PulseData	newly READY	PMOP_SequenceType.PMOP_SequencePhase: only required single Choice alternatives are in the C++ codec subset
+2.6	QueryDataRequest	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	QueryDataRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	RF_ControlCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	RF_Report	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	RF_ResourceAllocation	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	RF_ResourceAllocationRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	RF_ThreadInstanceSetupCommand	newly READY	RF_ThreadInstanceCommandType.SetupRF_ThreadInstance: only required single Choice alternatives are in the C++ codec subset
+2.6	RadarAltimeterActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	RadarAltimeterCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	RadarAltimeterCommand	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	RadarAltimeterReport	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ReferenceActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	RefuelActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	RelationshipDesignation	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	RequirementMetrics	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	RequirementOptions	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	RequirementOptionsCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ResendDataRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	Response	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType
+2.6	ResponseActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	ResponseCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ResponsePlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ResponsePlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	ResponseStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	RouteActivityPlan	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	RouteActivityPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	RouteActivityPlanExecutionStatus	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	RouteMetrics	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	RouteModificationRequest	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	RoutePlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	RoutePlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	RoutePlanValidation	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	SAR_Activity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	SAR_Capability	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	SAR_CapabilityStatus	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	SAR_Command	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	SAR_SettingsCommand	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	SMTI_Activity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	SMTI_Capability	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	SMTI_CapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	SMTI_Command	codec blocked	"STANAG_4607_PackingPlanPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SMTI_SettingsCommand	codec blocked	"STANAG_4607_PackingPlanPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SeaSubsurfaceRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SeaSurfaceRecord	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	ServiceConfigurationChangeRequest	newly READY	ServiceConfigurationChangeType.ParameterChange: only required single Choice alternatives are in the C++ codec subset
+2.6	ServiceConfigurationParams	newly READY	ConfigurationParameterValueRestrictionsType.Enumeration: only required single Choice alternatives are in the C++ codec subset
+2.6	ServiceConfigurationParamsDataRequestStatus	newly READY	ConfigurationParameterValueRestrictionsType.Enumeration: only required single Choice alternatives are in the C++ codec subset
+2.6	SignalReport	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SpaceCharacteristics	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	SpaceRecord	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	StoreLoadoutConfiguration	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutCarriageType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemPET -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType
+2.6	StrikeActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	SubsystemBIT_Command	newly READY	SubsystemBIT_CommandType.InitiateBIT_ID: only required single Choice alternatives are in the C++ codec subset
+2.6	SubsystemConfiguration	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	SubsystemConfigurationDataRequestStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	SubsystemMaintenanceCommand	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestCommandChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType
+2.6	SubsystemMaintenanceConfiguration	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType
+2.6	SubsystemMaintenanceStatus	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestResultChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType
+2.6	SubsystemStatus	codec blocked	"SubsystemExtendedStatusPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SubsystemStatusDataRequestStatus	codec blocked	"SubsystemExtendedStatusPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SupportManagementRequest	newly READY	PlanningByResultTriggerType.ReplanRequired: only required single Choice alternatives are in the C++ codec subset
+2.6	SupportPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	SupportPlanRequest	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	SupportRequest	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	SystemDeploymentActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	SystemDeploymentCapability	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SystemEstimationRequestStatus	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SystemManagementRequest	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SystemMetadata	codec blocked	"SystemMetadataPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SystemOrbitalEphemeris	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	SystemOrbitalEphemerisRequestStatus	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset
+2.6	SystemReadiness	model projection blocked	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	SystemSchedule	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	SystemScheduleDataRequest	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	SystemScheduleDataRequestStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	SystemStatus	codec blocked	"DataLinkIdentifierPET: abstract structural value needs a ""$type"" discriminator, which the C++ codec subset does not implement"
+2.6	SystemsNeededRequest	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	TacticalOrderActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	Task	codec blocked	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	TaskCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	TaskPlan	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	TaskPlanCommand	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	TaskStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	TurretCommand	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.6	TurretReport	newly READY	LinePointChoiceType.Point: only required single Choice alternatives are in the C++ codec subset
+2.6	Weather	newly READY	PolygonPointChoiceType.Point2D: only required single Choice alternatives are in the C++ codec subset
+2.6	WeatherDataset	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	WeatherRadarActivity	newly READY	AssociatedMessageSourceType.RF_ResouceRequestIDandOption: only required single Choice alternatives are in the C++ codec subset
+2.6	WeatherRadarCapabilityStatus	codec blocked	TimeType: named Time has no C++ codec mapping
+2.6	WeatherRadarCommand	newly READY	OrbitalKinematicsStandardEphemerisType.J2K_StateVector: only required single Choice alternatives are in the C++ codec subset

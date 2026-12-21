@@ -12,7 +12,7 @@
 //!
 //! The supported subset is decided ONCE, in codegen-core
 //! (`analyze_service_codec`): Boolean, integral, plain String, enumeration and
-//! concrete Record declarations with required, optional and repeated members,
+//! concrete Records and Choices with required, optional and repeated members,
 //! plus checked String profiles (including Task 058 bounded ASCII, Task 059
 //! structured ASCII, Task 060 alternating ASCII and Task 062 IPv6), temporal,
 //! hexBinary (including checked named length restrictions), Float32 and Float64.
@@ -659,6 +659,8 @@ impl Renderer<'_> {
     /// A Choice is an object with exactly one selected member, keyed by the
     /// alternative's own element QName (OMSC-SPC-013 Rev B section 6.1). The
     /// model's variant alternative is selected by its nested wrapper type.
+    /// An empty repeated branch must keep its key; a disengaged optional
+    /// branch has no wire representation that preserves the selection.
     fn choice(
         &self,
         output: &mut String,
@@ -673,12 +675,6 @@ impl Renderer<'_> {
         let mut decode = String::new();
         let mut allowed = Vec::new();
         for (index, alternative) in alternatives.into_iter().enumerate() {
-            if alternative.cardinality.shape() != OccurrenceShape::RequiredOne {
-                return Err(error(format!(
-                    "service codec boundary: {local}.{} is not a required single Choice alternative",
-                    alternative.name
-                )));
-            }
             let wrapper = format!("{cpp}::{}", choice_alternative_name(&alternative.name)?);
             let key = member_key(alternative)?;
             let key_literal = string_literal_body(&key);
@@ -686,31 +682,84 @@ impl Renderer<'_> {
             allowed.push(format!("std::string_view(\"{key_literal}\")"));
             let base = self.base(alternative)?;
             let selected = format!("selected{index}");
-            let expression = Self::encode(&base, &format!("{selected}->value"), "&p");
+            let shape = alternative.cardinality.shape();
+            let access = format!("{selected}->value");
             let keyword = if index == 0 { "if" } else { "} else if" };
-            // Scalar alternatives never name their path; declaring it would
-            // trip -Wunused-variable under the strict consumer flags.
-            let path_decl = if expression.contains("&p") {
-                format!("        const Path p{{path, \"{key_literal}\", 0, false}};\n")
-            } else {
-                String::new()
+            let single = Self::cpp(&base);
+            let path_decl = format!("        const Path p{{path, \"{key_literal}\", 0, false}};\n");
+            let (encode_member, decode_member) = match shape {
+                OccurrenceShape::RequiredOne | OccurrenceShape::OptionalOne => {
+                    let optional = shape == OccurrenceShape::OptionalOne;
+                    let expression = Self::encode(
+                        &base,
+                        &if optional {
+                            format!("{access}.value()")
+                        } else {
+                            access.clone()
+                        },
+                        "&p",
+                    );
+                    let mut body = String::new();
+                    if optional || expression.contains("&p") {
+                        body.push_str(&path_decl);
+                    }
+                    if optional {
+                        writeln!(body, "        if (!{access}) {{\n            return fail_bool(error, &p, \"selected optional Choice alternative has no value\");\n        }}")
+                            .expect("infallible");
+                    }
+                    let decoded = Self::decode(&base, "chosen->value", "&p");
+                    let stored = if optional { "item" } else { "*item" };
+                    (
+                        format!(
+                            "{body}        put_raw(out, std::string_view(\"{raw_key}\"));\n        if (!{expression}) {{\n            return false;\n        }}"
+                        ),
+                        format!(
+                            "        std::optional<{single}> item = {decoded};\n        if (!item) {{\n            return std::nullopt;\n        }}\n        return {cpp}{{{wrapper}{{std::move({stored})}}}};"
+                        ),
+                    )
+                }
+                OccurrenceShape::Bounded { min, .. } | OccurrenceShape::Unbounded { min } => {
+                    let expression = Self::encode(&base, "items[i]", "&pi");
+                    let needs_item_path = expression.contains("&pi");
+                    let pi_decl = if needs_item_path {
+                        "            const Path pi{&p, std::string_view(), i, true};\n"
+                    } else {
+                        ""
+                    };
+                    // Checked vectors cannot exceed their maximum. A move
+                    // can leave their source below its minimum, however.
+                    let min_check = if min == 0 {
+                        String::new()
+                    } else {
+                        let min = crate::cpp_unsigned_bound(min);
+                        format!(
+                            "        if (items.size() < {min}) {{\n            fail_cardinality(error, &p, items.size());\n            return false;\n        }}\n"
+                        )
+                    };
+                    let path = if min != 0 || needs_item_path {
+                        &path_decl
+                    } else {
+                        ""
+                    };
+                    let decoded = Self::decode(&base, "array[i]", "&pi");
+                    (
+                        format!(
+                            "{path}        const auto& items = {access}.values();\n{min_check}        put_raw(out, std::string_view(\"{raw_key}\"));\n        out += '[';\n        for (std::size_t i = 0; i < items.size(); ++i) {{\n            if (i != 0) {{\n                out += ',';\n            }}\n{pi_decl}            if (!{expression}) {{\n                return false;\n            }}\n        }}\n        out += ']';"
+                        ),
+                        format!(
+                            "        if (!expect_kind(chosen->value, Value::Kind::Array, error, &p)) {{\n            return std::nullopt;\n        }}\n        const auto& array = chosen->value.array;\n        std::vector<{single}> items;\n        items.reserve(array.size());\n        for (std::size_t i = 0; i < array.size(); ++i) {{\n            const Path pi{{&p, std::string_view(), i, true}};\n            std::optional<{single}> item = {decoded};\n            if (!item) {{\n                return std::nullopt;\n            }}\n            items.push_back(std::move(*item));\n        }}\n        auto items_checked = decltype({wrapper}::value)::create(std::move(items));\n        if (!items_checked) {{\n            return fail_cardinality(error, &p, array.size());\n        }}\n        return {cpp}{{{wrapper}{{std::move(*items_checked)}}}};"
+                        ),
+                    )
+                }
             };
             writeln!(
                 encode,
-                "    {keyword} (const auto* {selected} = std::get_if<{wrapper}>(&value.value)) {{\n{path_decl}        \
-                 put_raw(out, std::string_view(\"{raw_key}\"));\n        \
-                 if (!{expression}) {{\n            return false;\n        }}"
+                "    {keyword} (const auto* {selected} = std::get_if<{wrapper}>(&value.value)) {{\n{encode_member}"
             )
             .expect("infallible");
-            let decoded = Self::decode(&base, "chosen->value", "&p");
-            let single = Self::cpp(&base);
             writeln!(
                 decode,
-                "    if (chosen->key == \"{key_literal}\") {{\n        \
-                 const Path p{{path, \"{key_literal}\", 0, false}};\n        \
-                 std::optional<{single}> item = {decoded};\n        \
-                 if (!item) {{\n            return std::nullopt;\n        }}\n        \
-                 return {cpp}{{{wrapper}{{std::move(*item)}}}};\n    }}"
+                "    if (chosen->key == \"{key_literal}\") {{\n{path_decl}{decode_member}\n    }}"
             )
             .expect("infallible");
         }

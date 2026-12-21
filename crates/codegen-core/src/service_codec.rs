@@ -563,9 +563,9 @@ fn check_cpp_codec_artifact(schema: &SchemaIr) -> Result<(), ServiceCodecError> 
 ///
 /// Runs only after model readiness, so every construct reaching it is already
 /// renderable by the C++ model. The subset is deliberately smaller than the
-/// model: Boolean, integral, plain String, enumeration, concrete Record and
-/// required-single Choice declarations with required, optional and repeated
-/// members (CPP-OMS-001), plus the exact value profiles the authentic UCI `Log`
+/// model: Boolean, integral, plain String, enumeration, concrete Records and
+/// Choices with required, optional and repeated members (CPP-OMS-001/012),
+/// plus the exact value profiles the authentic UCI `Log`
 /// closure needs (CPP-OMS-002):
 ///
 /// * named Strings of the UUID, UCI schema-version, visible-ASCII,
@@ -685,13 +685,9 @@ fn cpp_emission_codec_support(
             let mut keys = BTreeSet::new();
             for alternative in alternatives {
                 let location = format!("{owner}.{}", alternative.name);
-                if alternative.cardinality.shape() != OccurrenceShape::RequiredOne {
-                    return Err(unsupported(
-                        &location,
-                        "only required single Choice alternatives are in the C++ codec subset"
-                            .into(),
-                    ));
-                }
+                // Member occurrence describes the selected branch's payload,
+                // not how many branches are selected. An optional branch can
+                // only be encoded when engaged (absence cannot name a branch).
                 cpp_member_support(schema, alternative, &location)?;
                 cpp_unique_key(alternative, &location, &mut keys)?;
             }
@@ -793,6 +789,9 @@ fn cpp_member_support(
     }
     if field.nillable {
         return Err(unsupported(location, "nillable member".into()));
+    }
+    if !field.cardinality.is_valid() {
+        return Err(unsupported(location, "invalid occurrence bounds".into()));
     }
     match field.cardinality.shape() {
         OccurrenceShape::RequiredOne
@@ -1554,6 +1553,63 @@ mod tests {
             source: source(),
         });
         schema
+    }
+
+    #[test]
+    fn cpp_choice_occurrences_share_member_admission_and_fail_closed() {
+        let mut schema = record(OAM_NAMESPACE, Vec::new());
+        let check = |schema: &SchemaIr| {
+            cpp_emission_codec_support(
+                schema,
+                &TypeEmission::Declaration(&schema.types[0]),
+                GenerationWorld::ClosedSchemaSet,
+            )
+        };
+        let alternative = |cardinality| {
+            let mut member = field("Value", TypeRef::primitive(PrimitiveKind::Boolean));
+            member.cardinality = cardinality;
+            member
+        };
+        for (min, max, expected) in [
+            (1, Some(1), None),
+            (0, Some(1), None),
+            (0, Some(2), None),
+            (2, Some(3), None),
+            (0, None, None),
+            (2, None, None),
+            (0, Some(0), Some("unsupported occurrence shape")),
+            (3, Some(2), Some("invalid occurrence bounds")),
+        ] {
+            schema.types[0].kind = TypeKind::Choice {
+                alternatives: vec![alternative(Cardinality {
+                    min_occurs: min,
+                    max_occurs: max,
+                })],
+            };
+            assert_eq!(
+                check(&schema).err().map(|e| e.to_string()),
+                expected.map(|reason| format!("P.Value: {reason}"))
+            );
+        }
+        let mut member = alternative(Cardinality::OPTIONAL_ONE);
+        member.nillable = true;
+        schema.types[0].kind = TypeKind::Choice {
+            alternatives: vec![member.clone()],
+        };
+        assert_eq!(
+            check(&schema).unwrap_err().to_string(),
+            "P.Value: nillable member"
+        );
+        member.nillable = false;
+        schema.types[0].kind = TypeKind::Choice {
+            alternatives: vec![member.clone(), member],
+        };
+        assert!(
+            check(&schema)
+                .unwrap_err()
+                .to_string()
+                .contains("InheritedMemberNameCollision")
+        );
     }
 
     #[test]
