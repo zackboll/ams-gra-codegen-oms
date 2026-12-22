@@ -73,6 +73,8 @@ CPP_FLOAT32_FIXTURE = "cpp-codec/float32/float32"
 CPP_FLOAT32_MARKER = ("CPP_OMS_010_FLOAT32 edges=22 documents=3 rejections=36 "
                       "encode_rejections=1 recovery=13 concurrent_iterations=64")
 CPP_CHOICE_OCCURRENCE_FIXTURE = "cpp-codec/choice-occurrence/choice-occurrence"
+CPP_TIME_ZULU_FIXTURE = "cpp-codec/time-zulu/time-zulu"
+CPP_TIME_ZULU_MARKER = "CPP_OMS_013_TIME values=9 placements=3 rejections=30 recovery=30 concurrent=64"
 CPP_CHOICE_OCCURRENCE_MARKER = "CPP_OMS_012_CHOICE documents=6 rejections=24 recovery=24 concurrent_iterations=64"
 CPP_FLOAT64_MARKERS = {
     # The focused subset's SHA-256 is pinned too: a changed oracle or subset fails.
@@ -182,6 +184,7 @@ def classify(paths):
                           "scripts/check-cpp-oms-005-amti-settings.sh",
                           "scripts/check-cpp-oms-010-float32.py",
                           "scripts/check-cpp-oms-012-choice-occurrence.py",
+                          "scripts/check-cpp-oms-013-time-zulu.py",
                           "scripts/check-cpp-oms-006-file-metadata.sh",
                           "scripts/check-cpp-oms-006-codec-sweep.py")):
             selected.add("cpp")
@@ -233,6 +236,7 @@ def generate(language, scratch, fixture):
                 CPP_FLOAT64_FIXTURE: "cpp-codec/float64/service",
                 CPP_FLOAT32_FIXTURE: "cpp-codec/float32/service",
                 CPP_CHOICE_OCCURRENCE_FIXTURE: "cpp-codec/choice-occurrence/service",
+                CPP_TIME_ZULU_FIXTURE: "cpp-codec/time-zulu/service",
                 CPP_BOUNDED_ASCII_FIXTURE: "cpp-codec/bounded-ascii/service",
                 CPP_HEX_FIXTURE: "cpp-codec/constrained-hex/service"}.get(fixture, fixture)
     checked([ROOT / "target/debug/ams-gra-codegen-oms", "service-generate",
@@ -284,6 +288,7 @@ def cpp_smoke(scratch):
     cpp_hex_smoke(scratch.parent / "cpp-constrained-hex")
     cpp_float32_smoke(scratch.parent / "cpp-float32")
     cpp_choice_occurrence_smoke(scratch.parent / "cpp-choice-occurrence")
+    cpp_time_zulu_smoke(scratch.parent / "cpp-time-zulu")
     print("CPP SMOKE PASSED", flush=True)
 
 
@@ -426,6 +431,19 @@ def cpp_choice_occurrence_smoke(out):
     if checked([binary]).strip() != CPP_CHOICE_OCCURRENCE_MARKER:
         raise RuntimeError(f"C++ smoke: Choice occurrence consumer did not report exactly: {CPP_CHOICE_OCCURRENCE_MARKER}")
     print("CPP OMS-012 CHOICE OCCURRENCE PASSED", flush=True)
+
+
+def cpp_time_zulu_smoke(out):
+    """Bounded named Time codec regression: no pinned schema or broker."""
+    out.mkdir(parents=True, exist_ok=True)
+    generated = out / "generated"
+    generate("cpp", generated, CPP_TIME_ZULU_FIXTURE)
+    binary = out / "time-zulu-consumer"
+    checked(["g++", *CPP_STRICT, "-pthread", "-I", generated,
+             ROOT / "tests/cpp-codec/time_zulu_consumer.cpp", "-o", binary])
+    if checked([binary]).strip() != CPP_TIME_ZULU_MARKER:
+        raise RuntimeError(f"C++ smoke: Time consumer did not report exactly: {CPP_TIME_ZULU_MARKER}")
+    print("CPP OMS-013 TIME PASSED", flush=True)
 
 
 def smoke(backend):

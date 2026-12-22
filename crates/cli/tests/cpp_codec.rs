@@ -308,6 +308,77 @@ fn choice_occurrence_readiness_generation_and_model_api_agree() {
 }
 
 #[test]
+fn named_time_zulu_chain_is_codec_ready_and_other_time_profiles_are_rejected() {
+    let folder = fixtures().join("cpp-codec/time-zulu");
+    let case = Case {
+        schema: folder.join("time-zulu.xsd"),
+        contract: folder.join("service.yaml"),
+    };
+    let report = run("service-check", &case, true, None);
+    assert!(report.status.success(), "{report:?}");
+    assert!(String::from_utf8_lossy(&report.stdout).ends_with("codec status: READY\n"));
+    let generated = generate(&case, true, "named-time-codec");
+    let codec = std::fs::read_to_string(generated.join("service_codec.hpp")).unwrap();
+    for name in ["Clock", "DerivedClock"] {
+        assert!(codec.contains(&format!("get_checked_text<M::{name}>")));
+        assert!(codec.contains(&format!("{name}::create(value.value())")));
+    }
+
+    let source = std::fs::read_to_string(&case.schema).unwrap();
+    let dir = scratch("named-time-negative");
+    std::fs::create_dir(&dir).unwrap();
+    for (name, schema, diagnostic) in [
+        (
+            "unrestricted",
+            source.replace(r#"<xs:pattern value=".+Z"/>"#, ""),
+            "Clock",
+        ),
+        (
+            "extra-group",
+            source.replace(
+                r#"base="uci:Clock"/>"#,
+                r#"base="uci:Clock"><xs:pattern value=".+Z"/></xs:restriction>"#,
+            ),
+            "DerivedClock",
+        ),
+        (
+            "direct",
+            source.replace(
+                r#"name="At" type="uci:Clock""#,
+                r#"name="At" type="xs:time""#,
+            ),
+            "ClockPick",
+        ),
+    ] {
+        assert_ne!(source, schema);
+        let modified = Case {
+            schema: dir.join(format!("{name}.xsd")),
+            contract: case.contract.clone(),
+        };
+        std::fs::write(&modified.schema, schema).unwrap();
+        let output = dir.join(name);
+        for (command, path) in [
+            ("service-check", None),
+            ("service-generate", Some(output.as_path())),
+        ] {
+            let rejected = run(command, &modified, true, path);
+            let text = format!(
+                "{}{}",
+                String::from_utf8_lossy(&rejected.stdout),
+                String::from_utf8_lossy(&rejected.stderr)
+            );
+            assert_eq!(rejected.status.code(), Some(1), "{name}/{command}: {text}");
+            assert!(
+                text.contains(diagnostic)
+                    && text.contains("codec: not measured (selected model is NOT READY)"),
+                "{name}/{command}: {text}"
+            );
+        }
+        assert!(!output.exists(), "{name}: partial output");
+    }
+}
+
+#[test]
 fn consumer_compiles_under_strict_flags_and_passes() {
     let case = codec_case();
     let dir = generate(&case, true, "consumer");
@@ -662,7 +733,11 @@ int main() {{
 #[test]
 fn unsupported_constructs_are_rejected_before_any_output() {
     let cases: &[(&str, &str)] = &[
-        ("codec-time-zulu", "Time"),
+        // TimeZulu itself is supported; the generated abstract support type is not.
+        (
+            "codec-time-zulu",
+            "AbstractClock: abstract structural value",
+        ),
         ("codec-unicode31", "Unicode 3.1"),
         ("codec-shape", "abstract structural value"),
         ("codec-form-unqualified", "unqualified local element"),
