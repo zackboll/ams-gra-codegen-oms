@@ -576,6 +576,7 @@ fn check_cpp_codec_artifact(schema: &SchemaIr) -> Result<(), ServiceCodecError> 
 ///   IPv6 profiles — see [`cpp_codec_admits_string_profile`];
 /// * named `DateTimeZulu` and `Duration` declarations and the direct
 ///   unconstrained `xs:dateTime` / `xs:duration` members;
+/// * named `TimeZulu` declarations (CPP-OMS-013); no direct `xs:time`;
 /// * unconstrained `xs:hexBinary`, direct or named, from IR provenance, and
 ///   named length-only restrictions backed by a checked model carrier;
 /// * (CPP-OMS-004/010) named Float32/Float64 declarations whose effective constraints the
@@ -625,17 +626,18 @@ fn cpp_emission_codec_support(
                 Err(reason) => Err(unsupported(owner, reason.to_string())),
             }
         }
-        TypeKind::Primitive(kind @ (PrimitiveKind::DateTime | PrimitiveKind::Duration)) => {
-            match (kind, temporal_profile(*kind, &declaration.constraints)) {
-                (PrimitiveKind::DateTime, Ok(Some(TemporalProfile::DateTimeZulu)))
-                | (PrimitiveKind::Duration, Ok(Some(TemporalProfile::Duration))) => Ok(()),
-                (_, Err(reason)) => Err(unsupported(owner, reason.to_string())),
-                (_, _) => Err(unsupported(
-                    owner,
-                    format!("named {kind:?} has no C++ codec mapping"),
-                )),
-            }
-        }
+        TypeKind::Primitive(
+            kind @ (PrimitiveKind::DateTime | PrimitiveKind::Duration | PrimitiveKind::Time),
+        ) => match (kind, temporal_profile(*kind, &declaration.constraints)) {
+            (PrimitiveKind::DateTime, Ok(Some(TemporalProfile::DateTimeZulu)))
+            | (PrimitiveKind::Duration, Ok(Some(TemporalProfile::Duration)))
+            | (PrimitiveKind::Time, Ok(Some(TemporalProfile::TimeZulu))) => Ok(()),
+            (_, Err(reason)) => Err(unsupported(owner, reason.to_string())),
+            (_, _) => Err(unsupported(
+                owner,
+                format!("named {kind:?} has no C++ codec mapping"),
+            )),
+        },
         TypeKind::Primitive(PrimitiveKind::Binary) => {
             // Use the model's octet-length domain; lexical provenance is
             // independently checked so other Binary encodings stay unsupported.
@@ -1610,6 +1612,66 @@ mod tests {
                 .to_string()
                 .contains("InheritedMemberNameCollision")
         );
+    }
+
+    #[test]
+    fn cpp_time_only_admits_the_exact_named_zulu_profile() {
+        use ams_gra_oms_ir::{NumericValue, PatternExpression, WhiteSpacePolicy};
+
+        let zulu = task098_zulu();
+        let mut different = zulu.clone();
+        different.lexical.pattern_groups[0].alternatives[0] = PatternExpression::xml_schema(".*Z");
+        let mut alternatives = zulu.clone();
+        alternatives.lexical.pattern_groups[0]
+            .alternatives
+            .push(PatternExpression::xml_schema(".+Z"));
+        let mut groups = zulu.clone();
+        groups
+            .lexical
+            .pattern_groups
+            .push(zulu.lexical.pattern_groups[0].clone());
+        let mut whitespace = zulu.clone();
+        whitespace.lexical.white_space = Some(WhiteSpacePolicy::Collapse);
+        let mut bound = zulu.clone();
+        bound.min_inclusive = Some(NumericValue::Integer(0));
+
+        let mut schema = record(OAM_NAMESPACE, Vec::new());
+        schema.types[0].kind = TypeKind::Primitive(PrimitiveKind::Time);
+        for (constraints, supported) in [
+            (zulu.clone(), true),
+            (ConstraintSet::default(), false),
+            (different, false),
+            (alternatives, false),
+            (groups, false),
+            (whitespace, false),
+            (bound, false),
+        ] {
+            schema.types[0].constraints = constraints;
+            let result = cpp_emission_codec_support(
+                &schema,
+                &TypeEmission::Declaration(&schema.types[0]),
+                GenerationWorld::ClosedSchemaSet,
+            );
+            if supported {
+                assert_eq!(result, Ok(()));
+            } else {
+                assert_eq!(
+                    result.unwrap_err().to_string(),
+                    "P: unsupported temporal declaration: Time"
+                );
+            }
+        }
+        let mut direct = field("At", TypeRef::primitive(PrimitiveKind::Time));
+        for constraints in [ConstraintSet::default(), zulu] {
+            direct.constraints = constraints;
+            assert!(matches!(
+                cpp_member_support(&schema, &direct, "P.At"),
+                Err(ServiceCodecError::UnsupportedPrimitive {
+                    kind: PrimitiveKind::Time,
+                    ..
+                })
+            ));
+        }
     }
 
     #[test]

@@ -1,0 +1,24 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns:uci="https://www.vdl.afrl.af.mil/programs/oam"
+ targetNamespace="https://www.vdl.afrl.af.mil/programs/oam" elementFormDefault="qualified">
+  <xs:simpleType name="Clock"><xs:restriction base="xs:time">
+    <xs:pattern value=".+Z"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="DerivedClock"><xs:restriction base="uci:Clock"/></xs:simpleType>
+  <xs:complexType name="ClockPick"><xs:choice>
+    <xs:element name="At" type="uci:Clock"/>
+    <xs:element name="OptionalAt" type="uci:DerivedClock" minOccurs="0"/>
+    <xs:element name="Times" type="uci:DerivedClock" minOccurs="0" maxOccurs="3"/>
+    <xs:element name="Label" type="xs:string"/>
+  </xs:choice></xs:complexType>
+  <xs:complexType name="ClockRow"><xs:sequence>
+    <xs:element name="Pick" type="uci:ClockPick"/>
+    <xs:element name="Samples" type="uci:Clock" minOccurs="0" maxOccurs="unbounded"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="ClockReportType"><xs:sequence>
+    <xs:element name="Required" type="uci:Clock"/>
+    <xs:element name="Optional" type="uci:DerivedClock" minOccurs="0"/>
+    <xs:element name="Rows" type="uci:ClockRow" minOccurs="0" maxOccurs="3"/>
+  </xs:sequence></xs:complexType>
+  <xs:element name="ClockReport" type="uci:ClockReportType" uci:version="001.000.000.000"/>
+</xs:schema>

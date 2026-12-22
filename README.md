@@ -1004,7 +1004,12 @@ alternatives. The selected branch still has exactly one JSON key; a selected
 zero-minimum array keeps its key even when empty, and a selected but disengaged
 optional alternative is rejected rather than encoded ambiguously. This brings
 both pinned releases to 545 codec-ready messages offline.
-Field-local constrained direct floating members, `Time`, Unicode 3.1 String
+CPP-OMS-013 adds the checked named `TimeZulu` profile (including UCI `TimeType`)
+as a JSON string. It preserves the validated spelling after XML whitespace
+collapse. This brings offline codec readiness to 571/722 for UCI 2.5 and
+574/725 for UCI 2.6; it does not establish broker interoperability.
+Field-local constrained direct floating members, direct or unqualified `Time`
+profiles, Unicode 3.1 String
 profiles, unsupported Binary restrictions/encodings, unsupported Choice shapes and
 polymorphic constructs report a `service codec boundary:` and write nothing; the
 model and service API headers are byte-identical with and without the flag. See
@@ -1013,8 +1018,9 @@ model and service API headers are byte-identical with and without the flag. See
 [CPP-OMS-004](docs/task-cpp-oms-004-float64-position-report.md),
 [CPP-OMS-005](docs/task-cpp-oms-005-bounded-ascii-amti-settings.md),
 [CPP-OMS-006](docs/task-cpp-oms-006-structured-ascii-file-metadata.md),
-[CPP-OMS-010](docs/task-cpp-oms-010-float32.md) and
-[CPP-OMS-012](docs/task-cpp-oms-012-choice-occurrence.md).
+[CPP-OMS-010](docs/task-cpp-oms-010-float32.md),
+[CPP-OMS-012](docs/task-cpp-oms-012-choice-occurrence.md), and
+[CPP-OMS-013](docs/task-cpp-oms-013-time-zulu.md).
 
 **hexBinary (Task 052).** Schema IR keeps each Binary value's XSD lexical
 primitive (`xs:hexBinary`) as provenance separate from its value kind, resolved

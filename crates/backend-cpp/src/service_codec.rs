@@ -539,10 +539,13 @@ impl Renderer<'_> {
                 .expect("infallible");
             }
             TypeKind::Primitive(
-                kind @ (PrimitiveKind::String | PrimitiveKind::DateTime | PrimitiveKind::Duration),
+                kind @ (PrimitiveKind::String
+                | PrimitiveKind::DateTime
+                | PrimitiveKind::Duration
+                | PrimitiveKind::Time),
             ) => {
                 // A checked text carrier: an admitted String profile,
-                // DateTimeZulu or Duration. The generated
+                // DateTimeZulu, Duration or TimeZulu. The generated
                 // `create(std::string_view)` is the only authority; the codec
                 // restates no character class, length or whitespace rule.
                 //
@@ -563,13 +566,25 @@ impl Renderer<'_> {
                 let what = match kind {
                     PrimitiveKind::String => "String profile",
                     PrimitiveKind::DateTime => "dateTime",
+                    PrimitiveKind::Time => "TimeZulu",
                     _ => "duration",
+                };
+                // Recheck Time with the same factory on egress, but write the
+                // stored lexical spelling, not a canonicalized clock value.
+                let check = if *kind == PrimitiveKind::Time {
+                    format!(
+                        "    if (!{cpp}::create(value.value())) {{\n\
+                         \x20       return fail_bool(error, path, \"value is not valid for {local}\");\n\
+                         \x20   }}\n"
+                    )
+                } else {
+                    String::new()
                 };
                 writeln!(
                     output,
                     "// {local} (checked {what}; the generated factory validates)\n\
-                     inline bool encode_t{id:03}(const {cpp}& value, std::string& out, CodecError& error, const Path* path) {{\n    \
-                     return put_string(out, value.value(), error, path);\n}}\n\n\
+                     inline bool encode_t{id:03}(const {cpp}& value, std::string& out, CodecError& error, const Path* path) {{\n\
+                     {check}    return put_string(out, value.value(), error, path);\n}}\n\n\
                      inline std::optional<{cpp}> decode_t{id:03}(const Value& value, CodecError& error, const Path* path) {{\n    \
                      return get_checked_text<{cpp}>(value, error, path, \"{local}\");\n}}\n"
                 )
