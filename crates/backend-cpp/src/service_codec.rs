@@ -13,6 +13,7 @@
 //! The supported subset is decided ONCE, in codegen-core
 //! (`analyze_service_codec`): Boolean, integral, plain String, enumeration and
 //! concrete Records and Choices with required, optional and repeated members,
+//! closed-schema abstract values discriminated by `"$type"` (CPP-OMS-014),
 //! plus checked String profiles (including Task 058 bounded ASCII, Task 059
 //! structured ASCII, Task 060 alternating ASCII and Task 062 IPv6), temporal,
 //! hexBinary (including checked named length restrictions), Float32 and Float64.
@@ -36,11 +37,12 @@ use crate::{
     record_field_name, upper_camel,
 };
 use ams_gra_oms_codegen_core::{
-    BackendLanguage, CPP_SERVICE_CODEC_FILE, CodegenError, GeneratedFile, InclusiveIntegralDomain,
-    ServiceApiModel, TypeEmission, analyze_service_codec, binary_length_domain,
-    cpp_codec_admits_string_profile, cpp_model_header_name, effective_choice_alternatives,
-    effective_record_fields, floating_domain, generated_enum_variant_name, oms_json_member_name,
-    oms_json_type_name, plan_type_emissions, string_profile,
+    AbstractValueProjection, BackendLanguage, CPP_SERVICE_CODEC_FILE, CodegenError, GeneratedFile,
+    InclusiveIntegralDomain, ServiceApiModel, TypeEmission, analyze_service_codec,
+    binary_length_domain, cpp_codec_admits_string_profile, cpp_model_header_name,
+    effective_choice_alternatives, effective_record_fields, floating_domain,
+    generated_enum_variant_name, oms_json_member_name, oms_json_type_name, plan_type_emissions,
+    string_profile,
 };
 use ams_gra_oms_ir::{
     FieldDecl, OccurrenceShape, PrimitiveKind, QualifiedName, SchemaIr, TypeDecl, TypeKind,
@@ -60,6 +62,14 @@ const RUNTIME: &str = include_str!("codec_runtime.hpp");
 /// Floating helpers are emitted only for widths used by this closure. The
 /// shared decimal magnitude helper and charconv guard are emitted once.
 const FLOAT_RUNTIME: &str = include_str!("codec_float.hpp");
+
+/// `"$type"` helpers, emitted only when the closure has an abstract value, so
+/// every other codec header is unchanged.
+const POLYMORPHIC_RUNTIME: &str = include_str!("codec_polymorphic.hpp");
+
+/// The runtime banner sentence that is false once abstract values are present.
+const NEVER_EMITS_TYPE: &str = "optional members and empty repetitions, and never emits \"$type\".";
+const EMITS_ABSTRACT_TYPE: &str = "optional members and empty repetitions, and emits \"$type\" (first) only\n// where the declared type is abstract.";
 
 /// Standard headers the floating helpers need, spliced into the runtime's
 /// include block under the same condition.
@@ -95,10 +105,9 @@ pub fn generate_service_codec(
         .collect();
     let mut ids = BTreeMap::new();
     for (index, emission) in emitted.iter().enumerate() {
-        let TypeEmission::Declaration(declaration) = emission else {
-            return Err(error(
-                "service codec: abstract value reached the C++ renderer",
-            ));
+        let declaration = match emission {
+            TypeEmission::Declaration(declaration) => declaration,
+            TypeEmission::AbstractValue(projection) => &projection.declaration,
         };
         ids.insert(declaration.name.clone(), index);
     }
@@ -146,13 +155,24 @@ pub fn generate_service_codec(
             output.push_str(&FloatWidth::F32.runtime(scalar));
         }
     }
+    if emitted
+        .iter()
+        .any(|emission| matches!(emission, TypeEmission::AbstractValue(_)))
+    {
+        output = output.replacen(NEVER_EMITS_TYPE, EMITS_ABSTRACT_TYPE, 1);
+        output.push_str(POLYMORPHIC_RUNTIME);
+    }
     let namespace = namespace_name(schema)?;
     writeln!(output, "namespace M = ::{namespace};\n").expect("infallible");
     for (index, emission) in emitted.iter().enumerate() {
-        let TypeEmission::Declaration(declaration) = emission else {
-            unreachable!("checked above");
-        };
-        renderer.declaration(&mut output, index, declaration)?;
+        match emission {
+            TypeEmission::Declaration(declaration) => {
+                renderer.declaration(&mut output, index, declaration)?;
+            }
+            TypeEmission::AbstractValue(projection) => {
+                renderer.abstract_value(&mut output, index, projection)?;
+            }
+        }
     }
     output.push_str("}  // namespace detail\n");
 
@@ -450,6 +470,54 @@ impl Renderer<'_> {
             Base::Float(width) => format!("get_{}({value}, error, {path})", width.suffix()),
             Base::Named { id, .. } => format!("decode_t{id:03}({value}, error, {path})"),
         }
+    }
+
+    /// A closed abstract value is the selected concrete type's own object plus
+    /// `"$type"` (OMSC-SPC-013 Rev B section 6.1.2). Decode selects only by that
+    /// string, among the alternatives of the model's `std::variant`; the
+    /// concrete decoder then validates the whole object at the same path.
+    fn abstract_value(
+        &self,
+        output: &mut String,
+        id: usize,
+        projection: &AbstractValueProjection<'_>,
+    ) -> Result<(), CodegenError> {
+        let local = &projection.declaration.name.local_name;
+        let cpp = format!("M::{}", upper_camel(local)?);
+        let mut encode = String::new();
+        let mut decode = String::new();
+        for descendant in &projection.concrete_descendants {
+            let name = &descendant.name;
+            let inner = self.id(name)?;
+            let concrete = format!("M::{}", upper_camel(&name.local_name)?);
+            let identity = oms_json_type_name(&name.namespace_uri, &name.local_name);
+            let literal = string_literal_body(&identity);
+            let member = string_literal_body(&format!("\"$type\":{}", json_quoted(&identity)));
+            writeln!(
+                encode,
+                "    if (const auto* selected = std::get_if<{concrete}>(&value.value)) {{\n        if (!encode_t{inner:03}(*selected, out, error, path)) {{\n            return false;\n        }}\n        put_type(out, start, std::string_view(\"{member}\"));\n        return true;\n    }}"
+            )
+            .expect("infallible");
+            writeln!(
+                decode,
+                "    if (*type == \"{literal}\") {{\n        return decode_alternative<{cpp}>(&decode_t{inner:03}, value, error, path);\n    }}"
+            )
+            .expect("infallible");
+        }
+        writeln!(
+            output,
+            "// {local} (closed abstract value: concrete object plus \"$type\")\n\
+             inline bool encode_t{id:03}(const {cpp}& value, std::string& out, CodecError& error, const Path* path) {{\n    \
+             const std::size_t start = out.size();\n{encode}    \
+             return fail_bool(error, path, \"abstract {local} holds no alternative\");\n}}\n\n\
+             inline std::optional<{cpp}> decode_t{id:03}(const Value& value, CodecError& error, const Path* path) {{\n    \
+             const std::string* type = get_type(value, error, path);\n    \
+             if (type == nullptr) {{\n        return std::nullopt;\n    }}\n{decode}    \
+             const Path p{{path, \"$type\", 0, false}};\n    \
+             return fail(error, &p, \"not a concrete {local} admitted by this schema\");\n}}\n"
+        )
+        .expect("infallible");
+        Ok(())
     }
 
     fn declaration(

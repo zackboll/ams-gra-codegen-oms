@@ -565,6 +565,7 @@ fn check_cpp_codec_artifact(schema: &SchemaIr) -> Result<(), ServiceCodecError> 
 /// renderable by the C++ model. The subset is deliberately smaller than the
 /// model: Boolean, integral, plain String, enumeration, concrete Records and
 /// Choices with required, optional and repeated members (CPP-OMS-001/012),
+/// closed-schema abstract values discriminated by `"$type"` (CPP-OMS-014),
 /// plus the exact value profiles the authentic UCI `Log`
 /// closure needs (CPP-OMS-002):
 ///
@@ -592,14 +593,10 @@ fn cpp_emission_codec_support(
 ) -> Result<(), ServiceCodecError> {
     let declaration = match emission {
         TypeEmission::Declaration(declaration) => *declaration,
-        TypeEmission::AbstractValue(projection) => {
-            return Err(unsupported(
-                &projection.declaration.name.local_name,
-                "abstract structural value needs a \"$type\" discriminator, which the C++ \
-                 codec subset does not implement"
-                    .into(),
-            ));
-        }
+        // CPP-OMS-014: `"$type"` dispatch over the closed sum. Each concrete
+        // alternative is itself an emitted Declaration, checked here on its
+        // own; only the discriminator identities are decided for the sum.
+        TypeEmission::AbstractValue(projection) => return cpp_type_identity_support(projection),
     };
     let owner = &declaration.name.local_name;
     match &declaration.kind {
@@ -700,6 +697,36 @@ fn cpp_emission_codec_support(
             "alias/list declarations have no generated codec".into(),
         )),
     }
+}
+
+/// CPP-OMS-014: every alternative of a closed abstract value needs one
+/// unambiguous `"$type"` spelling. A concrete type without a target namespace
+/// has no evidenced one (the same Task 051 rule as for member names).
+fn cpp_type_identity_support(
+    projection: &crate::AbstractValueProjection<'_>,
+) -> Result<(), ServiceCodecError> {
+    let owner = &projection.declaration.name.local_name;
+    let mut identities = BTreeSet::new();
+    for descendant in &projection.concrete_descendants {
+        let name = &descendant.name;
+        if name.namespace_uri.is_empty() {
+            return Err(unsupported(
+                owner,
+                format!(
+                    "concrete type {} has no target namespace and therefore no evidenced OMS JSON \
+                     \"$type\" spelling",
+                    name.local_name
+                ),
+            ));
+        }
+        if !identities.insert(oms_json_type_name(&name.namespace_uri, &name.local_name)) {
+            return Err(unsupported(
+                owner,
+                format!("ambiguous OMS JSON \"$type\" identity {}", name.local_name),
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// The named String profiles the generated C++ codec maps (CPP-OMS-002,
@@ -1759,6 +1786,35 @@ mod tests {
         let mut direct = field("Data", TypeRef::binary(BinaryLexicalEncoding::HexBinary));
         direct.constraints.length = Some(32);
         assert!(check_cpp(&record(OAM_NAMESPACE, vec![direct])).is_err());
+    }
+
+    #[test]
+    fn cpp_type_identities_must_be_spellable_and_unambiguous() {
+        let base = record(OAM_NAMESPACE, Vec::new()).types.remove(0);
+        let named = |namespace: &str, local: &str| {
+            let mut declaration = base.clone();
+            declaration.name.namespace_uri = namespace.to_owned();
+            declaration.name.local_name = local.to_owned();
+            declaration
+        };
+        let check = |descendants: &[&ams_gra_oms_ir::TypeDecl]| {
+            cpp_type_identity_support(&crate::AbstractValueProjection {
+                declaration: &base,
+                concrete_descendants: descendants.to_vec(),
+            })
+        };
+        let first = named(OAM_NAMESPACE, "First");
+        let other = named("urn:other", "First");
+        let bare = named("", "Bare");
+        // The same local name in two namespaces is two identities.
+        assert!(check(&[&first, &other]).is_ok());
+        for (descendants, expected) in [
+            (vec![&first, &first], "ambiguous"),
+            (vec![&first, &bare], "no target namespace"),
+        ] {
+            let error = check(&descendants).expect_err(expected).to_string();
+            assert!(error.contains(expected), "{error}");
+        }
     }
 
     fn check(schema: &SchemaIr) -> Result<(), ServiceCodecError> {

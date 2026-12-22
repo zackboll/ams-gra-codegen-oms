@@ -1185,27 +1185,35 @@ fn task050_zero_oms_service_needs_no_codec() {
     }
 }
 
-/// The comprehensive Task 050 fixture is outside the initial Ada and C++ codec
-/// subsets: an OMS service is NOT READY with --with-codec at the codec
-/// boundary, and nothing is generated. (C++ gained a narrow codec in
-/// CPP-OMS-001. CPP-OMS-010 and CPP-OMS-012 admit this fixture's Float32 and
-/// repeated Choice alternative; polymorphic values remain outside the subset.)
+/// The comprehensive Task 050 fixture is outside the Ada codec subset: with
+/// --with-codec it is NOT READY at the codec boundary and nothing is generated.
+/// C++ gained a narrow codec in CPP-OMS-001; CPP-OMS-010, CPP-OMS-012 and
+/// CPP-OMS-014 admit this fixture's Float32, repeated Choice alternative and
+/// polymorphic value, so C++ is now READY and generates the codec.
 /// Keep the historical name: CI selects it by exact identifier.
 #[test]
 fn task050_ada_and_cpp_have_no_generated_codec() {
     for language in ["ada", "cpp"] {
         let (code, report) = check("codec-oam.xsd", "codec-oam.yaml", language, true);
-        assert_eq!(code, Some(1));
         assert!(
             report.contains("status: READY\n"),
             "model stays READY: {report}"
         );
+        let (output, dir) = generate(
+            "codec-oam.xsd",
+            "codec-oam.yaml",
+            language,
+            true,
+            &format!("lang-{language}"),
+        );
         if language == "cpp" {
-            assert!(
-                report.contains("service codec boundary: ShapeBase: abstract structural value needs a \"$type\" discriminator"),
-                "{report}"
-            );
+            assert_eq!(code, Some(0), "{report}");
+            assert!(report.contains("codec status: READY\n"), "{report}");
+            assert_eq!(output.status.code(), Some(0));
+            let codec = std::fs::read_to_string(dir.join("service_codec.hpp")).unwrap();
+            assert!(codec.contains("closed abstract value"), "polymorphic codec");
         } else {
+            assert_eq!(code, Some(1));
             assert!(report.contains("service codec boundary:"), "{report}");
             assert!(
                 !report.contains("codec is not implemented for Ada"),
@@ -1218,16 +1226,9 @@ fn task050_ada_and_cpp_have_no_generated_codec() {
                     || report.contains("polymorphic"),
                 "{report}"
             );
+            assert_eq!(output.status.code(), Some(1));
+            assert!(!dir.exists());
         }
-        let (output, dir) = generate(
-            "codec-oam.xsd",
-            "codec-oam.yaml",
-            language,
-            true,
-            &format!("lang-{language}"),
-        );
-        assert_eq!(output.status.code(), Some(1));
-        assert!(!dir.exists());
         // Default generation is unaffected.
         let (output, _) = generate(
             "codec-oam.xsd",

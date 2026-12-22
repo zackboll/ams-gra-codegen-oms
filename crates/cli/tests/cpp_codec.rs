@@ -729,17 +729,12 @@ int main() {{
 /// profiles into the subset (see `newly_supported_fixtures_*`), CPP-OMS-004
 /// moved Float64, CPP-OMS-005 moved bounded ASCII and CPP-OMS-006 moved
 /// structured ASCII. CPP-OMS-009A admits the exact Task 060/062 profiles.
-/// What remains here is still NOT READY.
+/// CPP-OMS-014 admits closed abstract values (`codec-shape`, and the abstract
+/// support type of `codec-time-zulu`). What remains here is still NOT READY.
 #[test]
 fn unsupported_constructs_are_rejected_before_any_output() {
     let cases: &[(&str, &str)] = &[
-        // TimeZulu itself is supported; the generated abstract support type is not.
-        (
-            "codec-time-zulu",
-            "AbstractClock: abstract structural value",
-        ),
         ("codec-unicode31", "Unicode 3.1"),
-        ("codec-shape", "abstract structural value"),
         ("codec-form-unqualified", "unqualified local element"),
         ("codec-unqualified", "unqualified local element"),
     ];
@@ -785,6 +780,100 @@ fn unsupported_constructs_are_rejected_before_any_output() {
         );
         assert_eq!(plain.status.code(), Some(0), "{name}");
     }
+}
+
+fn polymorphic_case() -> Case {
+    let dir = fixtures().join("cpp-codec/polymorphic");
+    Case {
+        schema: dir.join("polymorphic.xsd"),
+        contract: dir.join("service.yaml"),
+    }
+}
+
+/// CPP-OMS-014: `"$type"` dispatch over the model's closed sums. The consumer
+/// holds the independently authored documents and typed values.
+#[test]
+fn polymorphic_values_round_trip_through_the_type_discriminator() {
+    let dir = generate(&polymorphic_case(), true, "polymorphic");
+    let again = generate(&polymorphic_case(), true, "polymorphic-again");
+    let plain = generate(&polymorphic_case(), false, "polymorphic-plain");
+    for name in listing(&dir) {
+        let bytes = std::fs::read(dir.join(&name)).unwrap();
+        assert_eq!(bytes, std::fs::read(again.join(&name)).unwrap(), "{name}");
+        if name != "service_codec.hpp" {
+            assert_eq!(bytes, std::fs::read(plain.join(&name)).unwrap(), "{name}");
+        }
+    }
+    let consumer = root().join("tests/cpp-codec/polymorphic_consumer.cpp");
+    for compiler in ["g++", "clang++"] {
+        if !compiler_available(compiler) {
+            continue;
+        }
+        let mut flags = STRICT.to_vec();
+        flags.push("-pthread");
+        let out = compile_and_run(
+            compiler,
+            &flags,
+            &dir,
+            std::slice::from_ref(&consumer),
+            &format!("polymorphic-{compiler}"),
+        );
+        assert_eq!(
+            out,
+            "CPP_OMS_014_POLYMORPHIC documents=4 rejections=43 recovery=43 concurrent=64\n"
+        );
+    }
+}
+
+/// Outside the OAM namespace `"$type"` is the concrete complexType's Clark
+/// name; neither the bare name nor the abstract base is accepted.
+#[test]
+fn non_oam_polymorphic_values_use_clark_type_identities() {
+    let dir = generate(&shared_case("codec-shape"), true, "shape");
+    let source = scratch("shape-source");
+    std::fs::create_dir_all(&source).unwrap();
+    let main = source.join("main.cpp");
+    let header = listing(&dir)
+        .into_iter()
+        .find(|name| name != "service_api.hpp" && name != "service_codec.hpp")
+        .expect("model header");
+    std::fs::write(
+        &main,
+        format!(
+            r#"#include "{header}"
+#include "service_codec.hpp"
+#include <iostream>
+int main() {{
+    namespace sc = ::service_codec;
+    const std::string wire =
+        R"({{"{{urn:shape}}Shape":{{"$type":"{{urn:shape}}CircleShape","{{urn:shape}}Tag":"c","{{urn:shape}}Radius":2}}}})";
+    const auto decoded = sc::decode_ShapePayload(wire);
+    if (!decoded.ok() || decoded.value().shape.value.index() != 1) {{
+        return 1;
+    }}
+    const auto again = sc::encode_ShapePayload(decoded.value());
+    if (!again.ok() || again.value() != wire) {{
+        return 1;
+    }}
+    for (const char* type : {{"CircleShape", "{{urn:other}}CircleShape", "{{urn:shape}}ShapeBase"}}) {{
+        const std::string bad = std::string(R"({{"{{urn:shape}}Shape":{{"$type":")") + type +
+                                R"(","{{urn:shape}}Tag":"c","{{urn:shape}}Radius":2}}}})";
+        const auto rejected = sc::decode_ShapePayload(bad);
+        if (rejected.ok() || rejected.error().path != "ShapePayload.{{urn:shape}}Shape.$type") {{
+            return 1;
+        }}
+    }}
+    std::cout << "shape ok\n";
+    return 0;
+}}
+"#
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        compile_and_run("g++", STRICT, &dir, &[main], "shape"),
+        "shape ok\n"
+    );
 }
 
 #[test]
