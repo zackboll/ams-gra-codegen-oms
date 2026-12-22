@@ -134,7 +134,8 @@ def compare_readiness(out, workers):
                     require(p <= c and pt == ct, f"{release}/{name}: declaration readiness loss")
                 ledger.writerow((release, name, current["model"] or "PROJECTION BLOCKED",
                                  previous["codec"] or "NOT RUN", current["codec"] or "NOT RUN",
-                                 rejected.get(name, previous["blocker"]), rejected.get(name, current["blocker"])))
+                                 rejected.get(name, previous["blocker"]) or "-",
+                                 rejected.get(name, current["blocker"]) or "-"))
             blockers = Counter(sweep.classify(after[name]["blocker"]) for name in model if name not in new_ready)
             print(f"UCI {release}: model {len(model)}/{count}; codec {len(old_ready)} -> {len(new_ready)}/{count}; "
                   f"newly READY {len(gains)}, Time-first with next blocker {len(time_first - gains)}; {dict(sorted(blockers.items()))}",

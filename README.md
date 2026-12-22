@@ -1008,11 +1008,12 @@ CPP-OMS-013 adds the checked named `TimeZulu` profile (including UCI `TimeType`)
 as a JSON string. It preserves the validated spelling after XML whitespace
 collapse. This brings offline codec readiness to 571/722 for UCI 2.5 and
 574/725 for UCI 2.6; it does not establish broker interoperability.
-Field-local constrained direct floating members, direct or unqualified `Time`
-profiles, Unicode 3.1 String
-profiles, unsupported Binary restrictions/encodings, unsupported Choice shapes and
-polymorphic constructs report a `service codec boundary:` and write nothing; the
-model and service API headers are byte-identical with and without the flag. See
+Direct `xs:time` and named Time outside the exact `TimeZulu` profile remain
+unsupported. Field-local constrained direct floating members, Unicode 3.1
+String profiles, unsupported Binary restrictions/encodings, unsupported Choice
+shapes and polymorphic constructs remain outside the codec subset. Rejections
+write no files; successful generation leaves the model and service API headers
+byte-identical with and without the flag. See
 [CPP-OMS-001](docs/task-cpp-oms-001-cpp-oms-json-codecs.md),
 [CPP-OMS-002](docs/task-cpp-oms-002-real-log.md),
 [CPP-OMS-004](docs/task-cpp-oms-004-float64-position-report.md),
