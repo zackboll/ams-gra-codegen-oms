@@ -278,6 +278,36 @@ fn generated_codec_matches_the_golden_and_is_deterministic() {
 }
 
 #[test]
+fn choice_occurrence_readiness_generation_and_model_api_agree() {
+    let folder = fixtures().join("cpp-codec/choice-occurrence");
+    let case = Case {
+        schema: folder.join("choice-occurrence.xsd"),
+        contract: folder.join("service.yaml"),
+    };
+    let check = run("service-check", &case, true, None);
+    let report = String::from_utf8(check.stdout).unwrap();
+    assert_eq!(check.status.code(), Some(0), "{report}");
+    assert!(report.ends_with("codec status: READY\n"), "{report}");
+
+    let codec = generate(&case, true, "choice-occurrence-codec");
+    let plain = generate(&case, false, "choice-occurrence-plain");
+    let repeat = generate(&case, true, "choice-occurrence-repeat");
+    assert_eq!(
+        listing(&codec),
+        ["oam.hpp", "service_api.hpp", "service_codec.hpp"]
+    );
+    assert_eq!(listing(&plain), ["oam.hpp", "service_api.hpp"]);
+    assert_eq!(listing(&codec), listing(&repeat));
+    for file in listing(&codec) {
+        let actual = std::fs::read(codec.join(&file)).unwrap();
+        assert_eq!(actual, std::fs::read(repeat.join(&file)).unwrap(), "{file}");
+        if file != "service_codec.hpp" {
+            assert_eq!(actual, std::fs::read(plain.join(&file)).unwrap(), "{file}");
+        }
+    }
+}
+
+#[test]
 fn consumer_compiles_under_strict_flags_and_passes() {
     let case = codec_case();
     let dir = generate(&case, true, "consumer");

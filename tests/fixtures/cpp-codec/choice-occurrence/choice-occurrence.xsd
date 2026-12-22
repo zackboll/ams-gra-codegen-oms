@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:uci="https://www.vdl.afrl.af.mil/programs/oam"
+           targetNamespace="https://www.vdl.afrl.af.mil/programs/oam"
+           elementFormDefault="qualified">
+  <xs:simpleType name="DigitType">
+    <xs:restriction base="xs:int"><xs:minInclusive value="0"/><xs:maxInclusive value="9"/></xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="InnerType">
+    <xs:choice>
+      <xs:element name="Flag" type="xs:boolean"/>
+      <xs:element name="Digits" type="uci:DigitType" minOccurs="2" maxOccurs="3"/>
+      <xs:element name="Bits" type="xs:boolean" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:complexType name="RowType">
+    <xs:sequence>
+      <xs:element name="Selection" type="uci:InnerType"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="SelectionType">
+    <xs:choice>
+      <xs:element name="Code" type="uci:DigitType" minOccurs="0"/>
+      <xs:element name="Note" type="xs:string" minOccurs="0"/>
+      <xs:element name="Nested" type="uci:InnerType"/>
+      <xs:element name="Labels" type="xs:string" minOccurs="0" maxOccurs="2"/>
+      <xs:element name="Items" type="uci:RowType" minOccurs="1" maxOccurs="unbounded"/>
+    </xs:choice>
+  </xs:complexType>
+  <xs:complexType name="ChoiceReportType">
+    <xs:sequence>
+      <xs:element name="Rows" type="uci:RowType" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="Pick" type="uci:SelectionType"/>
+      <xs:element name="OptionalPick" type="uci:SelectionType" minOccurs="0"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ChoiceReport" type="uci:ChoiceReportType" uci:version="001.000.000.000"/>
+</xs:schema>
