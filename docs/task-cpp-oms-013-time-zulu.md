@@ -180,7 +180,9 @@ no-codec and cross-backend parity runner matched all 472 comparisons across
 | Task 051 complete unchanged workflow run block | 25 exact selections ran and passed once each | 0 |
 | Tasks 052 and 053 unchanged hexBinary and constrained Binary workflow run blocks | 25 and 22 executions respectively, including Task 053's repeated Ada assertion-policy gate | 0 |
 | Task 054 unchanged member remapping workflow run block | 20 exact executions, including the independently guarded Ada compile/run | 0 |
+| Task 059 unchanged structured ASCII workflow run block | 3 passed, 0 failed/ignored/filtered; both inventory and impact markers plus C++ readiness, 928.16 s | 0 |
 | Task 061 Fast workflow helper, GNAT required | 9 exact selections passed, including the Ada/Rust/C++ carrier corpus, Rust codec and mock delivery | 0 |
+| Task 061 pinned workflow helper | 1 exact inventory/impact test (820.19 s) and 1 exact DLZ compiler/codec test (144.99 s); both release markers for each | 0 |
 | Task 061 unique service impact workflow command | 609 world tuples, 444 unique release/backend/message tuples | 0 |
 | Workflow layout and Task 061 failure-propagation controls | 9 layout tests, 1,264 layout cases, 4 Task 061 wrapper cases passed | 0 |
 | `cargo fmt`, scoped all-target Clippy with `-D warnings`, `git diff --check` | Passed | 0 |
