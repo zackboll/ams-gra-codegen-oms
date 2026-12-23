@@ -19,8 +19,11 @@ def reconciliation(data):
     """Compare exact identities, not just totals, with the latest C++ ledger."""
     path = ROOT / "docs/evidence/cpp-oms-014-polymorphic/readiness.tsv"
     with path.open() as source:
-        history = {(r["uci"], r["message"]): (r["model"], r["codec after"])
-                   for r in csv.DictReader(source, delimiter="\t")}
+        history = {}
+        for row in csv.DictReader(source, delimiter="\t"):
+            message = (row["uci"], row["message"])
+            require(message not in history, f"duplicate historical readiness message: {message}")
+            history[message] = (row["model"], row["codec after"])
     observed = set()
     differences = []
     for row in data["evaluations"]:
@@ -72,10 +75,24 @@ def markdown(data, authentic):
     buf += ["", "## Four-language parity", "", "Ada participates with portable codecs only. Each row totals its release denominator."]
     table(["Release", "World", "Capability", "All four", "Exactly three", "Exactly two", "Exactly one", "None", "Exact readiness masks (counts)"], [
         (p["release"], NAMES[p["world"]], NAMES[p["capability"]], *reversed(p["exactly"]),
-         "; ".join(f"{'+'.join(NAMES.get(k, k) for k in mask.split('+'))}={n}" for mask, n in sorted(p["patterns"].items())))
+         "; ".join(f"{' + '.join(NAMES.get(k, k) for k in mask.split('+'))} = {n}" for mask, n in sorted(p["patterns"].items())))
         for p in data["summary"]["parity"]])
     buf += ["", "The JSON `summary.parity[].differences` records the exact qualified message membership of every non-unanimous mask."]
-    buf += ["", "## First blockers and measured priorities", "",
+    buf += ["", "## Development priorities", "",
+            "The largest first blocker in each distinct model/codec profile is shown below. API dependency failures are not separate implementation gaps."]
+    priorities = []
+    for language in LANGUAGES:
+        found = {}
+        for (r, world, capability, lang, runtime), matrix in matrices.items():
+            if lang != language or capability == "api" or not matrix["first_blockers"]:
+                continue
+            category_name, record = min(matrix["first_blockers"].items(), key=lambda item: (-item[1]["count"], item[0]))
+            found.setdefault((world, capability, runtime, category_name), []).append(f"{r}: {record['count']}")
+        priorities.extend((NAMES[language], NAMES[world], runtime, NAMES[capability],
+                           f"`{kind}`", "; ".join(counts))
+                          for (world, capability, runtime, kind), counts in sorted(found.items()))
+    table(["Language", "World", "Profile", "Capability", "Largest first category", "Release: affected messages"], priorities)
+    buf += ["", "## First blocker inventory", "",
             "Counts below describe first reported blockers, not independent totals or predicted gains. See JSON for all category counts, exact diagnostics and additional declarations."]
     rows = []
     for (r, world, cap, lang, runtime), matrix in matrices.items():

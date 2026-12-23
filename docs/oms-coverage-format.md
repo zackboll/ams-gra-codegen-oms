@@ -71,3 +71,5 @@ The validator independently reloads the pinned XSDs and checks identities,
 configuration keys, counts, dependency classifications, outcomes, provenance,
 completion, and summary reconciliation. Exact input executable verification is
 done by the campaign runner; inspecting a static inventory does not re-run it.
+`--reconcile` additionally rebuilds the measurements from the raw batch shard
+manifests and reports and requires identical canonical JSON.
