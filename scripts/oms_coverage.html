@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMS/UCI completion inventory</title>
+<style>
+  body { color-scheme: light dark; font: 1rem system-ui, sans-serif; max-width: 96rem; margin: auto; padding: 1rem; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 1rem; }
+  label { display: grid; gap: .25rem; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { text-align: left; border-bottom: 1px solid gray; padding: .45rem; vertical-align: top; overflow-wrap: anywhere; }
+  th { min-width: 8rem; }
+  .scroll { overflow-x: auto; }
+</style>
+<h1>OMS/UCI completion inventory</h1>
+<p>Readiness is not compilation, schema conformance, or broker qualification. The percentage denominator is the complete selected release, not the filtered subset.</p>
+<p id="generator"></p>
+<noscript>Enable local JavaScript to browse this embedded inventory, or use the repository Markdown dashboard.</noscript>
+<fieldset>
+  <legend>Inventory filters</legend>
+  <label>Schema release<select id="release"></select></label>
+  <label>Generation world<select id="world"></select></label>
+  <label>Language<select id="language"></select></label>
+  <label>Runtime profile<select id="runtime"></select></label>
+  <label>Capability<select id="capability"></select></label>
+  <label>Readiness<select id="state"></select></label>
+  <label>First blocker category<select id="blocker"></select></label>
+  <label>Message or diagnostic<input id="search" type="search" autocomplete="off"></label>
+</fieldset>
+<p id="counts" role="status"></p>
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Qualified message</th><th scope="col">Readiness</th><th scope="col">First blocker / diagnostic</th><th scope="col">Offline evidence</th></tr></thead>
+  <tbody id="results"></tbody>
+</table></div>
+<script type="application/json" id="inventory">__INVENTORY__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const data = JSON.parse(el("inventory").textContent);
+const groups = Object.keys(data.groups).map(k => k.split("|"));
+const labels = {ada: "Ada", rust: "Rust", cpp: "C++", python: "Python", model: "Model", api: "Typed API",
+  codec: "JSON codec", "closed-schema": "ClosedSchemaSet", "open-extensions": "OpenExtensions"};
+const config = ["release", "world", "language", "runtime", "capability"];
+const unique = values => [...new Set(values)];
+function options(id, values, all) {
+  const node = el(id);
+  const previous = node.value;
+  node.replaceChildren(...(all ? ["", ...values] : values).map(value => new Option(labels[value] || value || "All", value)));
+  if (values.includes(previous)) node.value = previous;
+}
+function configOptions() {
+  let candidates = groups;
+  for (const [i, id] of config.entries()) {
+    let values = unique(candidates.map(parts => parts[i]));
+    if (id === "runtime") values = values.sort((a, b) => Number(b === "portable") - Number(a === "portable"));
+    options(id, values, false);
+    candidates = candidates.filter(parts => parts[i] === el(id).value);
+  }
+}
+function render(refresh) {
+  if (refresh) configOptions();
+  const rows = data.groups[config.map(id => el(id).value).join("|")];
+  if (refresh) {
+    options("state", unique(rows.map(r => r[1])).sort(), true);
+    options("blocker", unique(rows.map(r => r[2]).filter(Boolean)).sort(), true);
+  }
+  const needle = el("search").value.trim().toLowerCase();
+  const filtered = rows.filter(([i, state, category, diagnostic, location]) =>
+    (!el("state").value || el("state").value === state) && (!el("blocker").value || el("blocker").value === category) &&
+    [data.messages[i], diagnostic, location].some(value => value && value.toLowerCase().includes(needle)));
+  const ready = rows.filter(r => r[1] === "READY").length;
+  const basis = Math.floor((20000 * ready + rows.length) / (2 * rows.length));
+  el("counts").textContent = `${ready}/${rows.length} READY (${(basis / 100).toFixed(2)}%); ${filtered.length} matching.`;
+  const fragment = document.createDocumentFragment();
+  for (const [i, state, category, diagnostic, location, receipt, demonstrated] of filtered) {
+    const tr = document.createElement("tr");
+    for (const value of [data.messages[i], state, [category, location, diagnostic].filter(Boolean).join(" — ") || "—",
+      receipt ? `${demonstrated.join(", ")} (${receipt})` : "NOT_MEASURED"]) {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.append(td);
+    }
+    fragment.append(tr);
+  }
+  el("results").replaceChildren(fragment);
+}
+el("generator").textContent = `Generator ${data.generator.commit} (${data.complete ? "complete" : "incomplete"} evaluation).`;
+for (const id of config) el(id).addEventListener("change", () => render(true));
+for (const id of ["state", "blocker", "search"]) el(id).addEventListener("input", () => render(false));
+render(true);
+</script>
+</html>

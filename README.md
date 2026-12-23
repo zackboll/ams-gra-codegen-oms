@@ -29,9 +29,11 @@ Schema-driven, multi-language code generation for OMS/UCI services that preserve
 
 > **Status:** the XSD frontend fully normalizes the authoritative UCI 2.5 and
 > UCI 2.6 schema sets into semantic IR. This is not a claim of general-purpose
-> complete XML Schema support. Ada, Rust, and C++ generation remains partial;
-> see [backend compatibility](docs/backend-compatibility.md) for measured
-> coverage and current limitations.
+> complete XML Schema support. Ada, Rust, C++, and Python generation remains
+> partial; see the [OMS/UCI completion dashboard](docs/oms-coverage.md) for
+> pinned four-language readiness and independently demonstrated qualification,
+> and [backend compatibility](docs/backend-compatibility.md) for historical
+> measurements and backend limitations.
 
 ## Quick start
 

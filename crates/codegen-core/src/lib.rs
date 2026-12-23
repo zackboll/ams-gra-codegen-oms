@@ -508,6 +508,7 @@ pub fn plan_type_emissions(
 }
 
 /// Keep recognized planning capability limits distinct from integrity defects.
+#[cfg_attr(test, derive(Debug, PartialEq, Eq))]
 enum TypePlanningError {
     Unsupported {
         kind: &'static str,
