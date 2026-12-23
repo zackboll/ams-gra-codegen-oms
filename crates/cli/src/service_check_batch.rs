@@ -1,6 +1,7 @@
 //! Schema ownership and transport only; readiness stays in the production evaluator.
 use super::*;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 const HELP: &str = r#"ams-gra-codegen-oms service-check-batch
 
@@ -14,8 +15,9 @@ Manifest JSON (unknown fields rejected):
     ]}
 
 Each request optionally accepts ada_codec_runtime as in service-check.
-Only independently qualified Ada, Rust and C++ requests are supported.
-Python requests are rejected before execution; use standalone service-check.
+v1 supports Ada, Rust and C++. v2 (service-check-batch-v2) also supports
+Python, requires each request's exact Clark-notation message identity, and
+returns structured readiness details and the normalized global inventory.
 Contract paths must be absolute. Empty batches and duplicate IDs are errors.
 This interface accepts a single schema set without extension overlays; contracts
 declaring extensions fail exact mapping validation, never silently ignore them.
@@ -45,6 +47,8 @@ struct Request {
     with_codec: bool,
     #[serde(default)]
     ada_codec_runtime: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    message: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -53,6 +57,10 @@ struct ResultRecord<'a> {
     exit_code: i32,
     stdout: String,
     stderr: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    details: Option<service_check_details::Details>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error_stage: Option<&'static str>,
 }
 
 #[derive(Serialize)]
@@ -63,6 +71,8 @@ struct Report<'a> {
     schema_loads: usize,
     completed: usize,
     results: Vec<ResultRecord<'a>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    messages: Option<Vec<String>>,
 }
 
 pub(super) fn parse(args: Vec<OsString>) -> Result<Command, CliError> {
@@ -82,7 +92,11 @@ pub(super) fn parse(args: Vec<OsString>) -> Result<Command, CliError> {
     })
 }
 
-fn target(request: &Request, schema: &Path) -> Result<GenerationTarget, CliError> {
+fn target(
+    request: &Request,
+    schema: &Path,
+    structured: bool,
+) -> Result<GenerationTarget, CliError> {
     // Reuse standalone option validation, including codec/runtime restrictions.
     let mut args = vec![
         "--schema".into(),
@@ -113,7 +127,7 @@ fn target(request: &Request, schema: &Path) -> Result<GenerationTarget, CliError
     // Standalone Python readiness is render-backed and is not qualified by
     // this batch protocol. Validate the whole manifest before loading/evaluating
     // anything, rather than publishing partial or cross-language verdicts.
-    if !matches!(language, Language::Ada | Language::Rust | Language::Cpp) {
+    if !structured && language == Language::Python {
         return Err(CliError::usage(
             "service-check-batch supports only Ada, Rust and C++; Python batch requests are not qualified; use standalone service-check",
         ));
@@ -135,7 +149,8 @@ pub(super) fn execute<W: Write>(
         .map_err(|e| CliError::execution(format!("batch manifest: {e}")))?;
     let manifest: Manifest =
         serde_json::from_str(&text).map_err(|e| CliError::usage(format!("batch manifest: {e}")))?;
-    if manifest.format != "service-check-batch-v1"
+    let structured = manifest.format == "service-check-batch-v2";
+    if (!structured && manifest.format != "service-check-batch-v1")
         || manifest.schema_version.is_empty()
         || manifest.requests.is_empty()
     {
@@ -152,7 +167,10 @@ pub(super) fn execute<W: Write>(
         if !request.contract.is_absolute() {
             return Err(CliError::usage("batch contract paths must be absolute"));
         }
-        targets.push(target(request, schema_path)?);
+        if structured != request.message.is_some() {
+            return Err(CliError::usage("message is required in batch v2 only"));
+        }
+        targets.push(target(request, schema_path, structured)?);
     }
     let schema = load_validated_service_schema(schema_path, &[])?;
     if schema.schema_version.as_deref() != Some(&manifest.schema_version) {
@@ -161,16 +179,53 @@ pub(super) fn execute<W: Write>(
         ));
     }
     let mut results = Vec::new();
+    let mut session = ServiceReadinessSession::new(&schema);
+    let mut plans = BTreeMap::new();
     for (request, target) in manifest.requests.iter().zip(targets) {
         let mut output = Vec::new();
+        let mut details = service_check_details::Details::default();
+        let mut error_stage = "configuration";
         let outcome = (|| {
-            let contract =
-                load_contract(&request.contract).map_err(|e| CliError::execution(e.to_string()))?;
-            contract_overlay_order(&contract.standards.uci_extension_schemas, &[])?;
-            let plan = resolve_service_plan(&contract, &schema)
-                .map_err(|e| CliError::execution(e.to_string()))?;
-            evaluate_service_check(&schema, &plan, target, &mut output)
+            let resolve = || {
+                let contract = load_contract(&request.contract)
+                    .map_err(|e| CliError::execution(e.to_string()))?;
+                contract_overlay_order(&contract.standards.uci_extension_schemas, &[])?;
+                resolve_service_plan(&contract, &schema)
+                    .map_err(|e| CliError::execution(e.to_string()))
+            };
+            let standalone;
+            let plan = if structured {
+                match plans.entry(&request.contract) {
+                    std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+                    std::collections::btree_map::Entry::Vacant(entry) => entry.insert(resolve()?),
+                }
+            } else {
+                standalone = resolve()?;
+                &standalone
+            };
+            if let Some(expected) = &request.message {
+                let [selected] = plan.selected_messages() else {
+                    return Err(CliError::execution(
+                        "batch v2 requires a single selected message",
+                    ));
+                };
+                if &service_check_details::identity(&selected.name) != expected {
+                    return Err(CliError::execution(
+                        "batch v2 selected message identity mismatch",
+                    ));
+                }
+            }
+            error_stage = "analysis";
+            evaluate_service_check_with_details(
+                &schema,
+                plan,
+                target,
+                &mut output,
+                structured.then_some(&mut details),
+                structured.then_some(&mut session),
+            )
         })();
+        let infrastructure_error = structured && outcome.is_err() && output.is_empty();
         let (exit_code, stderr) = match outcome {
             Ok(()) => (0, String::new()),
             Err(error) => (error.exit_code(), format!("error: {error}\n")),
@@ -180,16 +235,29 @@ pub(super) fn execute<W: Write>(
             exit_code,
             stdout: String::from_utf8(output).map_err(|e| CliError::execution(e.to_string()))?,
             stderr,
+            details: (structured && !infrastructure_error).then_some(details),
+            error_stage: infrastructure_error.then_some(error_stage),
         });
     }
     let failed = results.iter().any(|result| result.exit_code != 0);
     let report = Report {
-        format: "service-check-batch-results-v1",
+        format: if structured {
+            "service-check-batch-results-v2"
+        } else {
+            "service-check-batch-results-v1"
+        },
         schema: schema_path,
         schema_version: &manifest.schema_version,
         schema_loads: 1,
         completed: results.len(),
         results,
+        messages: structured.then(|| {
+            schema
+                .messages
+                .iter()
+                .map(|message| service_check_details::identity(&message.name))
+                .collect()
+        }),
     };
     let json = serde_json::to_string(&report).map_err(|e| CliError::execution(e.to_string()))?;
     write_output(stdout, &(json + "\n"))?;

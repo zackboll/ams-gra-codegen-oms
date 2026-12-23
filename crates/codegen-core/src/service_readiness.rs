@@ -29,7 +29,7 @@ use crate::{
     validate_service_plan_api_names,
 };
 use ams_gra_oms_ir::{PrimitiveKind, QualifiedName, SchemaIr, TypeRefTarget};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 /// A failure while measuring backend readiness for a selected service model.
@@ -58,9 +58,9 @@ pub enum ServiceReadinessError {
     /// match while a payload type, declaration body, or a dependency's
     /// constraints differ. Detected by [`ServicePlan::verify_schema_binding`].
     PlanBinding(PlanBindingMismatch),
-    /// Projecting the selected model onto a generable schema failed for a
-    /// reason that is an **integrity defect**, not an ordinary backend
-    /// capability limit.
+    /// Projecting the selected model onto a generable schema failed before
+    /// declaration analysis could run. The cause records whether this is a
+    /// known emission limit or an integrity defect.
     ///
     /// Readiness previously ended its projection match with `Err(_) => None`,
     /// reasoning that a projection failure is already visible as a
@@ -218,6 +218,8 @@ pub struct ServiceBackendReadiness {
     /// Blocked selected messages, in **contract first-occurrence order**,
     /// matching [`ServicePlan::selected_messages`].
     pub blocked_messages: Vec<BlockedMessage>,
+    /// Original projection boundary when declaration analysis backed a refusal.
+    pub projection_blocker: Option<crate::AbstractValueProjectionError>,
     /// A global backend precondition the **projected** selected schema
     /// violates, if any.
     ///
@@ -325,6 +327,66 @@ pub fn analyze_service_readiness(
     language: BackendLanguage,
     world: GenerationWorld,
 ) -> Result<ServiceBackendReadiness, ServiceReadinessError> {
+    ServiceReadinessSession::new(schema).analyze(plan, language, world)
+}
+
+/// Reuses only whole-schema fallback analysis when projection is unavailable.
+/// Successful projections are still independently analyzed for every request;
+/// their local capability and name checks cannot use this broader snapshot.
+/// The immutable borrow prevents a cached verdict from crossing schema inputs.
+pub struct ServiceReadinessSession<'a> {
+    schema: &'a SchemaIr,
+    fallback: [Option<CoverageAnalysis<'a>>; 2],
+    renderability: [BTreeMap<BackendLanguage, DeclarationRenderability>; 2],
+}
+
+impl<'a> ServiceReadinessSession<'a> {
+    #[must_use]
+    pub fn new(schema: &'a SchemaIr) -> Self {
+        Self {
+            schema,
+            fallback: [None, None],
+            renderability: std::array::from_fn(|_| BTreeMap::new()),
+        }
+    }
+
+    /// Evaluate an independent service selection using the ordinary analyzer.
+    ///
+    /// # Errors
+    /// The same binding, projection, and analysis errors as a standalone check.
+    pub fn analyze(
+        &mut self,
+        plan: &ServicePlan,
+        language: BackendLanguage,
+        world: GenerationWorld,
+    ) -> Result<ServiceBackendReadiness, ServiceReadinessError> {
+        analyze(plan, self, language, world)
+    }
+
+    fn fallback(
+        &mut self,
+        language: BackendLanguage,
+        world: GenerationWorld,
+    ) -> Result<(&CoverageAnalysis<'a>, &DeclarationRenderability), CoverageError> {
+        let index = usize::from(world == GenerationWorld::OpenExtensions);
+        if self.fallback[index].is_none() {
+            self.fallback[index] = Some(CoverageAnalysis::new(self.schema, world)?);
+        }
+        let analysis = self.fallback[index].as_ref().expect("initialized analysis");
+        let renderability = self.renderability[index]
+            .entry(language)
+            .or_insert_with(|| analysis.baseline_renderability(language));
+        Ok((analysis, renderability))
+    }
+}
+
+fn analyze(
+    plan: &ServicePlan,
+    session: &mut ServiceReadinessSession<'_>,
+    language: BackendLanguage,
+    world: GenerationWorld,
+) -> Result<ServiceBackendReadiness, ServiceReadinessError> {
+    let schema = session.schema;
     // Wrong-schema reuse is diagnosed FIRST, once, by the single shared
     // binding mechanism. Doing it up front means every lookup below is known
     // to be against the schema the plan was resolved against, so the
@@ -383,7 +445,8 @@ pub fn analyze_service_readiness(
         // Emission planning over the projected schema failed. Unlike the
         // abstract-value case this has no guaranteed per-declaration
         // counterpart, so it is propagated rather than assumed duplicated.
-        | error @ Err(ServiceGenerationError::ProjectedEmissionPlan(_)) => {
+        | error @ Err(ServiceGenerationError::ProjectedEmissionPlan(_))
+        | error @ Err(ServiceGenerationError::UnsupportedEmission { .. }) => {
             return Err(ServiceReadinessError::Projection(Box::new(
                 error.expect_err("matched on an Err arm"),
             )));
@@ -400,13 +463,20 @@ pub fn analyze_service_readiness(
 
     // One analysis, one snapshot, reused below. Task 026 showed what repeated
     // whole-schema scans cost; nothing in this function may rebuild either.
-    let analysis = CoverageAnalysis::new(analyzed_schema, world)?;
-    let renderability = analysis.baseline_renderability(language);
+    let projected_analysis;
+    let projected_renderability;
+    let (analysis, renderability) = if projection.is_ok() {
+        projected_analysis = CoverageAnalysis::new(analyzed_schema, world)?;
+        projected_renderability = projected_analysis.baseline_renderability(language);
+        (&projected_analysis, &projected_renderability)
+    } else {
+        session.fallback(language, world)?
+    };
     let baseline = BTreeSet::new();
 
     let mut unsupported_types = Vec::new();
     for declaration in &closure {
-        let index = declaration_index(&analysis, &declaration.name, MismatchRole::TypeDeclaration)?;
+        let index = declaration_index(analysis, &declaration.name, MismatchRole::TypeDeclaration)?;
         if !renderability.is_renderable(index) {
             // `closure` is already in schema declaration order, so this
             // preserves it without a sort.
@@ -430,7 +500,7 @@ pub fn analyze_service_readiness(
         let support = projection.generated_support_type_names();
         generated_support_types_total = support.len();
         for name in support {
-            let index = declaration_index(&analysis, name, MismatchRole::TypeDeclaration)?;
+            let index = declaration_index(analysis, name, MismatchRole::TypeDeclaration)?;
             if !renderability.is_renderable(index) {
                 unsupported_generated_support_types.push(name.clone());
             }
@@ -454,13 +524,13 @@ pub fn analyze_service_readiness(
                 missing: selected.name.clone(),
                 role: MismatchRole::Message,
             })?;
-        if analysis.message_closure_renderable(declaration, language, &baseline, &renderability)? {
+        if analysis.message_closure_renderable(declaration, language, &baseline, renderability)? {
             continue;
         }
         let blocker = match &selected.payload_type.target {
             TypeRefTarget::Primitive(kind) => ServiceMessageBlocker::Primitive(*kind),
             TypeRefTarget::Named(payload) => {
-                match first_declaration_blocker(&analysis, payload, &renderability)? {
+                match first_declaration_blocker(analysis, payload, renderability)? {
                     Some(blocker) => blocker,
                     // Every declaration behind the payload renders, so the
                     // payload *position* itself is what fails: an abstract
@@ -567,6 +637,10 @@ pub fn analyze_service_readiness(
     let selected_types_total = closure.len();
     let selected_messages_total = plan.selected_messages().len();
     Ok(ServiceBackendReadiness {
+        projection_blocker: match projection {
+            Err(ServiceGenerationError::AbstractValue(error)) => Some(error),
+            _ => None,
+        },
         language,
         world,
         selected_types_total,

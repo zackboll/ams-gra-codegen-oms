@@ -1,0 +1,261 @@
+{
+  "format": "oms-cpp-offline-receipts-v1",
+  "instrumentation_hashes": {
+    "crates/cli/src/lib.rs": "5998f776350642d6d2d2fc67a684d46e4295e82b",
+    "crates/cli/src/service_check_batch.rs": "c1239580df5791e25b9ceca8c4e8200507bbd17d",
+    "crates/cli/src/service_check_details.rs": "f8a477466eba43fef3d5097206529e9f598ea111",
+    "crates/cli/tests/service_check_batch.rs": "f68cf12084db3be6d90bce68ccb45295bb663574",
+    "crates/codegen-core/src/lib.rs": "47f0eb635128a96604f79d53643f9ed0df21f055",
+    "crates/codegen-core/src/rendered_service.rs": "67c64bb8cdf7ec798a2c4ce8d8a2b680f1a2d33c",
+    "crates/codegen-core/src/service_generation.rs": "72b21e11b5ae33861cf770dba3d243f88fa4d0cc",
+    "crates/codegen-core/src/service_readiness.rs": "9320c1e70932833c766b991c1efbd3b72eedf530"
+  },
+  "receipts": [
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_time_zulu_consumer.cpp",
+      "consumer_blob": "05b649769048cf926d49051a9c841121d49a7726",
+      "contract_sha256": "b27a3bf06b4d6d391621901fea6a98dbd79bafe0f3d6bc5c270010166e378afa",
+      "generated_sha256": {
+        "oam.hpp": "60095e9fa9fadf1b83f1cb3d96fdeee57d42ae11f4eb52d30c2b90a2279ba5dd",
+        "service_api.hpp": "9a8ba0424faf5e9e144721e6f844c45faf0c32f6af4aa5806943acbac481740a",
+        "service_codec.hpp": "34a38cc0ca6f68225096340808d71f05e74063cb1b4a76b2f55030821086aa5c"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.5/DLZ",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}DLZ",
+      "release": "2.5",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_013_AUTHENTIC uci=002.5.0 message=DLZ documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_5_0.xsd": "ac9430499e1107371345e04430895c8c9f18578c1a6b022958ca43ae8aa7bf27",
+        "UCI_SecurityMarkings_v2_5_0.xsd": "4a8056f1503234d423a0c2495844ab65387febced62bea58b87d4f343e9e7a0b"
+      },
+      "tested_binary_sha256": "ce17d493d4e18574b2487ca667f66aba2e14c961e9d500c094716097eb3191df",
+      "world": "closed-schema"
+    },
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_time_zulu_consumer.cpp",
+      "consumer_blob": "05b649769048cf926d49051a9c841121d49a7726",
+      "contract_sha256": "cf76732add38264e1b8ed8a8a5e24a60a4077179e6603c4b95d0eb13d6772de1",
+      "generated_sha256": {
+        "oam.hpp": "298a985834547682760301d449ba482c70f61e7a9d82b1a49ac3e75ad3efc755",
+        "service_api.hpp": "183cd6f5c17ed7374ab22d1bfe81c3277d584b4e1e66c4b67ebe29a72280e742",
+        "service_codec.hpp": "4b7764e95d5b89c412f13f089a6cd943e9153a16c190eec9013a8dd8cab48313"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.5/DLZ_RequestStatus",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}DLZ_RequestStatus",
+      "release": "2.5",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_013_AUTHENTIC uci=002.5.0 message=DLZ_RequestStatus documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_5_0.xsd": "ac9430499e1107371345e04430895c8c9f18578c1a6b022958ca43ae8aa7bf27",
+        "UCI_SecurityMarkings_v2_5_0.xsd": "4a8056f1503234d423a0c2495844ab65387febced62bea58b87d4f343e9e7a0b"
+      },
+      "tested_binary_sha256": "2f92888df5241d4bc1af8a198193eba53c93a347e6a137bee3ac4e7e22f021e0",
+      "world": "closed-schema"
+    },
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_polymorphic_consumer.cpp",
+      "consumer_blob": "a74f7c503037307ec6981d58c743d1e64c6c7eb1",
+      "contract_sha256": "691eb1c82fb3b5dd1f84f7df89e82e21c37d456c361be4382ed8d358dec01ad9",
+      "generated_sha256": {
+        "oam.hpp": "e22916e21ce7d4addd2e9dcab56999e5fc981e8e393f1093844c131f0d3144e5",
+        "service_api.hpp": "58e899c2d361a2ec15ceec68b24d1dc7e2509fd5ed4097e409ba8d4d35d82b4e",
+        "service_codec.hpp": "c60e4921bac181e59f352b1c96defed6715210cfc7fcaffe470656d0244900f1"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.5/OpZone",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}OpZone",
+      "release": "2.5",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_014_AUTHENTIC uci=002.5.0 message=OpZone documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_5_0.xsd": "ac9430499e1107371345e04430895c8c9f18578c1a6b022958ca43ae8aa7bf27",
+        "UCI_SecurityMarkings_v2_5_0.xsd": "4a8056f1503234d423a0c2495844ab65387febced62bea58b87d4f343e9e7a0b"
+      },
+      "tested_binary_sha256": "8a50875d97b93cf9bf880b5a91247ab9b824b4f95e98cafb517e0e119f8eb3e7",
+      "world": "closed-schema"
+    },
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_polymorphic_consumer.cpp",
+      "consumer_blob": "a74f7c503037307ec6981d58c743d1e64c6c7eb1",
+      "contract_sha256": "b36c44e2876d1620c3bd861490611438b8968e9e5517ada774e55defa9dd869f",
+      "generated_sha256": {
+        "oam.hpp": "25b50b01bedbeb7907b176ebd23b35371a9009a4bd116a6fc0b7ab3ed29e37a3",
+        "service_api.hpp": "fe4f985097404492de239a7d0779328d86ec36b594218bf6565edb111950b4bf",
+        "service_codec.hpp": "ac85034a373c7d11ebaa3f97682a07047db9759c9bc2671afab08feded60a610"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.5/SubsystemStatus",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}SubsystemStatus",
+      "release": "2.5",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_014_AUTHENTIC uci=002.5.0 message=SubsystemStatus documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_5_0.xsd": "ac9430499e1107371345e04430895c8c9f18578c1a6b022958ca43ae8aa7bf27",
+        "UCI_SecurityMarkings_v2_5_0.xsd": "4a8056f1503234d423a0c2495844ab65387febced62bea58b87d4f343e9e7a0b"
+      },
+      "tested_binary_sha256": "cd9a164c6a2b46da82f886d5cac92d380b96a4fff40f130db1aebf1d93f07e2b",
+      "world": "closed-schema"
+    },
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_polymorphic_consumer.cpp",
+      "consumer_blob": "a74f7c503037307ec6981d58c743d1e64c6c7eb1",
+      "contract_sha256": "17fc34b386e6d293e5b81e9752c1745a00dc46570458cbe4bd4da7d2be5839bb",
+      "generated_sha256": {
+        "oam.hpp": "5cb033cab3a96d607385ec0f18ab113e2775ffb0ee1eedf43197b1d02bd1709c",
+        "service_api.hpp": "a3bd3dbbc505dab7520142270c0582118f4775fd503e20a8d1f1c8ff284cdce5",
+        "service_codec.hpp": "70172840a39623d358e204b657dbadc7e89099b2a6a2b236572d0558841c1c8d"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.5/SystemMetadata",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}SystemMetadata",
+      "release": "2.5",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_014_AUTHENTIC uci=002.5.0 message=SystemMetadata documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_5_0.xsd": "ac9430499e1107371345e04430895c8c9f18578c1a6b022958ca43ae8aa7bf27",
+        "UCI_SecurityMarkings_v2_5_0.xsd": "4a8056f1503234d423a0c2495844ab65387febced62bea58b87d4f343e9e7a0b"
+      },
+      "tested_binary_sha256": "c8b0189ea367a7c6473d74b9014ec3e3193c0fb1422d586c366e8640b9701c5f",
+      "world": "closed-schema"
+    },
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_time_zulu_consumer.cpp",
+      "consumer_blob": "05b649769048cf926d49051a9c841121d49a7726",
+      "contract_sha256": "18158c1bb79fabb52b72f2bc8900c97a2b709863e3dcbb7bc209c845fb63f4f2",
+      "generated_sha256": {
+        "oam.hpp": "cb4426882b41b93c14ea84c5b358ece29f4b8a6dd35e721d49c2ff67af4a5bb6",
+        "service_api.hpp": "9a8ba0424faf5e9e144721e6f844c45faf0c32f6af4aa5806943acbac481740a",
+        "service_codec.hpp": "23b4c9213977b930de084bbd5fe11b6683c41ab9517dbd5ab4c6592b1460bc5e"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.6/DLZ",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}DLZ",
+      "release": "2.6",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_013_AUTHENTIC uci=002.6.0 message=DLZ documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_6_0.xsd": "af54ce724c4fe869c8208c86985c0b768d74d581691e21d66c88bb6cfe59955b",
+        "UCI_SecurityMarkings_v2_6_0.xsd": "ee6e58d5db9fd80d526bc964b8244ec296d106301640d34c3cb2c5c00b710b88"
+      },
+      "tested_binary_sha256": "8d28bd5b13de4b7365f2b0cb4f83696931b5279649e819ea3449a54c6289bced",
+      "world": "closed-schema"
+    },
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_time_zulu_consumer.cpp",
+      "consumer_blob": "05b649769048cf926d49051a9c841121d49a7726",
+      "contract_sha256": "2bce30731eb6fdcc2d286ba6302947605ea95e7ef1ee756480cdc88c0fc8f84e",
+      "generated_sha256": {
+        "oam.hpp": "0a9efaebcd10649e3095df5e7a01e7be34dd2aca41df1dc22cfac56da1c67f01",
+        "service_api.hpp": "183cd6f5c17ed7374ab22d1bfe81c3277d584b4e1e66c4b67ebe29a72280e742",
+        "service_codec.hpp": "03cdb7b1223fde6742b7645e8c1c10423b1b33f2876e6ac66aa85e18a47b39bb"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.6/DLZ_RequestStatus",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}DLZ_RequestStatus",
+      "release": "2.6",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_013_AUTHENTIC uci=002.6.0 message=DLZ_RequestStatus documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_6_0.xsd": "af54ce724c4fe869c8208c86985c0b768d74d581691e21d66c88bb6cfe59955b",
+        "UCI_SecurityMarkings_v2_6_0.xsd": "ee6e58d5db9fd80d526bc964b8244ec296d106301640d34c3cb2c5c00b710b88"
+      },
+      "tested_binary_sha256": "19bc5a3ce51adee2e555c97f675f02d2a7fc8f6cf225f266344aedd123e76305",
+      "world": "closed-schema"
+    },
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_polymorphic_consumer.cpp",
+      "consumer_blob": "a74f7c503037307ec6981d58c743d1e64c6c7eb1",
+      "contract_sha256": "0bbdfceea302e07c106bb5654eccc0fbd231996beb8a0a5ac107ba7155761a03",
+      "generated_sha256": {
+        "oam.hpp": "fcf304accdf7ce5bc4edfe327640b27977bc15b3b8e43ccc4698c272bd856f9e",
+        "service_api.hpp": "58e899c2d361a2ec15ceec68b24d1dc7e2509fd5ed4097e409ba8d4d35d82b4e",
+        "service_codec.hpp": "9af456efdd82b9aa23d9c75fa5855a44091587b9f92ca60e56a3c6fb8a86fb55"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.6/OpZone",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}OpZone",
+      "release": "2.6",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_014_AUTHENTIC uci=002.6.0 message=OpZone documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_6_0.xsd": "af54ce724c4fe869c8208c86985c0b768d74d581691e21d66c88bb6cfe59955b",
+        "UCI_SecurityMarkings_v2_6_0.xsd": "ee6e58d5db9fd80d526bc964b8244ec296d106301640d34c3cb2c5c00b710b88"
+      },
+      "tested_binary_sha256": "2603a3f523a42c74054c6f55d286130ce134930a2e28b78f6dcc691ba5d54696",
+      "world": "closed-schema"
+    },
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_polymorphic_consumer.cpp",
+      "consumer_blob": "a74f7c503037307ec6981d58c743d1e64c6c7eb1",
+      "contract_sha256": "2950aaabe85924813a44c639d2f7850f156fdc5bf5b2f3a24d3377cf4df06a1a",
+      "generated_sha256": {
+        "oam.hpp": "9891ad1354f7329aad3505a85152914d944ed24bfd43c41c1fee5670bcf3727d",
+        "service_api.hpp": "fe4f985097404492de239a7d0779328d86ec36b594218bf6565edb111950b4bf",
+        "service_codec.hpp": "a30fd12a6f9d418d3679653429181b6e2db2a1026a039fb799c9c21a90b1589a"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.6/SubsystemStatus",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}SubsystemStatus",
+      "release": "2.6",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_014_AUTHENTIC uci=002.6.0 message=SubsystemStatus documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_6_0.xsd": "af54ce724c4fe869c8208c86985c0b768d74d581691e21d66c88bb6cfe59955b",
+        "UCI_SecurityMarkings_v2_6_0.xsd": "ee6e58d5db9fd80d526bc964b8244ec296d106301640d34c3cb2c5c00b710b88"
+      },
+      "tested_binary_sha256": "ec5abcc21e4eaf6d65cbe34f3c9f38e5f41400e5ae0cbf709ea1a1869f3a8b78",
+      "world": "closed-schema"
+    },
+    {
+      "compile_exit": 0,
+      "consumer": "tests/cpp-codec/authentic_polymorphic_consumer.cpp",
+      "consumer_blob": "a74f7c503037307ec6981d58c743d1e64c6c7eb1",
+      "contract_sha256": "1491d662ba81e70d07783e34917408e36f3cefd50f003f795cfe34224343f6e0",
+      "generated_sha256": {
+        "oam.hpp": "fce7e4b56f5266779b364fd139aaae880b5d0cacc375bd72f0e9c9550c970616",
+        "service_api.hpp": "a3bd3dbbc505dab7520142270c0582118f4775fd503e20a8d1f1c8ff284cdce5",
+        "service_codec.hpp": "ffb04f2d9349dbd7dde1b204a7e9d236685cd14f044f4173ec7b054803380cad"
+      },
+      "id": "cpp-oms-014/gcc-strict/2.6/SystemMetadata",
+      "language": "cpp",
+      "message": "{https://www.vdl.afrl.af.mil/programs/oam}SystemMetadata",
+      "release": "2.6",
+      "run_exit": 0,
+      "run_marker": "CPP_OMS_014_AUTHENTIC uci=002.6.0 message=SystemMetadata documents=2 rejections=8 recovery=8",
+      "runtime": "default",
+      "schema_hashes": {
+        "UCI_MessageDefinitions_v2_6_0.xsd": "af54ce724c4fe869c8208c86985c0b768d74d581691e21d66c88bb6cfe59955b",
+        "UCI_SecurityMarkings_v2_6_0.xsd": "ee6e58d5db9fd80d526bc964b8244ec296d106301640d34c3cb2c5c00b710b88"
+      },
+      "tested_binary_sha256": "1d4b031e27f4101650959631bf82fc23c1b773680cf48d71986d41f821a56f2a",
+      "world": "closed-schema"
+    }
+  ],
+  "runner": "gcc-strict",
+  "source": {
+    "commit": "ff554bb39fd4bada1b05f820fcc39abc0301cf9e",
+    "executable_sha256": "41a0b6071ebdded10c6e23e6c64a60ae3a43d60aded58ccabc8c3998130fad9e",
+    "tree": "e35c6ea3968731bfc717ebb105fea73871664069"
+  }
+}
