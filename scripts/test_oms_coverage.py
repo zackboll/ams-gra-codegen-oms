@@ -132,6 +132,21 @@ class ProductionControls(unittest.TestCase):
         self.assertTrue(any(oms.state(r, "codec") == "READY" and r["runtime"] in oms.ADA_RUNTIMES for r in rows))
         self.assertTrue(all(oms.state(r, "codec") != "READY" for r in rows if r["runtime"] == "portable"))
 
+    def test_known_projection_boundary_is_not_infrastructure_failure(self):
+        fixture = oms.REPO / "tests/fixtures/service-generate/uninhabited.xsd"
+        with TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            root = tmp / fixture.name
+            root.write_text(fixture.read_text().replace('type="t:SidecarPoint" minOccurs="0"', 'type="t:SidecarPoint"'))
+            data = self.run_twice(root, tmp)
+        for row in data["evaluations"]:
+            model = row["details"]["model"]
+            self.assertIsNone(row["error"])
+            self.assertEqual(model["state"], "NOT_READY")
+            self.assertEqual(model["blocker"]["kind"], "no_concrete_descendants" if row["world"] == "closed-schema"
+                             else "open_abstract_value")
+            self.assertEqual(model["blocker"]["location"], "{urn:test}SidecarPoint")
+
     def test_html_embeds_searchable_data_without_network_dependencies(self):
         from render_oms_coverage import html
         with TemporaryDirectory() as directory:

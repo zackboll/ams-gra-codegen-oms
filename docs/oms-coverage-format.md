@@ -1,5 +1,8 @@
 # `oms-coverage-v1` format
 
+The [JSON Schema](evidence/oms-coverage/inventory-v1.schema.json) describes the
+structure. The repository validator additionally enforces semantics and provenance.
+
 The inventory is UTF-8 JSON, serialized with sorted object keys, compact
 separators, and a terminal newline. JSON and TSV can be stored as deterministic
 gzip (mtime 0). The inventory and performance metrics are separate, so reruns
