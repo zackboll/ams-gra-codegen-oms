@@ -56,9 +56,10 @@ source=$(git -C "$repo" rev-parse HEAD)
 CARGO_TARGET_DIR="$scratch/target" cargo build --release --locked -p ams-gra-codegen-oms
 python3 -B "$repo/scripts/oms_coverage.py" \
   --source "$source" --cli "$scratch/target/release/ams-gra-codegen-oms" \
-  --uci-2-5 "$uci25" --uci-2-6 "$uci26" --scratch "$scratch/run" --workers 12
+  --uci-2-5 "$uci25" --uci-2-6 "$uci26" --scratch "$scratch/run" \
+  --workers 16 --shard-messages 12
 python3 -B "$repo/scripts/oms_coverage.py" --uci-2-5 "$uci25" --uci-2-6 "$uci26" \
-  --validate "$scratch/run/inventory.json"
+  --validate "$scratch/run/inventory.json" --reconcile "$scratch/run"
 python3 -B "$repo/scripts/render_oms_coverage.py" "$scratch/run/inventory.json" \
   --output "$scratch/index.html" --compact "$scratch/compact"
 ```

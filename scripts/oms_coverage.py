@@ -286,16 +286,28 @@ def category(blocker):
     """Report grouping only; never used to determine readiness."""
     diagnostic = blocker["diagnostic"].split(" (supported:")[0].lower()
     for needle, label in (
-        ("cyclic", "cyclic_value_dependency"), ("uninhabited abstract", "uninhabited_abstract_member"),
+        ("cyclic generated value", "cyclic_value_dependency"), ("uninhabited abstract", "uninhabited_abstract_member"),
+        ("has no concrete structural descendants", "no_concrete_descendants"),
         ("unicode 3.1", "unicode_3_1_string"), ("$type", "abstract_discriminator"),
         ("linux-x86_64-glibc", "ada_runtime"), ("float32", "float32"), ("float64", "float64"),
-        ("named time", "named_time"), ("hexbinary", "hex_binary"),
-        ("unbounded", "unbounded_occurrence"), ("choice alternatives", "choice_occurrence"),
+        ("named time", "named_time"), ("hexbinary", "hex_binary"), ("unbounded", "unbounded_occurrence"),
+        ("must be required, singular and non-nillable", "choice_occurrence"),
+        ("choice alternatives", "choice_occurrence"),
         ("string profile", "string_profile"), ("unsupported string", "string_profile"),
+        ("unsupported constraints", "unsupported_constraints"),
     ):
         if needle in diagnostic:
             return label
     return blocker["kind"]
+
+
+def blocker_location(blocker):
+    # Python renderer errors can be untyped but include the fully qualified
+    # source declaration. Only extract an explicit Clark name, never infer it.
+    if blocker["location"]:
+        return blocker["location"]
+    match = re.match(r"(\{[^}]*\}[^:\s]+):", blocker["diagnostic"])
+    return match.group(1) if match else None
 
 
 def selected_capabilities(row):
@@ -373,6 +385,9 @@ def validate_evidence(data):
     require(qualification["default"] == "NOT_MEASURED", "unverifiable qualification default")
     if qualification["receipts"]:
         require(qualification == verify(data), "invalid or stale qualification evidence")
+        rows = {(*evidence_key(row), row["mode"]) for row in data["evaluations"]}
+        require(all((*evidence_key(receipt), "codec") in rows for receipt in qualification["receipts"]),
+                "evidence scope absent from the evaluation inventory")
     else:
         require(qualification == dict(default="NOT_MEASURED", receipts=[]), "invalid qualification provenance")
 
@@ -457,19 +472,23 @@ def run_campaign(args, roots, releases):
     data = package(releases, rows, generator)
     write(directory / "inventory.json", canonical(data))
     write(directory / "inventory.tsv", tsv(data))
-    write(directory / "metrics.json", canonical(dict(seconds=round(monotonic() - start, 3), workers=args.workers,
-          schema_batches=len(jobs), shard_messages=args.shard_messages, failures=failures,
-          peak_child_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)))
+    metrics = dict(seconds=round(monotonic() - start, 3), workers=args.workers,
+                   schema_batches=len(jobs), shard_messages=args.shard_messages, failures=failures,
+                   peak_child_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
+    write(directory / "metrics.json", canonical(metrics))
     require(sha(cli) == generator["executable_sha256"] and all(
         inventory(root, meta["release"], args.synthetic is not None) == meta
         for root, meta in zip(roots, releases, strict=True)), "campaign inputs changed during execution")
     validate(data, releases, generator)
     if args.admit_cpp:
         from oms_coverage_evidence import verify
+        evidence_start = monotonic()
         data["qualification"] = verify(data, cli, roots, directory)
         validate(data, releases, generator)
         write(directory / "inventory.json", canonical(data))
         write(directory / "inventory.tsv", tsv(data))
+        metrics["evidence_seconds"] = round(monotonic() - evidence_start, 3)
+        write(directory / "metrics.json", canonical(metrics))
     print(data["completeness"])
 
 
@@ -479,12 +498,13 @@ def main():
     parser.add_argument("--uci-2-6", type=Path)
     parser.add_argument("--synthetic", type=Path, help="offline standalone fixture, never reported as authentic UCI")
     parser.add_argument("--validate", type=Path, help="validate an inventory JSON or gzip file against the supplied XSDs")
+    parser.add_argument("--reconcile", type=Path, help="independently re-normalize raw shards against a completed inventory")
     parser.add_argument("--cli", type=Path)
     parser.add_argument("--admit-cpp", action="store_true", help="recheck byte identity with the tracked C++ historical receipt")
     parser.add_argument("--source", default="HEAD", help="commit used to build the supplied CLI")
     parser.add_argument("--scratch", type=Path)
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--shard-messages", type=int, default=40)
+    parser.add_argument("--shard-messages", type=int, default=24)
     args = parser.parse_args()
     require(1 <= args.workers <= 16 and 1 <= args.shard_messages <= 200, "workers 1..16, shard messages 1..200")
     if args.synthetic:
@@ -497,9 +517,33 @@ def main():
         releases = [inventory(root, release) for root, release in zip(roots, DENOMINATORS, strict=True)]
     if args.validate:
         raw = args.validate.read_bytes()
-        validate(json.loads(gzip.decompress(raw) if args.validate.suffix == ".gz" else raw, object_pairs_hook=unique), releases)
+        data = json.loads(gzip.decompress(raw) if args.validate.suffix == ".gz" else raw, object_pairs_hook=unique)
+        validate(data, releases)
+        if args.reconcile:
+            by_release = {r["release"]: (root, r) for root, r in zip(roots, releases, strict=True)}
+            rows = []
+            for shard in sorted(args.reconcile.glob("batch-*")):
+                root, meta = by_release[shard.name.rsplit("-", 1)[0].removeprefix("batch-")]
+                manifest = read_json(shard / "manifest.json")
+                requests = manifest["requests"]
+                exit_record = shard / "returncode"
+                if exit_record.exists():
+                    returncode = int(exit_record.read_text())
+                else:
+                    # Original baseline shards captured the aggregate exit in
+                    # stderr; the runner checked the actual process exit.
+                    stderr = (shard / "stderr.log").read_text()
+                    require(stderr in ("", "error: one or more batch service checks failed\n"),
+                            "unrecognized archival batch exit")
+                    returncode = int(bool(stderr))
+                rows.extend(read_batch(shard / "stdout.json", root, meta, requests, returncode))
+            rebuilt = package(releases, rows, data["generator"])
+            rebuilt["qualification"] = data["qualification"]
+            validate(rebuilt, releases)
+            require(canonical(rebuilt) == canonical(data), "raw shards do not reproduce inventory bytes")
         print("OMS coverage inventory validated")
     else:
+        require(not args.reconcile, "--reconcile requires --validate")
         require(args.cli and args.scratch, "--cli and --scratch required for evaluation")
         run_campaign(args, roots, releases)
 

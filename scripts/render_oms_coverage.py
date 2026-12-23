@@ -7,7 +7,7 @@ import gzip
 from pathlib import Path
 
 from oms_coverage import (CAPABILITIES, LANGUAGES, PROFILES, QUALIFICATION, STATES, WORLDS,
-                          canonical, category, evidence_key, key, local, percent,
+                          blocker_location, canonical, category, evidence_key, key, local,
                           read_json, require, selected_capabilities, state, tsv, write)
 
 NAMES = dict(ada="Ada", rust="Rust", cpp="C++", python="Python", model="Model",
@@ -81,7 +81,7 @@ def markdown(data, authentic):
     for (r, world, cap, lang, runtime), matrix in matrices.items():
         blockers = sorted(matrix["first_blockers"].items(), key=lambda item: (-item[1]["count"], item[0]))[:3]
         for kind, item in blockers:
-            loc = item["blocker"]["location"] or item["representative_message"]
+            loc = blocker_location(item["blocker"]) or item["representative_message"]
             rows.append((r, NAMES[world], NAMES[lang], runtime, NAMES[cap], f"`{kind}`", item["count"], f"`{loc}`"))
     table(["Release", "World", "Language", "Profile", "Capability", "First category", "Messages", "Example location/message"], rows)
     buf += ["", "## Demonstrated qualification", "",
@@ -118,7 +118,7 @@ def html(data):
             receipt = receipts.get(evidence_key(row), {}) if mode == "codec" else {}
             reason = (category(blocker) if blocker else error["stage"] if error else "",
                       blocker["diagnostic"] if blocker else error["diagnostic"] if error else "",
-                      (blocker or {}).get("location"))
+                      blocker_location(blocker) if blocker else None)
             proof = (receipt.get("id"), tuple(receipt.get("demonstrated", [])))
             group.append([index[m], STATES.index(state(row, cap)), blockers.setdefault(reason, len(blockers)),
                           qualifications.setdefault(proof, len(qualifications))])
