@@ -113,7 +113,7 @@ pub use service_plan::{
 };
 pub use service_readiness::{
     BlockedMessage, MismatchRole, ServiceBackendReadiness, ServiceMessageBlocker,
-    ServiceReadinessError, analyze_service_readiness,
+    ServiceReadinessError, ServiceReadinessSession, analyze_service_readiness,
 };
 pub use string_profile::{
     BoundedAsciiAlphabet, BoundedAsciiLength, NATO_SPECIAL_WORDS_MAX_LENGTH,

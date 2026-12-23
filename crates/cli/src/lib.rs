@@ -16,7 +16,7 @@ use ams_gra_oms_backend_rust::{
 use ams_gra_oms_codegen_core::{
     Backend, BackendLanguage, CoverageAnalysis, GeneratedFile, GenerationWorld,
     RUST_SERVICE_CODEC_FILE, ResolvedExchange, ServiceBackendReadiness, ServiceCodecReadiness,
-    ServiceGenerationProjection, ServicePlan, analyze_service_readiness,
+    ServiceGenerationProjection, ServicePlan, ServiceReadinessSession, analyze_service_readiness,
     project_service_generation_schema, resolve_service_plan, service_api_preflight,
 };
 // Only the CLI's own loading path touches contract files; no backend parses
@@ -1600,7 +1600,7 @@ fn evaluate_service_check<W: Write>(
     target: GenerationTarget,
     stdout: &mut W,
 ) -> Result<(), CliError> {
-    evaluate_service_check_with_details(schema, plan, target, stdout, None)
+    evaluate_service_check_with_details(schema, plan, target, stdout, None, None)
 }
 
 fn evaluate_service_check_with_details<W: Write>(
@@ -1609,6 +1609,7 @@ fn evaluate_service_check_with_details<W: Write>(
     target: GenerationTarget,
     stdout: &mut W,
     details: Option<&mut service_check_details::Details>,
+    session: Option<&mut ServiceReadinessSession<'_>>,
 ) -> Result<(), CliError> {
     if language_is_python(target) {
         return python_service(schema, plan, target, None, stdout, details);
@@ -1620,8 +1621,11 @@ fn evaluate_service_check_with_details<W: Write>(
         ada_codec_runtime,
     } = target;
     let backend_language = language.backend_language()?;
-    let readiness = analyze_service_readiness(plan, schema, backend_language, world)
-        .map_err(|error| CliError::execution(error.to_string()))?;
+    let readiness = match session {
+        Some(session) => session.analyze(plan, backend_language, world),
+        None => analyze_service_readiness(plan, schema, backend_language, world),
+    }
+    .map_err(|error| CliError::execution(error.to_string()))?;
     let codec = if with_codec {
         Some(codec_readiness(
             schema,

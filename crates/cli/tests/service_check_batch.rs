@@ -55,6 +55,84 @@ fn batch(value: &Value) -> Output {
 }
 
 #[test]
+fn structured_batch_matches_standalone_across_languages_and_guards_identity() {
+    let scratch = Scratch::new();
+    let blocked_contract = scratch.0.join("blocked.yaml");
+    let ready_contract = std::fs::read_to_string(fixture("ready.yaml")).unwrap();
+    std::fs::write(
+        &blocked_contract,
+        ready_contract.replace("SelectedReport", "BlockedReportA"),
+    )
+    .unwrap();
+    let mut requests = Vec::new();
+    for lang in ["ada", "rust", "cpp", "python"] {
+        for world in ["closed-schema", "open-extensions"] {
+            for codec in [false, true] {
+                for (file, message) in [
+                    (fixture("ready.yaml"), "SelectedReport"),
+                    (blocked_contract.clone(), "BlockedReportA"),
+                ] {
+                    let mut item = request(
+                        &format!("{}", requests.len()),
+                        "ready.yaml",
+                        lang,
+                        world,
+                        codec,
+                    );
+                    item["contract"] = json!(file);
+                    item["message"] = json!(format!("{{urn:test}}{message}"));
+                    requests.push(item);
+                }
+            }
+        }
+    }
+    let mut wrong = requests[0].clone();
+    wrong["id"] = json!("wrong-message");
+    wrong["message"] = json!("{urn:wrong}SelectedReport");
+    let mut input = manifest(json!(requests.iter().chain([&wrong]).collect::<Vec<_>>()));
+    input["format"] = json!("service-check-batch-v2");
+    let output = batch(&input);
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(output.stdout, batch(&input).stdout);
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["format"], "service-check-batch-results-v2");
+    assert_eq!(report["schema_loads"], 1);
+    assert_eq!(report["completed"], requests.len() + 1);
+    assert_eq!(report["messages"].as_array().unwrap().len(), 3);
+    for (expected, item) in requests.iter().zip(report["results"].as_array().unwrap()) {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_ams-gra-codegen-oms"));
+        cmd.args(["service-check", "--schema"])
+            .arg(fixture("root.xsd"))
+            .args([
+                "--contract",
+                expected["contract"].as_str().unwrap(),
+                "--language",
+                expected["language"].as_str().unwrap(),
+                "--world",
+                expected["world"].as_str().unwrap(),
+            ]);
+        if expected["with_codec"] == true {
+            cmd.arg("--with-codec");
+        }
+        let standalone = cmd.output().unwrap();
+        assert_eq!(item["exit_code"], standalone.status.code().unwrap());
+        assert_eq!(
+            item["stdout"],
+            String::from_utf8(standalone.stdout).unwrap()
+        );
+        assert_eq!(
+            item["stderr"],
+            String::from_utf8(standalone.stderr).unwrap()
+        );
+        assert!(item["details"]["model"]["state"].is_string());
+    }
+    let bad = &report["results"][requests.len()];
+    assert_eq!(bad["error_stage"], "configuration");
+    assert_eq!(bad["stdout"], "");
+    assert!(bad.get("details").is_none());
+}
+
+#[test]
 fn exact_production_equivalence_including_failure_and_codec() {
     let mut requests = Vec::new();
     for language in ["ada", "rust", "cpp"] {

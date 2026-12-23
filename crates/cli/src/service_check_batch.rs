@@ -178,6 +178,7 @@ pub(super) fn execute<W: Write>(
         ));
     }
     let mut results = Vec::new();
+    let mut session = ServiceReadinessSession::new(&schema);
     for (request, target) in manifest.requests.iter().zip(targets) {
         let mut output = Vec::new();
         let mut details = service_check_details::Details::default();
@@ -207,6 +208,7 @@ pub(super) fn execute<W: Write>(
                 target,
                 &mut output,
                 structured.then_some(&mut details),
+                structured.then_some(&mut session),
             )
         })();
         let infrastructure_error = structured && outcome.is_err() && output.is_empty();
