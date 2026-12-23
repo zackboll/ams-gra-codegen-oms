@@ -15,6 +15,21 @@ and all existing qualification evidence remain intact.
   It is standalone (`file://` works), with no hosted service, dependencies, or network requests.
   No existing UCI Pages workflow, version browser, or published reference path is changed.
 
+## Executive summary
+
+- **Frontend:** all 722 UCI 2.5 and 725 UCI 2.6 globals normalize and resolve to
+  the exact expected message identities.
+- **Closed model and API:** Ada, Rust, and C++ are each ready for 676/722 and
+  679/725. Python is ready for 355/722 and 355/725. The open model and API results
+  are lower in all four languages; see the [four release/world matrices](evidence/oms-coverage/matrices.md).
+- **Codecs:** Rust admitted every model-ready message in both worlds. C++ admitted
+  643/722 and 646/725 closed and 571/722 and 574/725 open. Python admitted every
+  Python model-ready message. Portable Ada admitted 290/722 and 288/725 in each
+  world; the lossless opt-in profile admitted 409 messages per release/world.
+- **Qualification:** ten C++ closed-schema cells have independently checked
+  compilation, offline round-trip, and negative-input evidence. No standalone,
+  live publication/reception, or verified WSS cell is admitted in this baseline.
+
 ## What is measured
 
 The shared frontend loads and validates both pinned release closures. Independent

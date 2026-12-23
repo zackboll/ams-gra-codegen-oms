@@ -16,6 +16,24 @@ SHA-256 pins, including SecurityMarkings, were verified before and after the
 campaign. Global-element identity was checked independently in XML and normalized
 IR, and each service selection was checked against its exact requested identity.
 
+## Authentic inventory result
+
+All **28,940** configurations completed with **zero** duplicate identities,
+missing evaluations, or infrastructure errors. The readiness sweep took
+**1,197.435 s** (19m 57.435s) with 16 workers, 122 schema loads over 12-message
+shards, and peak child RSS **107,964 KiB**. Independent raw normalization in
+reverse shard order reconciled all rows in **5.258 s**. The two authentic repeat
+shards independently re-executed 480 evaluations; every result matched. A second
+full readiness sweep was not run. [Metrics](evidence/oms-coverage/metrics.json)
+and archived inventory exclude raw execution logs.
+
+Closed Ada/Rust/C++ model sets and closed C++ codec sets match the latest
+historical ledger by exact identity in both releases: zero READY-set differences.
+The 46 closed projection refusals per release now report as capability limits
+(40 cyclic generated-value cases, six required uninhabited abstract cases) rather
+than merely producing a no-result CLI report. Neither the denominator nor any
+historical evidence was rewritten.
+
 ## Evidence inventory and admission
 
 The receipts are not coverage projections. They apply to the exact tested
@@ -47,6 +65,36 @@ live-broker publication/reception, or new verified broker WSS qualification was
 requested or initiated. Those capabilities remain `NOT_MEASURED` unless an exact
 independent receipt is admitted. Existing local smoke tests are synthetic or
 local mock/runtime checks, not new broker qualification for authentic messages.
+
+## Local checks
+
+| Check | Result | Wall time |
+|---|---|---:|
+| Inventory mutation, deterministic synthetic controls, and typed projection boundaries | 12 passed | 2.75 s |
+| Focused service-check batch standalone/v1/v2 parity | 6 passed | 7.69 s including incremental build |
+| Core, frontend, Rust/C++/Python backend, and schema docs packages | 825 tests passed | 316.11 s |
+| Ada backend targeted rerun | 63 passed; heavyweight Task060 compiler corpus not included in this targeted run | 4.40 s |
+| Focused CLI batch, Python service/codec, C++ codec | pass | 56.29 s |
+| Full CLI `--all-targets` | 436 passed, 6 existing opt-in tests ignored | 198.17 s |
+| Workspace Clippy (`--all-targets -- -D warnings`) | pass | 17.61 s |
+| Script discovery | 323 run, 5 existing skips, no failures | 176.41 s |
+| Task077B mandatory workflow layout | 9 passed | 303.49 s |
+| PR smoke router; UCI Pages compatibility unit tests | 49 and 7 passed | 1.09 s and 0.39 s |
+| Existing local Python/Rust/Ada/C++ smoke | all four passed | 0.95 / 0.56 / 3.78 / 217.82 s |
+| Rust standalone dependency-preparation smoke | pass | 28.29 s |
+| Pinned actionlint, Rust formatting and whitespace | pass | — |
+| Offline HTML opened with Firefox `file://`; tested controls and counts | pass | — |
+| JSON Schema draft 2020-12 validation | pass | — |
+| Authentic repeat, one 12-message shard per release | 240+240 evaluations canonical byte-identical | 157.27 / 177.85 s |
+| Release-built pinned UCI Pages artifact and existing validator | both browsers + comparison passed; 11,150 files; 99,826,565 bytes | — |
+
+The smoke retry used Python 3.11 and Boost headers as specified by PR smoke.
+System dependencies needed by some checks were unpacked into the isolated
+scratch tool area. These are not a new CI workflow or a new runner policy.
+The broader workspace run did not finish before handoff; in particular the
+Ada Task060 standalone compiler corpus had not finished. The normal debug Pages
+wrapper was not awaited after the equivalent release-built artifact passed the
+unchanged repository validator. No success is claimed for either unfinished run.
 
 ## Technical review findings
 
