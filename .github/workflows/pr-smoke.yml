@@ -70,9 +70,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      # The inventory receipt controls resolve archived commits and blobs.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Router and execution regression tests
         run: python3 -m unittest discover -s scripts -p test_pr_smoke.py -v

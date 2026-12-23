@@ -94,3 +94,9 @@ Tests execute the aggregate's actual inline command with synthetic job results
 to exercise failed, cancelled, skipped, missing, or inconsistent inputs. The
 separate YAML review also evaluated 704 gate cases spanning every language
 mask, both workflow flags, and individual terminal-result mutations.
+
+The first hosted attempt exposed a missing input in the new static job: the
+OMS receipt controls resolve historical commits and consumer blobs, which are
+unavailable in a depth-one checkout. Static validation now uses full history,
+as it did in the sequential workflow. The layout test pins that input; no
+checks were relaxed. Language runners still use shallow checkouts.

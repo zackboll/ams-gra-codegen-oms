@@ -17,7 +17,8 @@ selected `smoke-*` job starts after `route` and independently checks out
 `github.sha` (the proposed merge). The two validation jobs are mandatory on
 every PR: `ci-contracts` runs the inherited workflow contract checks using
 full history; `static-validation` runs router/execution tests, OMS completion
-inventory controls, and actionlint. The final `smoke-complete` job is the
+inventory controls (which also read historical Git objects), and actionlint.
+The final `smoke-complete` job is the
 stable required **PR smoke** check. It has no checkout and waits for all seven
 dependencies, including skipped ones. It requires valid routing outputs,
 success for routing, both validators and each selected lane, and exactly

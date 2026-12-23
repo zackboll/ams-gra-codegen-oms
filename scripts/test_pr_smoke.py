@@ -1041,7 +1041,7 @@ class ParallelWorkflow(unittest.TestCase):
             "          python3 -m unittest discover -s scripts -p 'test_rust_orders_metadata_runner.py'",
         ])
         checkout, router, inventory, install, syntax = self.job("static-validation")[1]
-        self.assertEqual(checkout, self.checkout)
+        self.assertEqual(checkout, self.full_checkout)
         self.assertEqual(router, "name: Router and execution regression tests\n"
                          "        run: python3 -m unittest discover -s scripts -p test_pr_smoke.py -v")
         self.assertEqual(inventory, "name: OMS completion inventory mutation controls\n"
