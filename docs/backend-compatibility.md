@@ -1,5 +1,15 @@
 # Backend compatibility
 
+## C++ update — CPP-OMS-014 closed-schema polymorphic values
+
+`--language cpp --with-codec` now encodes and decodes abstract structural values
+under `--world closed-schema`, using the `"$type"` member. Offline readiness is
+643/722 (UCI 2.5) and 646/725 (UCI 2.6). Open-extensions generation, derived
+types in concrete-declared positions, uninhabited abstract members and cyclic
+model dependencies remain unsupported. Earlier entries below that list
+polymorphism as `NOT READY` describe their own task's state. See
+[CPP-OMS-014](task-cpp-oms-014-polymorphic-values.md).
+
 ## C++ update — CPP-OMS-001 generated OMS JSON codec (initial subset)
 
 `--language cpp --with-codec` previously always reported `NOT READY` ("not

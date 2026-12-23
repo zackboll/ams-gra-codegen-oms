@@ -286,6 +286,10 @@ class Routing(unittest.TestCase):
                      "tests/cpp-codec/authentic_choice_occurrence_consumer.cpp",
                      "scripts/check-cpp-oms-013-time-zulu.py", "tests/cpp-codec/time_zulu_consumer.cpp",
                      "tests/fixtures/cpp-codec/time-zulu/time-zulu.xsd",
+                     "crates/backend-cpp/src/codec_polymorphic.hpp",
+                     "tests/cpp-codec/polymorphic_consumer.cpp",
+                     "tests/fixtures/cpp-codec/polymorphic/polymorphic.xsd",
+                     "scripts/check-cpp-oms-014-polymorphic.py",
                      "tests/cpp-codec/float64_oracle.py", "tests/cpp-codec/position_report_consumer.cpp",
                      "tests/cpp-codec/position_report_documents.hpp",
                      "tests/fixtures/cpp-codec/float64/float64.xsd",
@@ -475,6 +479,8 @@ class Execution(unittest.TestCase):
                     return smoke.CPP_CHOICE_OCCURRENCE_MARKER + "\n"
                 if Path(str(command[0])).name == "time-zulu-consumer":
                     return smoke.CPP_TIME_ZULU_MARKER + "\n"
+                if Path(str(command[0])).name == "polymorphic-consumer":
+                    return smoke.CPP_POLYMORPHIC_MARKER + "\n"
                 if Path(str(command[0])).name.startswith("shapes-"):
                     return "".join(smoke.cpp_shape_marker(*row[1:]) + "\n" for row in smoke.CPP_SHAPES)
                 for binary, _, _, marker in smoke.CPP_RUNTIME_SUITES:
@@ -527,6 +533,7 @@ class Execution(unittest.TestCase):
                 self.assertNotIn("float32_oracle.py", joined)
                 self.assertIn("tests/cpp-codec/choice_occurrence_consumer.cpp", joined)
                 self.assertIn("tests/cpp-codec/time_zulu_consumer.cpp", joined)
+                self.assertIn("tests/cpp-codec/polymorphic_consumer.cpp", joined)
                 self.assertNotIn("authentic_choice_occurrence_consumer.cpp", joined)
                 # Offline: the C++ smoke never fetches or reads authentic UCI
                 # schemas and never starts Sleet.
@@ -547,7 +554,8 @@ class Execution(unittest.TestCase):
     def run_cpp_smoke(self, consumer_output="6313 checks, 0 failures\n", write_codec=True,
                       failing=None, missing=None, shape_outputs=None, runtime_outputs=None,
                       float64_outputs=None, bounded_ascii_output=None, structured_ascii_output=None,
-                      hex_output=None, float32_output=None, choice_output=None, time_output=None):
+                      hex_output=None, float32_output=None, choice_output=None, time_output=None,
+                      polymorphic_output=None):
         float64_outputs = float64_outputs or {}
         if bounded_ascii_output is None:
             bounded_ascii_output = smoke.CPP_BOUNDED_ASCII_MARKER + "\n"
@@ -561,6 +569,8 @@ class Execution(unittest.TestCase):
             choice_output = smoke.CPP_CHOICE_OCCURRENCE_MARKER + "\n"
         if time_output is None:
             time_output = smoke.CPP_TIME_ZULU_MARKER + "\n"
+        if polymorphic_output is None:
+            polymorphic_output = smoke.CPP_POLYMORPHIC_MARKER + "\n"
         shape_outputs = dict({shape: smoke.cpp_shape_marker(shape, checks, rejections) + "\n"
                               for _, shape, checks, rejections in smoke.CPP_SHAPES},
                              **(shape_outputs or {}))
@@ -595,6 +605,8 @@ class Execution(unittest.TestCase):
                 return choice_output
             if name == "time-zulu-consumer":
                 return time_output
+            if name == "polymorphic-consumer":
+                return polymorphic_output
             if name in runtime_outputs:
                 return runtime_outputs[name]
             if "--smoke" in command:
@@ -612,7 +624,7 @@ class Execution(unittest.TestCase):
         seen = self.run_cpp_smoke()
         commands = [" ".join(command) for command, _ in seen]
         self.assertEqual([c.split()[0] for c in commands if c.startswith(("g++", "cargo"))].count("g++"),
-                         2 + len(smoke.CPP_SHAPES) + len(smoke.CPP_RUNTIME_SUITES) + 9)
+                         2 + len(smoke.CPP_SHAPES) + len(smoke.CPP_RUNTIME_SUITES) + 10)
         tls = next(c for c in commands if "runtime_tls_probe.cpp" in c)
         for flag in (*smoke.CPP_STRICT, "-O1", "-DAMS_GRA_LACAL_ENABLE_TLS=1", "-lssl", "-lcrypto"):
             self.assertIn(flag, tls.split())
@@ -625,7 +637,8 @@ class Execution(unittest.TestCase):
             self.assertIn(name, cargo_command)
         self.assertIn("--exact", cargo_command)
         generates = [c for c in commands if "--language cpp" in c]
-        self.assertEqual(len(generates), 1 + len(smoke.CPP_SHAPES) + 8)
+        self.assertEqual(len(generates), 1 + len(smoke.CPP_SHAPES) + 9)
+        polymorphic_generate = generates.pop()
         time_generate = generates.pop()
         for (fixture, shape, _, _), command in zip(smoke.CPP_SHAPES, generates[1:-7], strict=True):
             self.assertIn(f"tests/fixtures/{fixture}.xsd", command)
@@ -755,9 +768,17 @@ class Execution(unittest.TestCase):
         compile_command = next(c for c in commands if "time_zulu_consumer.cpp" in c)
         for flag in (*smoke.CPP_STRICT, "-pthread"):
             self.assertIn(flag, compile_command.split())
-        order.extend([commands.index(time_generate), commands.index(compile_command), len(commands) - 1])
+        time_run = next(i for i, c in enumerate(commands) if c.endswith("/time-zulu-consumer") and " " not in c)
+        order.extend([commands.index(time_generate), commands.index(compile_command), time_run])
+        self.assertIn("tests/fixtures/cpp-codec/polymorphic/polymorphic.xsd", polymorphic_generate)
+        self.assertIn("tests/fixtures/cpp-codec/polymorphic/service.yaml", polymorphic_generate)
+        self.assertIn("--with-codec", polymorphic_generate)
+        compile_command = next(c for c in commands if "polymorphic_consumer.cpp" in c)
+        for flag in (*smoke.CPP_STRICT, "-pthread"):
+            self.assertIn(flag, compile_command.split())
+        order.extend([commands.index(polymorphic_generate), commands.index(compile_command), len(commands) - 1])
         self.assertEqual(order, sorted(order))
-        self.assertTrue(commands[-1].endswith("/time-zulu-consumer") and " " not in commands[-1])
+        self.assertTrue(commands[-1].endswith("/polymorphic-consumer") and " " not in commands[-1])
 
     def test_cpp_smoke_fails_closed(self):
         with self.assertRaises(FileNotFoundError):  # no compiler
@@ -881,6 +902,14 @@ class Execution(unittest.TestCase):
         for output in ("", marker.replace("rejections=30", "rejections=0"), marker + " trailing\n"):
             with self.subTest(time_output=output), self.assertRaisesRegex(RuntimeError, "Time consumer"):
                 self.run_cpp_smoke(time_output=output)
+
+    def test_cpp_polymorphic_smoke_fails_closed(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_cpp_smoke(failing="polymorphic-consumer")
+        marker = smoke.CPP_POLYMORPHIC_MARKER
+        for output in ("", marker.replace("rejections=43", "rejections=0"), marker + " trailing\n"):
+            with self.subTest(polymorphic_output=output), self.assertRaisesRegex(RuntimeError, "polymorphic consumer"):
+                self.run_cpp_smoke(polymorphic_output=output)
 
     def test_actual_main_outcome_gate_fails_on_every_unsuccessful_result(self):
         text = (smoke.ROOT / ".github/workflows/ci.yml").read_text()

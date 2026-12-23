@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns:uci="https://www.vdl.afrl.af.mil/programs/oam"
+ targetNamespace="https://www.vdl.afrl.af.mil/programs/oam" elementFormDefault="qualified">
+  <!-- SYNTHETIC CPP-OMS-014 fixture. NOT UCI. -->
+  <xs:simpleType name="Percent"><xs:restriction base="xs:unsignedByte">
+    <xs:maxInclusive value="100"/>
+  </xs:restriction></xs:simpleType>
+
+  <!-- A member-less abstract base: one concrete type has no members at all. -->
+  <xs:complexType name="Signal" abstract="true"/>
+  <xs:complexType name="Ping"><xs:complexContent><xs:extension base="uci:Signal"/></xs:complexContent></xs:complexType>
+  <xs:complexType name="Pong"><xs:complexContent><xs:extension base="uci:Signal"><xs:sequence>
+    <xs:element name="Count" type="xs:int" minOccurs="0"/>
+  </xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+
+  <!-- ShapeBase -> abstract Polygon -> Box -> Tile, plus Circle and Cluster. -->
+  <xs:complexType name="ShapeBase" abstract="true"><xs:sequence>
+    <xs:element name="Tag" type="xs:string"/>
+    <xs:element name="Rank" type="uci:Percent" minOccurs="0"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="Polygon" abstract="true"><xs:complexContent><xs:extension base="uci:ShapeBase"><xs:sequence>
+    <xs:element name="Sides" type="xs:int"/>
+  </xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+  <xs:complexType name="Box"><xs:complexContent><xs:extension base="uci:Polygon"><xs:sequence>
+    <xs:element name="Width" type="uci:Percent"/>
+  </xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+  <xs:complexType name="Tile"><xs:complexContent><xs:extension base="uci:Box"><xs:sequence>
+    <xs:element name="Marks" type="xs:int" minOccurs="0" maxOccurs="2"/>
+  </xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+  <xs:complexType name="Circle"><xs:complexContent><xs:extension base="uci:ShapeBase"><xs:sequence>
+    <xs:element name="Radius" type="xs:int"/>
+  </xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+  <!-- A polymorphic member inside a polymorphic value. -->
+  <xs:complexType name="Cluster"><xs:complexContent><xs:extension base="uci:ShapeBase"><xs:sequence>
+    <xs:element name="Signals" type="uci:Signal" minOccurs="0" maxOccurs="unbounded"/>
+  </xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+
+  <xs:complexType name="ShapePick"><xs:choice>
+    <xs:element name="One" type="uci:ShapeBase"/>
+    <xs:element name="Maybe" type="uci:ShapeBase" minOccurs="0"/>
+    <xs:element name="Pair" type="uci:ShapeBase" minOccurs="2" maxOccurs="3"/>
+    <xs:element name="Many" type="uci:ShapeBase" minOccurs="0" maxOccurs="unbounded"/>
+  </xs:choice></xs:complexType>
+  <xs:complexType name="Group"><xs:sequence>
+    <xs:element name="Signal" type="uci:Signal"/>
+    <xs:element name="Picks" type="uci:ShapePick" minOccurs="0" maxOccurs="unbounded"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="ReportType"><xs:sequence>
+    <xs:element name="Required" type="uci:ShapeBase"/>
+    <xs:element name="Optional" type="uci:ShapeBase" minOccurs="0"/>
+    <xs:element name="Bounded" type="uci:ShapeBase" minOccurs="0" maxOccurs="3"/>
+    <xs:element name="Unbounded" type="uci:ShapeBase" minOccurs="0" maxOccurs="unbounded"/>
+    <xs:element name="Narrow" type="uci:Polygon" minOccurs="0"/>
+    <xs:element name="Exact" type="uci:Box" minOccurs="0"/>
+    <xs:element name="Groups" type="uci:Group" minOccurs="0" maxOccurs="2"/>
+  </xs:sequence></xs:complexType>
+  <xs:element name="Report" type="uci:ReportType" uci:version="001.000.000.000"/>
+  <!-- An abstract type as a message payload. -->
+  <xs:element name="SignalNotice" type="uci:Signal" uci:version="001.000.000.000"/>
+</xs:schema>

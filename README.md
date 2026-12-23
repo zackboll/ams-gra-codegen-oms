@@ -1008,10 +1008,14 @@ CPP-OMS-013 adds the checked named `TimeZulu` profile (including UCI `TimeType`)
 as a JSON string. It preserves the validated spelling after XML whitespace
 collapse. This brings offline codec readiness to 571/722 for UCI 2.5 and
 574/725 for UCI 2.6; it does not establish broker interoperability.
+CPP-OMS-014 adds closed-schema abstract values: the selected concrete object
+carries `"$type"`, and only the alternatives of the generated closed sum are
+accepted. Offline readiness is now 643/722 for UCI 2.5 and 646/725 for UCI 2.6.
 Direct `xs:time` and named Time outside the exact `TimeZulu` profile remain
 unsupported. Field-local constrained direct floating members, Unicode 3.1
 String profiles, unsupported Binary restrictions/encodings, unsupported Choice
-shapes and polymorphic constructs remain outside the codec subset. Rejections
+shapes, uninhabited abstract members and derived types substituted for a
+concrete declared type remain outside the codec subset. Rejections
 write no files; successful generation leaves the model and service API headers
 byte-identical with and without the flag. See
 [CPP-OMS-001](docs/task-cpp-oms-001-cpp-oms-json-codecs.md),
@@ -1020,8 +1024,9 @@ byte-identical with and without the flag. See
 [CPP-OMS-005](docs/task-cpp-oms-005-bounded-ascii-amti-settings.md),
 [CPP-OMS-006](docs/task-cpp-oms-006-structured-ascii-file-metadata.md),
 [CPP-OMS-010](docs/task-cpp-oms-010-float32.md),
-[CPP-OMS-012](docs/task-cpp-oms-012-choice-occurrence.md), and
-[CPP-OMS-013](docs/task-cpp-oms-013-time-zulu.md).
+[CPP-OMS-012](docs/task-cpp-oms-012-choice-occurrence.md),
+[CPP-OMS-013](docs/task-cpp-oms-013-time-zulu.md), and
+[CPP-OMS-014](docs/task-cpp-oms-014-polymorphic-values.md).
 
 **hexBinary (Task 052).** Schema IR keeps each Binary value's XSD lexical
 primitive (`xs:hexBinary`) as provenance separate from its value kind, resolved
