@@ -876,6 +876,145 @@ int main() {{
     );
 }
 
+fn uninhabited_case() -> Case {
+    let dir = fixtures().join("cpp-codec/uninhabited");
+    Case {
+        schema: dir.join("uninhabited.xsd"),
+        contract: dir.join("service.yaml"),
+    }
+}
+
+/// CPP-OMS-015: an optional member of an abstract type with no concrete
+/// descendants has no model storage, is never encoded and is rejected on decode.
+#[test]
+fn uninhabited_optional_members_are_absent_on_the_wire() {
+    let case = uninhabited_case();
+    let check = run("service-check", &case, true, None);
+    let report = String::from_utf8(check.stdout).unwrap();
+    assert_eq!(check.status.code(), Some(0), "{report}");
+    assert!(report.contains("codec status: READY\n"), "{report}");
+
+    let dir = generate(&case, true, "uninhabited");
+    let again = generate(&case, true, "uninhabited-again");
+    let plain = generate(&case, false, "uninhabited-plain");
+    for name in listing(&dir) {
+        let bytes = std::fs::read(dir.join(&name)).unwrap();
+        assert_eq!(bytes, std::fs::read(again.join(&name)).unwrap(), "{name}");
+        if name != "service_codec.hpp" {
+            assert_eq!(bytes, std::fs::read(plain.join(&name)).unwrap(), "{name}");
+        }
+    }
+    let consumer = root().join("tests/cpp-codec/uninhabited_consumer.cpp");
+    let marker = "CPP_OMS_015_UNINHABITED rejections=33\n";
+    for compiler in ["g++", "clang++"] {
+        if !compiler_available(compiler) {
+            continue;
+        }
+        let label = format!("uninhabited-{compiler}");
+        let out = compile_and_run(
+            compiler,
+            STRICT,
+            &dir,
+            std::slice::from_ref(&consumer),
+            &label,
+        );
+        assert_eq!(out, marker);
+        if sanitizer_flags_usable(compiler, &label) {
+            let mut flags = STRICT.to_vec();
+            flags.extend(["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]);
+            let out = compile_and_run(
+                compiler,
+                &flags,
+                &dir,
+                std::slice::from_ref(&consumer),
+                &format!("{label}-sanitized"),
+            );
+            assert_eq!(out, marker);
+        }
+    }
+}
+
+/// Every occurrence that could not be represented faithfully by absence stays
+/// NOT READY and writes nothing, as does the open world.
+#[test]
+fn uninhabited_values_that_absence_cannot_represent_write_nothing() {
+    let base = uninhabited_case();
+    let source = std::fs::read_to_string(&base.schema).unwrap();
+    let head = r#"<xs:element name="Head" type="uci:Reserved" minOccurs="0"/>"#;
+    let with_head = |replacement: &str| source.replacen(head, replacement, 1);
+    let cases = [
+        (
+            "required",
+            with_head(r#"<xs:element name="Head" type="uci:Reserved"/>"#),
+        ),
+        (
+            "empty-collection",
+            with_head(
+                r#"<xs:element name="Head" type="uci:Reserved" minOccurs="0" maxOccurs="unbounded"/>"#,
+            ),
+        ),
+        (
+            "bounded-collection",
+            with_head(
+                r#"<xs:element name="Head" type="uci:Reserved" minOccurs="0" maxOccurs="3"/>"#,
+            ),
+        ),
+        (
+            "nillable",
+            with_head(
+                r#"<xs:element name="Head" type="uci:Reserved" minOccurs="0" nillable="true"/>"#,
+            ),
+        ),
+        (
+            "choice-alternative",
+            source.replacen(
+                r#"<xs:element name="Void" type="uci:Hollow"/>"#,
+                r#"<xs:element name="Void" type="uci:Reserved" minOccurs="0"/>"#,
+                1,
+            ),
+        ),
+        (
+            "payload",
+            source.replacen(
+                r#"name="HollowNotice" type="uci:Hollow""#,
+                r#"name="HollowNotice" type="uci:Reserved""#,
+                1,
+            ),
+        ),
+    ];
+    let dir = scratch("uninhabited-negative-schemas");
+    std::fs::create_dir_all(&dir).unwrap();
+    for (label, text) in cases {
+        assert_ne!(text, source, "{label}: the mutation must apply");
+        let schema = dir.join(format!("{label}.xsd"));
+        std::fs::write(&schema, text).unwrap();
+        let case = Case {
+            schema,
+            contract: base.contract.clone(),
+        };
+        let out = scratch(&format!("uninhabited-reject-{label}"));
+        let generated = run("service-generate", &case, true, Some(&out));
+        assert_eq!(generated.status.code(), Some(1), "{label}");
+        assert!(!out.exists(), "{label}: nothing may be written");
+        let stderr = String::from_utf8_lossy(&generated.stderr);
+        assert!(stderr.contains("Reserved"), "{label}: {stderr}");
+    }
+
+    let out = scratch("uninhabited-open");
+    let open = Command::new(env!("CARGO_BIN_EXE_ams-gra-codegen-oms"))
+        .args(["service-generate", "--schema"])
+        .arg(&base.schema)
+        .arg("--contract")
+        .arg(&base.contract)
+        .args(["--language", "cpp", "--world", "open-extensions"])
+        .args(["--with-codec", "--output"])
+        .arg(&out)
+        .output()
+        .expect("CLI runs");
+    assert_eq!(open.status.code(), Some(1));
+    assert!(!out.exists(), "open world must write nothing");
+}
+
 #[test]
 fn float32_readiness_agrees_with_generation() {
     for name in [
