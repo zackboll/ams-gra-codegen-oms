@@ -218,6 +218,8 @@ pub struct ServiceBackendReadiness {
     /// Blocked selected messages, in **contract first-occurrence order**,
     /// matching [`ServicePlan::selected_messages`].
     pub blocked_messages: Vec<BlockedMessage>,
+    /// Original projection boundary when declaration analysis backed a refusal.
+    pub projection_blocker: Option<crate::AbstractValueProjectionError>,
     /// A global backend precondition the **projected** selected schema
     /// violates, if any.
     ///
@@ -567,6 +569,10 @@ pub fn analyze_service_readiness(
     let selected_types_total = closure.len();
     let selected_messages_total = plan.selected_messages().len();
     Ok(ServiceBackendReadiness {
+        projection_blocker: match projection {
+            Err(ServiceGenerationError::AbstractValue(error)) => Some(error),
+            _ => None,
+        },
         language,
         world,
         selected_types_total,

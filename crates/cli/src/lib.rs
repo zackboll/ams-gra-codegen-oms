@@ -1,6 +1,7 @@
 //! Command-line orchestration for the OMS/UCI code-generation pipeline.
 pub mod schema_impact;
 mod service_check_batch;
+mod service_check_details;
 mod service_schema_session;
 pub use service_schema_session::ServiceSchemaSession;
 pub mod service_impact;
@@ -1588,9 +1589,6 @@ fn service_check<W: Write>(
     stdout: &mut W,
 ) -> Result<(), CliError> {
     let inputs = load_service_inputs(schema_path, contract_path, extensions)?;
-    if language_is_python(target) {
-        return python_service(&inputs, target, None, stdout);
-    }
     evaluate_service_check(&inputs.schema, &inputs.plan, target, stdout)
 }
 
@@ -1602,6 +1600,19 @@ fn evaluate_service_check<W: Write>(
     target: GenerationTarget,
     stdout: &mut W,
 ) -> Result<(), CliError> {
+    evaluate_service_check_with_details(schema, plan, target, stdout, None)
+}
+
+fn evaluate_service_check_with_details<W: Write>(
+    schema: &SchemaIr,
+    plan: &ServicePlan,
+    target: GenerationTarget,
+    stdout: &mut W,
+    details: Option<&mut service_check_details::Details>,
+) -> Result<(), CliError> {
+    if language_is_python(target) {
+        return python_service(schema, plan, target, None, stdout, details);
+    }
     let GenerationTarget {
         language,
         world,
@@ -1623,6 +1634,9 @@ fn evaluate_service_check<W: Write>(
     } else {
         None
     };
+    if let Some(details) = details {
+        *details = service_check_details::Details::analyzed(&readiness, codec.as_ref(), with_codec);
+    }
     // The full deterministic report goes to stdout even when the verdict is
     // NOT READY: a CI failure that hides the blockers is useless.
     write_output(
@@ -1656,38 +1670,43 @@ fn language_is_python(target: GenerationTarget) -> bool {
 /// Python uses render-backed qualification, not another language's coverage.
 /// Both commands consume this exact in-memory result, including path preflight.
 fn python_service<W: Write>(
-    inputs: &ServiceInputs,
+    schema: &SchemaIr,
+    plan: &ServicePlan,
     target: GenerationTarget,
     output_dir: Option<&Path>,
     stdout: &mut W,
+    details: Option<&mut service_check_details::Details>,
 ) -> Result<(), CliError> {
     let readiness = if target.with_codec {
         ams_gra_oms_codegen_core::analyze_rendered_service_with_codec(
-            &inputs.plan,
-            &inputs.schema,
+            plan,
+            schema,
             target.world,
             &PythonBackend,
             ams_gra_oms_backend_python::generate_service_codec,
         )
     } else {
         ams_gra_oms_codegen_core::analyze_rendered_service_readiness(
-            &inputs.plan,
-            &inputs.schema,
+            plan,
+            schema,
             target.world,
             &PythonBackend,
         )
     }
     .map_err(|error| CliError::execution(error.to_string()))?;
     validate_generated_files(&readiness.files)?;
-    let codec_required = inputs.plan.oms_message_exchange_count() > 0;
+    let codec_required = plan.oms_message_exchange_count() > 0;
+    if let Some(details) = details {
+        *details = service_check_details::Details::rendered(plan, schema, &readiness, target)?;
+    }
     let ready = readiness.is_ready();
     let state = |value| if value { "READY" } else { "NOT READY" };
     let mut report = format!(
         "service contract valid\nservice: {}\nlanguage: {}\ngeneration world: {}\n\nselected oms messages: {}\nmodel status: {}\nservice api status: {}\nstatus: {}\n",
-        inputs.plan.service.name,
+        plan.service.name,
         readiness.language,
         target.world.label(),
-        inputs.plan.selected_messages().len(),
+        plan.selected_messages().len(),
         state(readiness.model_blocker.is_none()),
         state(readiness.service_api_blocker.is_none() && readiness.projection.is_some()),
         state(ready),
@@ -1731,7 +1750,7 @@ fn python_service<W: Write>(
         write_generated_files(&readiness.files, output_dir)?;
         let projection = readiness.projection.as_ref().expect("ready projection");
         let mut summary = render_service_generation(
-            &inputs.plan,
+            plan,
             projection,
             target.language,
             target.world,
@@ -1782,7 +1801,14 @@ fn service_generate_inputs<W: Write>(
     stdout: &mut W,
 ) -> Result<(), CliError> {
     if language_is_python(target) {
-        return python_service(inputs, target, Some(output_dir), stdout);
+        return python_service(
+            &inputs.schema,
+            &inputs.plan,
+            target,
+            Some(output_dir),
+            stdout,
+            None,
+        );
     }
     let GenerationTarget {
         language,

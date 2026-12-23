@@ -17,6 +17,8 @@ pub struct RenderedServiceReadiness {
     pub language: &'static str,
     pub projection: Option<ServiceGenerationProjection>,
     pub model_blocker: Option<String>,
+    /// Typed projection boundary, if no model could be constructed.
+    pub projection_blocker: Option<ServiceGenerationError>,
     pub service_api_blocker: Option<String>,
     pub codec_blocker: Option<String>,
     pub codec_measured: bool,
@@ -80,6 +82,7 @@ fn analyze(
         language: backend.name(),
         projection: None,
         model_blocker: None,
+        projection_blocker: None,
         service_api_blocker: None,
         codec_blocker: None,
         codec_measured: false,
@@ -94,6 +97,7 @@ fn analyze(
             | ServiceGenerationError::ProjectedEmissionPlan(_)),
         ) => {
             result.model_blocker = Some(error.to_string());
+            result.projection_blocker = Some(error);
             return Ok(result);
         }
         Err(error) => return Err(error),
