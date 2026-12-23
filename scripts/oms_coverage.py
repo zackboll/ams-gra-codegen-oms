@@ -58,6 +58,20 @@ def read_json(path):
     return json.loads(path.read_bytes(), object_pairs_hook=unique)
 
 
+def read_batch(raw, root, meta, requests, returncode):
+    report = read_json(raw)
+    require(report["format"] == "service-check-batch-results-v2" and report["schema"] == str(root)
+            and report["schema_version"] == meta["schema_version"] and report["schema_loads"] == 1,
+            "batch transport/schema identity mismatch")
+    require(sorted(report["messages"]) == meta["messages"], "XSD and frontend inventories differ")
+    results = report["results"]
+    require(report["completed"] == len(results) == len(requests), "incomplete batch")
+    require([record["request"] for record in results] == requests, "batch request echo mismatch")
+    failed = any(record["exit_code"] != 0 for record in results)
+    require(returncode == int(failed), f"batch exit mismatch: {returncode}")
+    return [normalize(meta["release"], record) for record in results]
+
+
 def canonical(value):
     return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
 
@@ -163,17 +177,8 @@ def run_batch(cli, root, meta, requests, directory):
     with raw.open("wb") as out, (directory / "stderr.log").open("wb") as err:
         run = subprocess.run([cli, "service-check-batch", "--schema", root, "--manifest", manifest],
                              stdout=out, stderr=err, check=False)
-    report = read_json(raw)
-    require(report["format"] == "service-check-batch-results-v2" and report["schema"] == str(root)
-            and report["schema_version"] == meta["schema_version"] and report["schema_loads"] == 1,
-            "batch transport/schema identity mismatch")
-    require(sorted(report["messages"]) == meta["messages"], "XSD and frontend inventories differ")
-    results = report["results"]
-    require(report["completed"] == len(results) == len(requests), "incomplete batch")
-    require([record["request"] for record in results] == requests, "batch request echo mismatch")
-    failed = any(record["exit_code"] != 0 for record in results)
-    require(run.returncode == int(failed), f"batch exit mismatch: {run.returncode}")
-    return [normalize(meta["release"], record) for record in results]
+    write(directory / "returncode", f"{run.returncode}\n".encode())
+    return read_batch(raw, root, meta, requests, run.returncode)
 
 
 def normalize(release, record):
@@ -191,7 +196,26 @@ def normalize(release, record):
         require(record["stdout"].startswith("service contract valid\n"), "missing service-check result")
         data["details"] = record["details"]
     validate_row(data)
+    reconcile_transport(record, data)
     return data
+
+
+def reconcile_transport(record, normalized):
+    """Cross-check machine verdicts against the unchanged standalone report."""
+    if normalized["error"] is not None:
+        return
+    details = normalized["details"]
+    output = record["stdout"].splitlines()
+    expected_codec = details["codec"]["state"]
+    codec_status = [line.removeprefix("codec status: ") for line in output if line.startswith("codec status: ")]
+    if expected_codec in ("READY", "NOT_READY"):
+        require(codec_status == [expected_codec.replace("_", " ")], "structured codec result disagrees with production report")
+    else:
+        require(not codec_status, "unexpected codec verdict from production report")
+    if normalized["mode"] == "model-api" and "model boundary: " not in record["stdout"]:
+        expected = "READY" if details["model"]["state"] == details["api"]["state"] == "READY" else "NOT READY"
+        require([line for line in output if line.startswith("status: ")] == [f"status: {expected}"],
+                "structured model/API result disagrees with production report")
 
 
 def key(row):
@@ -332,9 +356,9 @@ def validate(data, releases, generator=None):
             continue
         baseline = seen.get((r, m, w, lang, "portable" if lang == "ada" else "default", "model-api"))
         if baseline and baseline["error"] is None:
-            fields = (*CAPABILITIES[:2], "selected", "renderable_selected", "support", "renderable_support",
-                      "unsupported_selected", "unsupported_support")
-            require(all(baseline["details"][field] == row["details"][field] for field in fields),
+            model_fields = (*CAPABILITIES[:2], "selected", "renderable_selected", "support", "renderable_support",
+                            "unsupported_selected", "unsupported_support")
+            require(all(baseline["details"][field] == row["details"][field] for field in model_fields),
                     f"model/API changed across independent evaluations: {key(row)}")
     require(data["completeness"] == completeness(len(expected), rows), "incomplete campaign presented as complete")
     require(data["summary"] == summarize(rows, releases), "summary, percentage or first-blocker mismatch")

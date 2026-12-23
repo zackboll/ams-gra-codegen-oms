@@ -6,7 +6,7 @@ import csv
 import gzip
 from pathlib import Path
 
-from oms_coverage import (CAPABILITIES, LANGUAGES, PROFILES, QUALIFICATION, WORLDS,
+from oms_coverage import (CAPABILITIES, LANGUAGES, PROFILES, QUALIFICATION, STATES, WORLDS,
                           canonical, category, evidence_key, key, local, percent,
                           read_json, require, selected_capabilities, state, tsv, write)
 
@@ -107,6 +107,8 @@ def html(data):
     messages = sorted({m for release in data["releases"] for m in release["messages"]})
     index = {m: i for i, m in enumerate(messages)}
     groups = {}
+    blockers = {("", "", None): 0}
+    qualifications = {(None, ()): 0}
     for row in data["evaluations"]:
         r, m, w, lang, runtime, mode = key(row)
         for cap in selected_capabilities(row):
@@ -114,10 +116,14 @@ def html(data):
             blocker = (row["details"] or {}).get(cap, {}).get("blocker")
             error = row["error"]
             receipt = receipts.get(evidence_key(row), {}) if mode == "codec" else {}
-            group.append([index[m], state(row, cap), category(blocker) if blocker else error["stage"] if error else "",
-                          blocker["diagnostic"] if blocker else error["diagnostic"] if error else "",
-                          (blocker or {}).get("location"), receipt.get("id"), receipt.get("demonstrated", [])])
-    payload = canonical(dict(messages=messages, groups=groups, generator=data["generator"],
+            reason = (category(blocker) if blocker else error["stage"] if error else "",
+                      blocker["diagnostic"] if blocker else error["diagnostic"] if error else "",
+                      (blocker or {}).get("location"))
+            proof = (receipt.get("id"), tuple(receipt.get("demonstrated", [])))
+            group.append([index[m], STATES.index(state(row, cap)), blockers.setdefault(reason, len(blockers)),
+                          qualifications.setdefault(proof, len(qualifications))])
+    payload = canonical(dict(messages=messages, groups=groups, states=STATES, blockers=list(blockers),
+                             qualifications=list(qualifications), generator=data["generator"],
                              complete=data["completeness"]["complete"])).decode().replace("<", "\\u003c")
     template = (ROOT / "scripts/oms_coverage.html").read_text(encoding="utf-8")
     require(template.count("__INVENTORY__") == 1, "invalid HTML template")

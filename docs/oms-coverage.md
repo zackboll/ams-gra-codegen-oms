@@ -10,7 +10,8 @@ and all existing qualification evidence remain intact.
 - Machine-readable [JSON inventory](evidence/oms-coverage/inventory.json.gz),
   [TSV inventory](evidence/oms-coverage/inventory.tsv.gz), and [summary](evidence/oms-coverage/summary.json)
 - [Versioned format](oms-coverage-format.md) and [qualification record](oms-coverage-qualification.md)
-- Offline browser report: run the renderer below and open the resulting `index.html`.
+- [Offline browser report](evidence/oms-coverage/index.html): download and open
+  the file locally, or generate it with the renderer below.
   It is standalone (`file://` works), with no hosted service, dependencies, or network requests.
   No existing UCI Pages workflow, version browser, or published reference path is changed.
 

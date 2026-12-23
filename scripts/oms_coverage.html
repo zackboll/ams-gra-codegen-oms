@@ -59,7 +59,8 @@ function configOptions() {
 }
 function render(refresh) {
   if (refresh) configOptions();
-  const rows = data.groups[config.map(id => el(id).value).join("|")];
+  const rows = data.groups[config.map(id => el(id).value).join("|")].map(([i, state, blocker, evidence]) =>
+    [i, data.states[state], ...data.blockers[blocker], ...data.qualifications[evidence]]);
   if (refresh) {
     options("state", unique(rows.map(r => r[1])).sort(), true);
     options("blocker", unique(rows.map(r => r[2]).filter(Boolean)).sort(), true);
