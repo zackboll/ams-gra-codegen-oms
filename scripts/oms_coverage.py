@@ -55,7 +55,8 @@ def unique(pairs):
 
 
 def read_json(path):
-    return json.loads(path.read_bytes(), object_pairs_hook=unique)
+    raw = path.read_bytes()
+    return json.loads(gzip.decompress(raw) if path.suffix == ".gz" else raw, object_pairs_hook=unique)
 
 
 def read_batch(raw, root, meta, requests, returncode):
@@ -90,6 +91,10 @@ def git(*args):
     return subprocess.check_output(["git", "-C", REPO, *args], text=True).strip()
 
 
+def pinned_names(release):
+    return [f"UCI_{kind}_v2_{release[-1]}_0.xsd" for kind in ("MessageDefinitions", "SecurityMarkings")]
+
+
 def inventory(root, release, synthetic=False):
     root = root.resolve(strict=True)
     tree = ET.parse(root).getroot()
@@ -100,7 +105,7 @@ def inventory(root, release, synthetic=False):
                 "synthetic fixture must be standalone")
     else:
         digit = release[-1]
-        names = [f"UCI_{kind}_v2_{digit}_0.xsd" for kind in ("MessageDefinitions", "SecurityMarkings")]
+        names = pinned_names(release)
         require(root.name == names[0], f"{release}: wrong root filename")
         dependency = root.with_name(names[1])
         require(tuple(map(sha, (root, dependency))) == PINS[release.replace(".", "")],
@@ -206,16 +211,86 @@ def reconcile_transport(record, normalized):
         return
     details = normalized["details"]
     output = record["stdout"].splitlines()
-    expected_codec = details["codec"]["state"]
-    codec_status = [line.removeprefix("codec status: ") for line in output if line.startswith("codec status: ")]
-    if expected_codec in ("READY", "NOT_READY"):
-        require(codec_status == [expected_codec.replace("_", " ")], "structured codec result disagrees with production report")
+    python = normalized["language"] == "python"
+    with_codec = normalized["mode"] == "codec"
+
+    def report(prefix):
+        values = [line.removeprefix(prefix) for line in output if line.startswith(prefix)]
+        require(len(values) <= 1, f"duplicate production verdict: {prefix.strip()}")
+        return values[0] if values else None
+
+    def verdict(prefix):
+        value = report(prefix)
+        require(value in ("READY", "NOT READY"), f"missing or invalid production verdict: {prefix.strip()}")
+        return value.replace(" ", "_")
+
+    def boundary(prefix, capability):
+        value = report(prefix)
+        if value is not None:
+            blocker = details[capability]["blocker"]
+            require(blocker is not None and value == blocker["diagnostic"],
+                    f"{capability} boundary disagrees with production report")
+        return value
+
+    model_boundary = boundary("model boundary: ", "model")
+    if not python and model_boundary is not None:
+        # This short v2-only report is an early projection refusal, not a
+        # standalone status section or an independently measured API/codec.
+        known = {"cyclic_type_dependency": "cyclic type declaration dependencies are unsupported:",
+                 "cyclic_value_dependency": "cyclic generated value dependencies are unsupported:",
+                 "no_concrete_descendants": "has no concrete structural descendants",
+                 "open_abstract_value": "is not closed under open-extensions generation;",
+                 "unrepresentable_concrete_descendant": "projection cannot be represented:"}
+        kind = details["model"]["blocker"]["kind"]
+        require(output == ["service contract valid", f"model boundary: {model_boundary}"]
+                and model_boundary.startswith("selected-service projection failed while measuring readiness: ")
+                and kind in known and known[kind] in model_boundary and record["stderr"] == f"error: {model_boundary}\n",
+                "invalid projection-boundary report")
+        model, api = "NOT_READY", "BLOCKED_BY_MODEL"
+        codec = "BLOCKED_BY_MODEL" if with_codec else "NOT_MEASURED"
     else:
-        require(not codec_status, "unexpected codec verdict from production report")
-    if normalized["mode"] == "model-api" and "model boundary: " not in record["stdout"]:
-        expected = "READY" if details["model"]["state"] == details["api"]["state"] == "READY" else "NOT READY"
-        require([line for line in output if line.startswith("status: ")] == [f"status: {expected}"],
-                "structured model/API result disagrees with production report")
+        api_boundary = boundary("service api boundary: ", "api")
+        if python:
+            model = verdict("model status: ")
+            require((model == "NOT_READY") == (model_boundary is not None), "inconsistent production model boundary")
+            # Python prints READY for an API with no error and an available
+            # projection, even if rendering the model failed. That is not
+            # admission of the API while its model is blocked.
+            projected = report("selected type closure: ") is not None
+            require(verdict("service api status: ") == ("READY" if not api_boundary and projected else "NOT_READY"),
+                    "inconsistent production API verdict")
+            require(projected or (model == "NOT_READY" and api_boundary is None),
+                    "production report claims a model or API measurement without a projection")
+        else:
+            # Native standalone reports do not print separate status lines.
+            # They expose model failures in these sections and wrapper
+            # failures in the independent service API boundary.
+            model = "NOT_READY" if (report("backend boundary: ") is not None or any(
+                marker in output for marker in ("unsupported selected types:", "unsupported generated support types:",
+                                                "blocked selected messages:"))) else "READY"
+        api = "NOT_READY" if api_boundary else "BLOCKED_BY_MODEL" if model == "NOT_READY" else "READY"
+        measured = with_codec and model == api == "READY"
+        if measured:
+            codec = verdict("codec status: ")
+        else:
+            codec = ("NOT_MEASURED" if not with_codec else
+                     "BLOCKED_BY_MODEL" if model == "NOT_READY" else "BLOCKED_BY_DEPENDENCY")
+            require(report("codec status: ") is None, "unexpected codec verdict from production report")
+        codec_boundary = boundary("service codec boundary: ", "codec")
+        require((codec == "NOT_READY") == (codec_boundary is not None), "inconsistent production codec boundary")
+        skipped = ("not measured (selected model or service API is NOT READY)" if python else
+                   "not measured (selected model is NOT READY)") if with_codec and not measured else None
+        require(report("codec: ") == skipped, "inconsistent production codec dependency")
+        # The native status precedes and excludes the codec section; Python
+        # reports the overall result including the requested codec.
+        aggregate = model == api == "READY" and (not python or codec in ("READY", "NOT_MEASURED"))
+        require(verdict("status: ") == ("READY" if aggregate else "NOT_READY"),
+                "aggregate verdict disagrees with production capability results")
+
+    for cap, expected in zip(CAPABILITIES, (model, api, codec), strict=True):
+        require(details[cap]["state"] == expected, f"structured {cap} verdict disagrees with production report")
+    require(record["exit_code"] == int(not (model == api == "READY" and codec in ("READY", "NOT_MEASURED"))),
+            "request exit disagrees with production report")
 
 
 def key(row):
@@ -346,9 +421,38 @@ def summarize(rows, releases):
     return dict(matrices=matrices, parity=parity)
 
 
-def validate(data, releases, generator=None):
+def validate_release_metadata(releases):
+    """Check archived metadata without claiming to read any XSDs."""
+    require(isinstance(releases, list), "invalid release inventory")
+    for entry in releases:
+        fields(entry, "release schema_version root hashes denominator messages", "release inventory")
+        r, messages = entry["release"], entry["messages"]
+        require(isinstance(messages, list) and messages
+                and all(isinstance(m, str) and re.fullmatch(r"\{[^}]*\}[^\s{}]+", m) for m in messages)
+                and messages == sorted(set(messages)) and len({local(m) for m in messages}) == len(messages),
+                "invalid release message inventory")
+        require(type(entry["denominator"]) is int and entry["denominator"] == len(messages), "invalid release denominator")
+        if r in DENOMINATORS:
+            names = pinned_names(r)
+            require(entry["root"] == names[0] and entry["schema_version"] == f"002.{r[-1]}.0"
+                    and entry["hashes"] == dict(zip(names, PINS[r.replace(".", "")], strict=True))
+                    and entry["denominator"] == DENOMINATORS[r], "archived release pins or denominator mismatch")
+        elif r == "synthetic":
+            root = entry["root"]
+            require(isinstance(root, str) and root and Path(root).name == root
+                    and isinstance(entry["schema_version"], str) and entry["schema_version"]
+                    and isinstance(entry["hashes"], dict) and set(entry["hashes"]) == {root}
+                    and re.fullmatch(r"[0-9a-f]{64}", entry["hashes"][root]), "invalid synthetic release metadata")
+    require([entry["release"] for entry in releases] in (list(DENOMINATORS), ["synthetic"]), "invalid release set")
+
+
+def validate(data, releases=None, generator=None):
+    """Validate the archive internally; with releases, compare independent XSD enumeration too."""
     fields(data, "format releases configurations generator evaluations completeness summary qualification", "inventory")
-    require(data["format"] == FORMAT and data["releases"] == releases, "wrong format/schema inventory or denominator")
+    require(data["format"] == FORMAT and (releases is None or data["releases"] == releases),
+            "wrong format/schema inventory or denominator")
+    releases = data["releases"]
+    validate_release_metadata(releases)
     require(data["configurations"] == configurations(), "missing or incorrect generation configuration")
     require(generator is None or data["generator"] == generator, "generator identity mismatch")
     fields(data["generator"], "commit tree executable_sha256", "generator")
@@ -372,24 +476,24 @@ def validate(data, releases, generator=None):
                             "unsupported_selected", "unsupported_support")
             require(all(baseline["details"][field] == row["details"][field] for field in model_fields),
                     f"model/API changed across independent evaluations: {key(row)}")
-    require(data["completeness"] == completeness(len(expected), rows), "incomplete campaign presented as complete")
-    require(data["summary"] == summarize(rows, releases), "summary, percentage or first-blocker mismatch")
-    validate_evidence(data)
+    require(canonical(data["completeness"]) == canonical(completeness(len(expected), rows)),
+            "incomplete campaign presented as complete")
     require(actual == expected and data["completeness"]["complete"], "missing evaluations or evaluation errors")
+    require(canonical(data["summary"]) == canonical(summarize(rows, releases)),
+            "summary, percentage, denominator, parity or first-blocker mismatch")
+    validate_evidence(data)
 
 
 def validate_evidence(data):
-    from oms_coverage_evidence import verify
+    from oms_coverage_evidence import validate_receipts
     qualification = data["qualification"]
     fields(qualification, "default receipts", "qualification provenance")
     require(qualification["default"] == "NOT_MEASURED", "unverifiable qualification default")
-    if qualification["receipts"]:
-        require(qualification == verify(data), "invalid or stale qualification evidence")
-        rows = {(*evidence_key(row), row["mode"]) for row in data["evaluations"]}
-        require(all((*evidence_key(receipt), "codec") in rows for receipt in qualification["receipts"]),
-                "evidence scope absent from the evaluation inventory")
-    else:
-        require(qualification == dict(default="NOT_MEASURED", receipts=[]), "invalid qualification provenance")
+    receipts = qualification["receipts"]
+    require(isinstance(receipts, list) and all(isinstance(r, dict) and isinstance(r.get("id"), str) for r in receipts),
+            "invalid qualification receipts")
+    if receipts:
+        validate_receipts(data)
 
 
 def completeness(expected, rows):
@@ -481,9 +585,9 @@ def run_campaign(args, roots, releases):
         for root, meta in zip(roots, releases, strict=True)), "campaign inputs changed during execution")
     validate(data, releases, generator)
     if args.admit_cpp:
-        from oms_coverage_evidence import verify
+        from oms_coverage_evidence import regenerate
         evidence_start = monotonic()
-        data["qualification"] = verify(data, cli, roots, directory)
+        data["qualification"] = regenerate(data, cli, roots, directory)
         validate(data, releases, generator)
         write(directory / "inventory.json", canonical(data))
         write(directory / "inventory.tsv", tsv(data))
@@ -501,12 +605,16 @@ def main():
     parser.add_argument("--reconcile", type=Path, help="independently re-normalize raw shards against a completed inventory")
     parser.add_argument("--cli", type=Path)
     parser.add_argument("--admit-cpp", action="store_true", help="recheck byte identity with the tracked C++ historical receipt")
+    parser.add_argument("--recheck-cpp", type=Path, metavar="NEW_DIRECTORY",
+                        help="with --validate and --cli, replace all prior receipts by actual artifact regeneration")
     parser.add_argument("--source", default="HEAD", help="commit used to build the supplied CLI")
     parser.add_argument("--scratch", type=Path)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--shard-messages", type=int, default=24)
     args = parser.parse_args()
     require(1 <= args.workers <= 16 and 1 <= args.shard_messages <= 200, "workers 1..16, shard messages 1..200")
+    require(not args.recheck_cpp or (args.validate and args.cli and not args.admit_cpp),
+            "--recheck-cpp requires --validate and --cli and is separate from --admit-cpp")
     if args.synthetic:
         require(not (args.uci_2_5 or args.uci_2_6), "synthetic and authentic inputs are exclusive")
         roots = [args.synthetic.resolve(strict=True)]
@@ -516,8 +624,11 @@ def main():
         roots = [root.resolve(strict=True) for root in (args.uci_2_5, args.uci_2_6)]
         releases = [inventory(root, release) for root, release in zip(roots, DENOMINATORS, strict=True)]
     if args.validate:
-        raw = args.validate.read_bytes()
-        data = json.loads(gzip.decompress(raw) if args.validate.suffix == ".gz" else raw, object_pairs_hook=unique)
+        require(not args.admit_cpp, "use --recheck-cpp to regenerate evidence for an existing inventory")
+        data = read_json(args.validate)
+        if args.recheck_cpp:
+            # Do not trust or carry forward any existing receipt claims.
+            data["qualification"] = dict(default="NOT_MEASURED", receipts=[])
         validate(data, releases)
         if args.reconcile:
             by_release = {r["release"]: (root, r) for root, r in zip(roots, releases, strict=True)}
@@ -541,7 +652,18 @@ def main():
             rebuilt["qualification"] = data["qualification"]
             validate(rebuilt, releases)
             require(canonical(rebuilt) == canonical(data), "raw shards do not reproduce inventory bytes")
-        print("OMS coverage inventory validated")
+        schema_scope = "synthetic XSD" if args.synthetic else "pinned XSDs"
+        print(f"OMS coverage inventory validated against the {schema_scope}"
+              f"{' and raw shards' if args.reconcile else ''}; static validation did not regenerate artifacts.")
+        if args.recheck_cpp:
+            from oms_coverage_evidence import regenerate
+            directory = args.recheck_cpp.resolve()
+            require(not directory.is_relative_to(REPO), "revalidation output must be outside the repository")
+            directory.mkdir(parents=True, exist_ok=False)
+            data["qualification"] = regenerate(data, args.cli.resolve(strict=True), roots, directory)
+            validate(data, releases)
+            write(directory / "inventory.json", canonical(data))
+            print(f"Regenerated and matched artifacts for {len(data['qualification']['receipts'])} historical receipts.")
     else:
         require(not args.reconcile, "--reconcile requires --validate")
         require(args.cli and args.scratch, "--cli and --scratch required for evaluation")
@@ -551,5 +673,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, KeyError, TypeError, ET.ParseError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, ET.ParseError, subprocess.CalledProcessError) as exc:
         sys.exit(f"OMS coverage: {exc}")

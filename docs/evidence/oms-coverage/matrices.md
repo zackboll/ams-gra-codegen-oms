@@ -2,6 +2,8 @@
 
 Validated readiness evaluations: **28,940/28,940**; evaluation errors: **0**.
 
+Offline validation checks archive consistency; it does not re-enumerate XSDs or regenerate artifacts.
+
 ### UCI 2.5 — ClosedSchemaSet
 
 

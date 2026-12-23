@@ -58,18 +58,30 @@ All matrix percentages are fixed two-decimal strings rounded half-up with intege
 arithmetic against the release denominator.
 
 Qualification is keyed by `(release,message,world,language,runtime)` and each
-receipt lists only `demonstrated` capabilities plus tested source commit/tree,
+receipt must match exactly one codec-ready evaluation. It lists only
+`demonstrated` capabilities plus tested source commit/tree,
 generator executable hash, exact schema/contract/artifact identities, verifier
-outcomes, and the receipt archive path/hash. It does not use readiness as a
-proof. The TSV repeats the evaluation key and exit, then JSON-valued error and
+outcomes, and the pinned receipt archive path/hash. The `current_revalidation`
+record binds the historical receipt ID and archive hash to the inventory
+generator's commit, tree, and executable hash, the current contract hash, and
+the actual regenerated artifact hashes. The latter must match the historical
+hashes exactly. It does not use readiness as proof. Older receipt records without
+current artifact evidence must be regenerated with `--recheck-cpp` before
+publication. The TSV repeats the evaluation key and exit, then JSON-valued error and
 capability cells, counts, unsupported-declaration arrays, separate qualification
 states, and receipt ID. Evidence is included on codec rows; a blank receipt or
 missing evidence label means `NOT_MEASURED`. Parse TSV using a CSV reader with
 tab delimiter and standard double-quote escaping.
 
-The validator independently reloads the pinned XSDs and checks identities,
-configuration keys, counts, dependency classifications, outcomes, provenance,
-completion, and summary reconciliation. Exact input executable verification is
-done by the campaign runner; inspecting a static inventory does not re-run it.
+The renderer reuses the inventory validator. Offline publication checks archive
+metadata (including release pins and denominators), every expected evaluation
+identity from the archived global list and fixed configurations, completeness,
+matrices, percentages, parity, and recorded qualification provenance. It does
+not independently establish the XSD global list, rerun the executable, or
+regenerate artifacts. `oms_coverage.py --validate` with the pinned XSD paths
+also independently enumerates and compares the actual schema closures.
 `--reconcile` additionally rebuilds the measurements from the raw batch shard
-manifests and reports and requires identical canonical JSON.
+manifests and reports, checks their individual capability verdicts and exits,
+and requires identical canonical JSON. Only generation (`--admit-cpp` during a
+campaign or `--recheck-cpp` on an existing inventory) produces a fresh artifact
+revalidation record. Static checks of the record are not execution attestation.

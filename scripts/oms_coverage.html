@@ -14,6 +14,7 @@
 </style>
 <h1>OMS/UCI completion inventory</h1>
 <p>Readiness is not compilation, schema conformance, or broker qualification. The percentage denominator is the complete selected release, not the filtered subset.</p>
+<p>Offline validation checks archive consistency. It does not re-enumerate the pinned XSDs or regenerate artifacts.</p>
 <p id="generator"></p>
 <noscript>Enable local JavaScript to browse this embedded inventory, or use the repository Markdown dashboard.</noscript>
 <fieldset>
@@ -59,7 +60,8 @@ function configOptions() {
 }
 function render(refresh) {
   if (refresh) configOptions();
-  const rows = data.groups[config.map(id => el(id).value).join("|")].map(([i, state, blocker, evidence]) =>
+  const group = config.map(id => el(id).value).join("|");
+  const rows = data.groups[group].map(([i, state, blocker, evidence]) =>
     [i, data.states[state], ...data.blockers[blocker], ...data.qualifications[evidence]]);
   if (refresh) {
     options("state", unique(rows.map(r => r[1])).sort(), true);
@@ -69,9 +71,8 @@ function render(refresh) {
   const filtered = rows.filter(([i, state, category, diagnostic, location]) =>
     (!el("state").value || el("state").value === state) && (!el("blocker").value || el("blocker").value === category) &&
     [data.messages[i], diagnostic, location].some(value => value && value.toLowerCase().includes(needle)));
-  const ready = rows.filter(r => r[1] === "READY").length;
-  const basis = Math.floor((20000 * ready + rows.length) / (2 * rows.length));
-  el("counts").textContent = `${ready}/${rows.length} READY (${(basis / 100).toFixed(2)}%); ${filtered.length} matching.`;
+  const [ready, denominator, percent] = data.totals[group];
+  el("counts").textContent = `${ready}/${denominator} READY (${percent}); ${filtered.length} matching.`;
   const fragment = document.createDocumentFragment();
   for (const [i, state, category, diagnostic, location, receipt, demonstrated] of filtered) {
     const tr = document.createElement("tr");
@@ -85,7 +86,7 @@ function render(refresh) {
   }
   el("results").replaceChildren(fragment);
 }
-el("generator").textContent = `Generator ${data.generator.commit} (${data.complete ? "complete" : "incomplete"} evaluation).`;
+el("generator").textContent = `Generator ${data.generator.commit} (complete evaluation).`;
 for (const id of config) el(id).addEventListener("change", () => render(true));
 for (const id of ["state", "blocker", "search"]) el(id).addEventListener("input", () => render(false));
 render(true);

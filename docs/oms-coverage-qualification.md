@@ -94,7 +94,7 @@ scratch tool area. These are not a new CI workflow or a new runner policy.
 The broader workspace run did not finish before handoff; in particular the
 Ada Task060 standalone compiler corpus had not finished. The normal debug Pages
 wrapper was not awaited after the equivalent release-built artifact passed the
-unchanged repository validator. No success is claimed for either unfinished run.
+unchanged repository validator. Their eventual results are recorded below.
 
 ## Technical review findings
 
@@ -115,3 +115,42 @@ unchanged repository validator. No success is claimed for either unfinished run.
 - **Out-of-tree tooling:** a temporary `target` symlink used for local smoke
   invalidated an unrelated source-boundary test. It was removed before the
   passing clean discovery run; no repository test or runner policy was relaxed.
+
+## R1 independent review follow-up
+
+- **Fail-closed publication:** the renderer validates the exact expected
+  evaluation identities and recomputes completeness, matrices, percentages,
+  parity and qualification associations before creating any output. HTML and
+  Markdown share the validated release denominators and readiness totals;
+  filtering changes only the match count. Offline publication does not claim
+  independent XSD enumeration or artifact regeneration.
+- **Structured verdicts:** all 122 raw shards reconciled against the pinned
+  XSDs. Reconciliation checks model, API (including dependency states), codec,
+  aggregate verdicts and exit codes. Known short projection-refusal reports
+  retain their downstream `BLOCKED_BY_MODEL` classification. All 28,940
+  evaluation rows, 56 matrices, 12 parity distributions, and historical READY
+  comparisons are unchanged. No readiness shard was rerun.
+- **Qualification provenance:** regenerated the three exact C++ headers for
+  each of the ten historical cases with the archived campaign executable. All
+  30 hashes matched. Each receipt has one codec-ready association and a
+  `current_revalidation` record binding the execution inputs and artifact hashes
+  to the historical archive and receipt. Static validation checks the record;
+  it did not perform that regeneration, or rerun historical compilation,
+  round-trip or rejection tests. Qualification classifications are unchanged.
+
+The 21 focused controls passed, including the 17 stdlib-only PR gates. The
+authentic inventory passed the structural JSON Schema and the pinned-XSD/raw
+validator. Re-rendering from the compressed archive reproduced all five
+publication files byte-for-byte. Firefox opened the dashboard via `file://`
+and exercised all 56 displayed totals, runtime, readiness and blocker filters,
+message search, and historical receipt display. All four PR smoke lanes, 49
+router tests, seven Pages validator unit tests, 970 CLI/core/schema-docs tests
+(six ignored), workspace Clippy, formatting and actionlint passed in R1.
+
+The original workspace run eventually recorded **1,594 test passes, eight
+ignored**, including the Ada Task060 corpus, then failed at Rust doctest
+startup with missing-crate errors. A fresh-target `cargo test --locked
+--workspace --doc` passed in R1; the original combined invocation is not
+reported as passing. The original **debug Pages build** completed successfully
+(both releases and semantic comparison); the unchanged validator passed again
+in R1 on its **11,150-file** artifact (101,220,161 bytes).

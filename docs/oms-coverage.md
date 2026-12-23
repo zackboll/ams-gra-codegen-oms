@@ -85,15 +85,31 @@ use that commit for `--source`, and run today's inventory script; add
 `--admit-cpp` to recheck the archived offline artifacts. `--source` is an
 operator assertion about the supplied executable, not remote attestation.
 The SHA-256 records the binary actually used; it can legitimately differ
-across toolchains/build paths. To browse the checked-in baseline without a
-generator or schemas, decompress the JSON and pass that file to the renderer:
+across toolchains/build paths. To browse the checked-in baseline offline from
+a clone with the receipt and generator commits in its local Git history, pass
+the archive to the renderer. No generator or XSD files are needed:
 
 ```bash
 repo=$(git rev-parse --show-toplevel)
 scratch=$(mktemp -d)
-gzip -dc "$repo/docs/evidence/oms-coverage/inventory.json.gz" > "$scratch/inventory.json"
-python3 -B "$repo/scripts/render_oms_coverage.py" "$scratch/inventory.json" --output "$scratch/index.html"
+python3 -B "$repo/scripts/render_oms_coverage.py" "$repo/docs/evidence/oms-coverage/inventory.json.gz" \
+  --output "$scratch/index.html" --compact "$scratch/compact"
 ```
+
+Offline rendering checks internal archive consistency before writing anything;
+it does not independently enumerate the pinned XSDs or regenerate artifacts.
+To recheck only the ten admitted C++ receipts without rerunning readiness, use
+the pinned roots and the exact executable recorded in the archived inventory:
+
+```bash
+python3 -B "$repo/scripts/oms_coverage.py" --uci-2-5 "$uci25" --uci-2-6 "$uci26" \
+  --validate "$repo/docs/evidence/oms-coverage/inventory.json.gz" \
+  --cli "$scratch/target/release/ams-gra-codegen-oms" --recheck-cpp "$scratch/rechecked"
+```
+
+This writes a separate inventory and regenerated artifacts to a new directory
+outside the repository. Add `--reconcile` pointing at the original shard directory
+to check the archived readiness results against the raw production reports too.
 
 The scratch directory must not already exist and must be outside the checkout.
 It retains manifests, raw stdout/stderr, JSON, TSV, and a separate metrics record
