@@ -199,7 +199,9 @@ def peer_case(binary, cell, pki, schema, name, *, scenario=None, n=3, docs=(), c
                         evidence["close_notify"] = True
 
         url = f"wss://{host}:{port}/owp?control=%2B"
-        options = (*FLAGS[n - 1], "--max-messages", str(len(docs) or 10), "--duration-seconds", "10")
+        # Bound by typed deliveries; decoder-rejected frames are never callbacks.
+        typed = sum(not row[0].startswith("decode-bad-") for row in docs)
+        options = (*FLAGS[n - 1], "--max-messages", str(typed or 10), "--duration-seconds", "10")
         with launch(client_command(binary, url, None if ca is None else pki / ca, options=options),
                     path, env=trust, cwd=cell) as child:
             future = worker.submit(serve, child)
@@ -297,6 +299,11 @@ def offline(args, cell, v, pki, plan):
     schema = f"002.{v[1]}.0"
     cli_controls(args, cell, v, pki)
     full = application(args, v, PROFILE[2] + "-tls")
+    # The peer (not Sleet) sends the three malformed MSG frames and their
+    # unchanged recovery publications over the production TLS runtime.
+    text = peer_case(full, cell, pki, schema, "independent-decoder-recovery", n=3,
+                     docs=documents(plan, 3), version=ssl.TLSVersion.TLSv1_3)
+    check_summaries(text, schema, 3, decoded_bad=True)
     for n, profile in enumerate(PROFILE, 1):
         cases = [application(args, v, profile + "-tls")]
         if n < 3:
@@ -470,7 +477,8 @@ def broker_cases(args, cell, v, root, pki, plan, core):
             """
             if not strict:
                 return rows
-            return [[label, topic, "-ERR Invalid-Message" if label.startswith("decode-bad-") else status, payload]
+            from check_log_rdma import broker_negative
+            return [[label, topic, broker_negative(label, status), payload]
                     for label, topic, status, payload in rows]
 
         full = application(args, v, PROFILE[2] + "-tls")

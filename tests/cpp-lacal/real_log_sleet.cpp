@@ -337,6 +337,9 @@ TEST_CASE(pinned_sleet_roundtrip_rejections_and_recovery) {
         return frame->substr(9);
     };
     const auto no_event = [&] { return !runtime.poll_event(milliseconds(0)).has_value(); };
+    const char* profile = std::getenv("AMS_GRA_QUALIFICATION_BROKER");
+    const bool validates_hex = profile != nullptr &&
+        (std::string(profile) == "corrected-53393423" || std::string(profile) == "candidate");
 
     // ---- 1. three binary states, generated publish -> Sleet -> typed callback
     m::LogMT value = decode_ok(kGolden);
@@ -411,7 +414,7 @@ TEST_CASE(pinned_sleet_roundtrip_rejections_and_recovery) {
     };
     for (const Bad& item : bad) {
         const std::string status = publisher.command("PUB " + kTopic + " " + item.document);
-        if (item.sleet_delivers) {
+        if (item.sleet_delivers && !validates_hex) {
             CHECK_EQ(status, std::string("+OK"));
             CHECK_EQ(observe(), item.document);  // the malformed MSG really crossed Sleet
             auto event = runtime.poll_event(kWait);
@@ -428,7 +431,11 @@ TEST_CASE(pinned_sleet_roundtrip_rejections_and_recovery) {
         } else {
             // Broker rejection: -ERR to the publisher, no MSG, no event, no callback.
             CHECK(status.rfind("-ERR Invalid-Message", 0) == 0);
-            CHECK(status.find(item.diagnostic) != std::string::npos);
+            if (item.sleet_delivers) {
+                CHECK(status.find("FacetViolation { path: \"Log.MessageData.Data\", facet: \"lexicalRepresentation\"") != std::string::npos);
+            } else {
+                CHECK(status.find(item.diagnostic) != std::string::npos);
+            }
             CHECK(!observer.receive(kQuiet).has_value());
             CHECK(!runtime.poll_event(kQuiet).has_value());
             std::cout << "CPP-OMS-003 " << kVersion << " " << item.name << ": Sleet rejected: " << status.substr(0, 160)
@@ -509,7 +516,7 @@ TEST_CASE(pinned_sleet_roundtrip_rejections_and_recovery) {
     CHECK_EQ(observer.command("UNSUB wire"), std::string("+OK"));
     const lacal::Stats stats = runtime.stats();
     CHECK_EQ(stats.delivered, 3U + 13U + (ca != nullptr ? 1U : 0U));
-    CHECK_EQ(stats.decode_errors, 3U);
+    CHECK_EQ(stats.decode_errors, validates_hex ? 0U : 3U);
     CHECK_EQ(stats.unknown_subscription, 0U);
     std::cout << "CPP-OMS-003 " << kVersion << " SLEET AND RECOVERY: PASSED" << std::endl;
 }

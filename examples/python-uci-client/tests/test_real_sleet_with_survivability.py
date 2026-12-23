@@ -17,8 +17,8 @@ import signal
 import unittest
 
 from support import (LOG_TOPIC, SURVIVABILITY_TOPIC, TOPIC, Broker, RawPeer, bindings_directory,
-                     cleanup_bindings, client, log_golden, run_cli, survivability_golden,
-                     survivability_variant)
+                     cleanup_bindings, client, corrected_rejection, corrected_sleet, log_golden, run_cli,
+                     survivability_golden, survivability_variant)
 from test_real_sleet import UUIDS
 import test_real_sleet_with_log as with_log
 
@@ -93,13 +93,15 @@ async def exercise(test, release, url, publisher, observer, extra=(), env=None):
         await deliver(publisher.publish(rdma[1]))
         witnessed['broker'] = (await publisher.publish_survivability(broker_invalid))[0]
         witnessed['unauthorized'] = (await publisher.publish(rdma[0], topic=SURVIVABILITY_TOPIC))[0]
-        test.assertEqual(await publisher.publish_survivability(decoder_invalid), ok)
+        # CPP-OMS-014R2: corrected broker refuses the impossible date (BROKER_REJECTED).
+        test.assertEqual(await publisher.publish_survivability(decoder_invalid),
+                         (corrected_rejection('SurvivabilityRiskLevel'), []) if corrected_sleet() else ok)
         # All three families continue after a Survivability decoder failure.
         await deliver(publisher.publish(rdma[2]))
         await deliver(publisher.publish_log(logs[1]))
         await deliver(publisher.publish_survivability(survs[2]))
         await deliver(publisher.publish_log(logs[2]))
-        witnessed['msgs'] = [await observer.recv() for _ in range(10)]
+        witnessed['msgs'] = [await observer.recv() for _ in range(9 if corrected_sleet() else 10)]
 
     tasks = []
 
@@ -127,7 +129,7 @@ async def exercise(test, release, url, publisher, observer, extra=(), env=None):
         ('witness-log', {'Log': logs[0]}),
         ('witness-survivability', {'SurvivabilityRiskLevel': survs[1]}),
         ('witness-rdma', {'RDMA_InitializeSetup': rdma[1]}),
-        ('witness-survivability', {'SurvivabilityRiskLevel': decoder_invalid}),
+        *([] if corrected_sleet() else [('witness-survivability', {'SurvivabilityRiskLevel': decoder_invalid})]),
         ('witness-rdma', {'RDMA_InitializeSetup': rdma[2]}),
         ('witness-log', {'Log': logs[1]}),
         ('witness-survivability', {'SurvivabilityRiskLevel': survs[2]}),
@@ -138,7 +140,8 @@ async def exercise(test, release, url, publisher, observer, extra=(), env=None):
 def assert_session(test, release, code, lines, stderr):
     """Exact typed CLI output; returns the three SIDs in SUB order."""
     output = '\n'.join(lines)
-    test.assertEqual(code, client.EXIT_DEGRADED, output + stderr)  # exactly one decoder rejection
+    rejected = 0 if corrected_sleet() else 1  # corrected broker: refused before routing
+    test.assertEqual(code, client.EXIT_DEGRADED if rejected else client.EXIT_OK, output + stderr)
     sids = []
     for message, topic, payload in (('RDMA_InitializeSetup', r'uci\.rdma', 'RDMA_InitializeSetupMT'),
                                     ('Log', r'uci\.log', 'LogMT'),
@@ -165,7 +168,7 @@ def assert_session(test, release, code, lines, stderr):
     test.assertEqual([line for line in normalized if line.startswith('RECEIVED Surv')],
                      expected_survivability(release))
     test.assertEqual(stderr.count('REJECTED SurvivabilityRiskLevel payload (CodecFailure: payload '
-                                  'decoder rejected message)'), 1, stderr)
+                                  'decoder rejected message)'), rejected, stderr)
     test.assertNotIn('REJECTED RDMA_InitializeSetup', stderr)
     test.assertNotIn('REJECTED Log', stderr)
     for private in ('2026-02-30', 'URGENT', 'LOUD', 'PY016', 'Independent full-schema golden', '00FF',
@@ -174,8 +177,8 @@ def assert_session(test, release, code, lines, stderr):
     test.assertEqual(lines[-4:], [f'UNSUBSCRIBED sid={sids[2]} message=SurvivabilityRiskLevel',
                                   f'UNSUBSCRIBED sid={sids[1]} message=Log',
                                   f'UNSUBSCRIBED sid={sids[0]} message=RDMA_InitializeSetup',
-                                  'CLOSED received=9 rejected=1 callback-failures=0 '
-                                  'RDMA_InitializeSetup=3/0 Log=3/0 SurvivabilityRiskLevel=3/1'])
+                                  f'CLOSED received=9 rejected={rejected} callback-failures=0 '
+                                  f'RDMA_InitializeSetup=3/0 Log=3/0 SurvivabilityRiskLevel=3/{rejected}'])
     return sids
 
 
@@ -222,7 +225,8 @@ class RealSleetWithSurvivability(unittest.IsolatedAsyncioTestCase):
                       f'schema={schema}', lines)
         assert_broker_ownership(self, events, sids, peers=2)
         print(f'PY-OMS-022 REAL SLEET UCI {release}: PASSED received=9 rdma=3 log=3 survivability=3 '
-              f'decoder-rejected=1 broker-rejected=1 unauthorized-rejected=1 '
+              f'{"broker-rejected-date=1" if corrected_sleet() else "decoder-rejected=1"} '
+              f'broker-rejected=1 unauthorized-rejected=1 '
               f'sids={",".join(sids)}', flush=True)
 
     async def test_uci25_three_messages_on_one_connection(self):

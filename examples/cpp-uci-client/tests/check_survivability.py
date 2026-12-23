@@ -11,7 +11,8 @@ import socket
 import subprocess as sp
 
 from check_log_rdma import (ROOT, SLEET, TREE, FIXTURES, RDMA, assert_closed,
-                           cases, checked_exit, launch, wait_line)
+                           cases, checked_exit, launch, wait_line, STRICT_NEGATIVES, broker_negative,
+                           verify_sleet)
 from task104 import cases as cases25
 from task105 import cases as cases26
 
@@ -23,7 +24,7 @@ ROSTER = ("sid=sub-1 message=Log topic=uci.log sid=sub-2 message=RDMA_Initialize
 ALL = ("--with-rdma", "--with-survivability")
 
 
-def plans(cell, v):
+def plans(cell, v, *, real=False):
     risk_cases = cases25 if v == "25" else cases26
     risk = risk_cases.golden(v)
     maximum = next(doc for tag, doc, _ in risk_cases.positives(v) if tag == "maximum")
@@ -62,16 +63,17 @@ def plans(cell, v):
     last = [("rdma-2", "uci.rdma", "+OK", RDMA, rdma2),
             ("risk-2", "uci.survivability", "+OK", RISK, maximum),
             ("log-2", "uci.log", "+OK", "Log", log(2))]
-    # The wire peer requires both +OK and a byte-exact observed MSG for `bad`.
+    # The independent peer keeps the baseline decoder traffic; the real broker
+    # plan selects the reviewed schema-rejection boundary before sending PUB.
     plan = cell / "plan.tsv"
-    plan.write_text("".join(f"{label}\t{topic}\t{status}\t{envelope(name, doc)}\n"
+    plan.write_text("".join(f"{label}\t{topic}\t{broker_negative(label, status) if real else status}\t{envelope(name, doc)}\n"
                             for label, topic, status, name, doc in first + rejected + bad + last))
     core = cell / "publications.txt"
     core.write_text("".join(f"PUB {topic} {envelope(name, doc)}\n" for _, topic, _, name, doc in first))
     for n in (1, 2):
         (cell / f"compat-{n}.tsv").write_text("".join(
             f"{label}\t{topic}\t{status}\t{envelope(name, doc)}\n" for label, topic, status, name, doc in first[:n]))
-    return plan, core, len(rejected), len(envelope(RISK, bad[2][4]))
+    return plan, core, len(rejected) + (3 if real and STRICT_NEGATIVES else 0), len(envelope(RISK, bad[2][4]))
 
 
 def executable(build, v, suffix="-log-rdma-survivability"):
@@ -80,6 +82,7 @@ def executable(build, v, suffix="-log-rdma-survivability"):
 
 @contextmanager
 def broker(args, cell, v, root):
+    verify_sleet(args.sleet)
     schema = f"002.{v[1]}.0"
     services = cell / "services"
     services.mkdir()
@@ -106,7 +109,7 @@ def broker(args, cell, v, root):
 
 
 def broker_tests(args, cell, v, root):
-    plan, core, rejected_count, invalid_bytes = plans(cell, v)
+    plan, core, rejected_count, invalid_bytes = plans(cell, v, real=True)
     schema = f"002.{v[1]}.0"
     with broker(args, cell, v, root) as (sleet, slog, port):
         url = f"ws://127.0.0.1:{port}"
@@ -123,8 +126,12 @@ def broker_tests(args, cell, v, root):
             with launch([args.wire, "round-trip-three", url, "cpp-uci-wire", schema, plan], wire_log) as wire:
                 observed = checked_exit(wire, wire_log, 0)
             text = checked_exit(process, path, 0)
-        assert observed.count("byte-exact") == 9 and observed.count("NO MSG ") == rejected_count
-        assert "PUB decode-bad-risk -> +OK\nOBSERVED decode-bad-risk sid=wire-risk byte-exact" in observed
+        assert observed.count("byte-exact") == (6 if STRICT_NEGATIVES else 9) and observed.count("NO MSG ") == rejected_count
+        if STRICT_NEGATIVES:
+            assert "NO MSG decode-bad-risk" in observed
+            assert "DECODE-ERROR " not in text
+        else:
+            assert "PUB decode-bad-risk -> +OK\nOBSERVED decode-bad-risk sid=wire-risk byte-exact" in observed
         assert_closed(text, "sub-3", "sub-2", "sub-1")
         assert text.count("CONNECTED owp=1.0") == 1 and "STOP max-messages=6 reached" in text
         assert re.findall(r"^RECEIVED \S+ #(\d+)", text, re.M) == list("123456")
@@ -143,12 +150,13 @@ def broker_tests(args, cell, v, root):
         assert summaries == [prefix + "c mode=LIVE" + header + " risk-settings=1 HIGH:NONE",
                              prefix + "d mode=EXERCISE" + header + " risk-settings=4 " +
                              " ".join(priority + levels for priority in ("HIGH", "MEDIUM", "LOW")) + " settings-omitted=1"]
-        assert f"DECODE-ERROR {RISK} category=codec path={RISK}MT.MessageHeader.Timestamp payload-bytes={invalid_bytes}" in text
-        assert "DECODE-ERROR Log rejected by the client: codec path=LogMT.MessageData.Data" in text
-        assert f"DECODE-ERROR {RDMA} rejected by the client: codec path={RDMA}MT.MessageHeader.Timestamp" in text
+        if not STRICT_NEGATIVES:
+            assert f"DECODE-ERROR {RISK} category=codec path={RISK}MT.MessageHeader.Timestamp payload-bytes={invalid_bytes}" in text
+            assert "DECODE-ERROR Log rejected by the client: codec path=LogMT.MessageData.Data" in text
+            assert f"DECODE-ERROR {RDMA} rejected by the client: codec path={RDMA}MT.MessageHeader.Timestamp" in text
         for _, name in FAMILIES:
-            assert f"FAMILY message={name} callbacks=2 callbacks-after-unsubscribe=0 decode-errors=1 handler-exceptions=0" in text
-        assert "delivered=6 decode-errors=3 handler-exceptions=0" in text
+            assert f"FAMILY message={name} callbacks=2 callbacks-after-unsubscribe=0 decode-errors={int(not STRICT_NEGATIVES)} handler-exceptions=0" in text
+        assert f"delivered=6 decode-errors={0 if STRICT_NEGATIVES else 3} handler-exceptions=0" in text
         for secret in ("not-a-dateZ", "PRIVATE-RISK-LABEL", "ffffffffffab", "NATO:", "PT1S", '"000"'):
             assert secret not in text, secret
         wait_line(slog, r'service_id="cpp-uci-client"\}.*disconnected', sleet)

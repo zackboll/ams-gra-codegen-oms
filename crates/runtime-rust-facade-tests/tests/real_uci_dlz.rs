@@ -1,5 +1,8 @@
 //! Message serialization only, using unchanged independently authored Task101 inputs.
 
+#[cfg(any(ams_gra_real_uci_dlz25, ams_gra_real_uci_dlz26))]
+mod common;
+
 #[cfg(ams_gra_real_uci_dlz25)]
 mod uci25 {
     use ams_gra_oms_runtime_rust_facade_tests::real_uci_dlz25 as generated;

@@ -15,7 +15,8 @@ import signal
 import unittest
 
 from support import (LOG_TOPIC, TOPIC, Broker, RawPeer, bindings_directory, cleanup_bindings,
-                     client, log_golden, log_variant, run_cli, variant)
+                     client, corrected_rejection, corrected_sleet, log_golden, log_variant, run_cli,
+                     variant)
 from test_real_sleet import UUIDS, V4, V6
 
 BOTH = {TOPIC: ('RDMA_InitializeSetup',), LOG_TOPIC: ('Log',)}
@@ -91,12 +92,14 @@ async def exercise(test, release, url, publisher, observer, extra=(), env=None):
         test.assertEqual(await publisher.publish(rdma[1]), ok)
         witnessed['broker'] = (await publisher.publish_log(broker_invalid))[0]
         witnessed['unauthorized'] = (await publisher.publish(rdma[0], topic=LOG_TOPIC))[0]
-        test.assertEqual(await publisher.publish_log(decoder_invalid), ok)
+        # CPP-OMS-014R2: corrected broker refuses the impossible date (BROKER_REJECTED).
+        test.assertEqual(await publisher.publish_log(decoder_invalid),
+                         (corrected_rejection('Log'), []) if corrected_sleet() else ok)
         # Valid RDMA (and Log) reception continues after a Log decoder failure.
         test.assertEqual(await publisher.publish(rdma[2]), ok)
         test.assertEqual(await publisher.publish_log(logs[1]), ok)
         test.assertEqual(await publisher.publish_log(logs[2]), ok)
-        witnessed['msgs'] = [await observer.recv() for _ in range(7)]
+        witnessed['msgs'] = [await observer.recv() for _ in range(6 if corrected_sleet() else 7)]
 
     code, lines, stderr = await run_cli(cli_arguments(url, release, duration_seconds='5', **dict(extra)),
                                         until=drive, env=env)
@@ -106,7 +109,8 @@ async def exercise(test, release, url, publisher, observer, extra=(), env=None):
     # rejected broker traffic never reached any subscriber.
     test.assertEqual([(m.split(' ', 2)[1], json.loads(m.split(' ', 2)[2])) for m in witnessed['msgs']], [
         ('witness-rdma', {'RDMA_InitializeSetup': rdma[0]}), ('witness-log', {'Log': logs[0]}),
-        ('witness-rdma', {'RDMA_InitializeSetup': rdma[1]}), ('witness-log', {'Log': decoder_invalid}),
+        ('witness-rdma', {'RDMA_InitializeSetup': rdma[1]}),
+        *([] if corrected_sleet() else [('witness-log', {'Log': decoder_invalid})]),
         ('witness-rdma', {'RDMA_InitializeSetup': rdma[2]}), ('witness-log', {'Log': logs[1]}),
         ('witness-log', {'Log': logs[2]})])
     return code, lines, stderr
@@ -115,7 +119,8 @@ async def exercise(test, release, url, publisher, observer, extra=(), env=None):
 def assert_session(test, release, code, lines, stderr):
     """Exact typed CLI output; returns (rdma_sid, log_sid)."""
     output = '\n'.join(lines)
-    test.assertEqual(code, client.EXIT_DEGRADED, output + stderr)  # exactly one decoder rejection
+    rejected = 0 if corrected_sleet() else 1  # corrected broker: refused before routing
+    test.assertEqual(code, client.EXIT_DEGRADED if rejected else client.EXIT_OK, output + stderr)
     rdma_sid = re.search(r'^SUBSCRIBED RDMA_InitializeSetup topic=uci\.rdma sid=(\S+) '
                          r'payload=RDMA_InitializeSetupMT$', output, re.M)
     log_sid = re.search(r'^SUBSCRIBED Log topic=uci\.log sid=(\S+) payload=LogMT$', output, re.M)
@@ -135,14 +140,14 @@ def assert_session(test, release, code, lines, stderr):
     test.assertEqual([line for line in normalized if line.startswith('RECEIVED RDMA_')], expected['rdma'])
     test.assertEqual([line for line in normalized if line.startswith('RECEIVED Log ')], expected['log'])
     test.assertEqual(stderr.count('REJECTED Log payload (CodecFailure: payload decoder rejected message)'),
-                     1, stderr)
+                     rejected, stderr)
     test.assertNotIn('REJECTED RDMA_InitializeSetup', stderr)
     for private in ('2026-02-30', 'LOUD', 'PY016', 'Independent full-schema golden', '00FF', 'NATO:EXAMPLE'):
         test.assertNotIn(private, output + stderr)
     test.assertEqual(lines[-3:], [f'UNSUBSCRIBED sid={log_sid} message=Log',
                                   f'UNSUBSCRIBED sid={rdma_sid} message=RDMA_InitializeSetup',
-                                  'CLOSED received=6 rejected=1 callback-failures=0 '
-                                  'RDMA_InitializeSetup=3/0 Log=3/1'])
+                                  f'CLOSED received=6 rejected={rejected} callback-failures=0 '
+                                  f'RDMA_InitializeSetup=3/0 Log=3/{rejected}'])
     return rdma_sid, log_sid
 
 
@@ -183,7 +188,8 @@ class RealSleetWithLog(unittest.IsolatedAsyncioTestCase):
                       f'schema={schema}', lines)
         assert_broker_ownership(self, events, rdma_sid, log_sid, peers=2)
         print(f'PY-OMS-021 REAL SLEET UCI {release}: PASSED received=6 rdma=3 log=3 '
-              f'decoder-rejected=1 broker-rejected=1 unauthorized-rejected=1 '
+              f'{"broker-rejected-date=1" if corrected_sleet() else "decoder-rejected=1"} '
+              f'broker-rejected=1 unauthorized-rejected=1 '
               f'sids={rdma_sid},{log_sid}', flush=True)
 
     async def test_uci25_rdma_and_log_on_one_connection(self):

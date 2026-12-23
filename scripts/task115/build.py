@@ -11,11 +11,17 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+# CPP-OMS-014R2: the original pin below is the default; only an exact, verified
+# corrected-53393423 request (scripts/cpp_oms_014/ada_broker_identity.py) selects
+# another identity, and every existing check then applies to that identity.
 PINS = dict(aht="827b0c17dd964e935f8e88912ce0611ee92b6f16",
             codec="765d9cd612838eb00645037977c8cc9af7171c3e",
             sleet="e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b",
             uci25="093610b7753944059360d3236770ab446d039556",
             uci26="78eb61b6112c8bffa40820c33124b57787fc5bd9")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts/cpp_oms_014'))
+import ada_broker_identity  # noqa: E402
+PINS = ada_broker_identity.pins(PINS)
 SCHEMAS = {
     "25": {"UCI_MessageDefinitions_v2_5_0.xsd": "ac9430499e1107371345e04430895c8c9f18578c1a6b022958ca43ae8aa7bf27",
            "UCI_SecurityMarkings_v2_5_0.xsd": "4a8056f1503234d423a0c2495844ab65387febced62bea58b87d4f343e9e7a0b"},

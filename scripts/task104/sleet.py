@@ -20,6 +20,11 @@ import cases
 
 REV = 'e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b'
 TREE = '7e705f4eb5f658957bd414b4abc8207311f3c1e4'
+# CPP-OMS-014R2: the original pin above is the default. Only the exact reviewed
+# corrected identity (scripts/qualification_broker.py) changes the boundary.
+ORIGINAL = (REV, TREE)
+# Members the corrected broker validates lexically (BROKER_REJECTED).
+CORRECTED_PATHS = {'invalid-timestamp': 'SurvivabilityRiskLevel.MessageHeader.Timestamp'}
 
 
 def execute(checkout, consumer, schema, release, directory):
@@ -27,6 +32,11 @@ def execute(checkout, consumer, schema, release, directory):
     identity = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD', 'HEAD^{tree}'], text=True)
     assert identity.splitlines() == [REV, TREE]
     assert not subprocess.check_output(['git', '-C', str(checkout), 'status', '--porcelain'])
+    attribution = None
+    if (REV, TREE) != ORIGINAL:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'cpp_oms_014'))
+        import ada_decoder_peer as attribution
+        attribution.require_corrected(REV, TREE)
     binary = checkout / 'target/release/sleet'
     (directory / 'sleet-source.txt').write_text(identity)
     (directory / 'sleet-binary.sha256').write_text(hashlib.sha256(binary.read_bytes()).hexdigest() + '\n')
@@ -66,6 +76,7 @@ def execute(checkout, consumer, schema, release, directory):
     (directory / 'server.command.json').write_text(json.dumps(server_command) + '\n')
     child = None
     reader = None
+    peer = None
     errors = []
     with (directory / 'server.stdout').open('wb') as out, (directory / 'server.stderr').open('wb') as err:
         server = subprocess.Popen(server_command, stdout=out, stderr=err, env=dict(os.environ, RUST_LOG='debug', NO_COLOR='1'))
@@ -82,7 +93,11 @@ def execute(checkout, consumer, schema, release, directory):
                 time.sleep(0.02)
             assert f'schema_version="002.{release[-1]}.0"' in log and 'schema loaded' in log
             url = f'ws://127.0.0.1:{match[1]}/'
-            command = [str(consumer), url, f'002.{release[-1]}.0', str(documents), str(expectations)]
+            consumer_url = url
+            if attribution:
+                peer = attribution.DecoderPeer(int(match[1]))
+                consumer_url = peer.url
+            command = [str(consumer), consumer_url, f'002.{release[-1]}.0', str(documents), str(expectations)]
             (directory / 'consumer.command.json').write_text(json.dumps(command) + '\n')
             child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             lines = queue.Queue()
@@ -113,9 +128,16 @@ def execute(checkout, consumer, schema, release, directory):
                     response = exchange(client, label, command, prefix, detail)
                     if label in cases.BROKER_DETAILS:
                         assert cases.BROKER_DETAILS[label][1] in response, 'wrong broker rejection path/detail'
-                for label, invalid in cases.decoder_invalid(release):
-                    exchange(client, label, 'PUB task104-survivability ' + json.dumps({'SurvivabilityRiskLevel': invalid}), '+OK')
+                if attribution:
+                    observer = attribution.open_observer(connect, url, initialize, exchange, 'SurvivabilityRiskLevel', 'task104-survivability')
+                    attribution.broker_rejected_controls(exchange, client, observer, peer, 'task104-survivability', 'SurvivabilityRiskLevel',
+                        cases.decoder_invalid(release), CORRECTED_PATHS, transcript)
+                else:
+                    for label, invalid in cases.decoder_invalid(release):
+                        exchange(client, label, 'PUB task104-survivability ' + json.dumps({'SurvivabilityRiskLevel': invalid}), '+OK')
                 exchange(client, 'same-subscription-recovery', 'PUB task104-survivability ' + json.dumps({'SurvivabilityRiskLevel': positives[0][1]}), '+OK')
+                if attribution:
+                    attribution.observer_recovered(observer, 'SurvivabilityRiskLevel', positives[0][1], transcript)
                 for index, (label, doc, _) in enumerate(positives[1:], 1):
                     deadline = time.monotonic() + 15
                     while True:
@@ -175,7 +197,11 @@ def execute(checkout, consumer, schema, release, directory):
                 server.kill()
                 server.wait(timeout=5)
             (directory / 'server.exit').write_text(str(server.returncode) + '\n')
+            if peer is not None:
+                peer.close(directory)
     assert server.returncode == 0, 'unclean server close'
+    if peer is not None:
+        peer.require_clean(injected=1)
     log = (directory / 'server.stdout').read_text()
     assert 'route PUB message' in log and 'message_name=SurvivabilityRiskLevel' in log
     assert 'shutdown complete' in log
@@ -185,6 +211,8 @@ def execute(checkout, consumer, schema, release, directory):
     result = dict(completed=True, release=release, revision=REV, tree=TREE, handlers=12,
                   witness_handlers=1, decode_rejected=1, published=6, broker_rejected=17,
                   consumer_exit=0, server_exit=0, cleanup=True)
+    if attribution:
+        result.update(broker_rejected=18, decoder_rejection_source='independent-peer')
     (directory / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
     print('TASK104_REAL_SLEET_CELL_COMPLETE', release, 'handlers=12 decode_rejected=1 witness=1', flush=True)
 

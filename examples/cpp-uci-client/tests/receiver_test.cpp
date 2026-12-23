@@ -158,16 +158,31 @@ TEST_CASE(decoder_versus_broker_rejection) {
     raw::Client publisher = wire();
     app::Client client(settings(64));
     start(client);
-    // Broker-admitted, client-rejected: Sleet +OK and the MSG really crosses Sleet.
     const std::string bad = documents::decoder_rejected(kSchema);
-    publish(publisher, bad);
-    CHECK_EQ(observer.receive().value_or(""), "MSG wire {\"Log\":" + bad + "}");
+    // CPP-OMS-014R2 (test-only): the boundary is selected from the broker
+    // identity verified by the runner, never from the broker's response. The
+    // original pin admits "000" (CLIENT_DECODER_REJECTED); the reviewed
+    // corrected profile refuses it (BROKER_REJECTED). Independent-peer decoder
+    // coverage for the corrected profile is in check_verified_wss.py.
+    const char* profile = std::getenv("AMS_GRA_QUALIFICATION_BROKER");
+    const bool validates_hex = profile != nullptr && std::string(profile) == "corrected-53393423";
+    if (validates_hex) {
+        const std::string refused = publisher.command("PUB uci.log {\"Log\":" + bad + "}");
+        CHECK(refused.rfind("-ERR Invalid-Message schema validation failed: FacetViolation { path: "
+                            "\"Log.MessageData.Data\", facet: \"lexicalRepresentation\"",
+                            0) == 0);
+        CHECK(!observer.receive(kQuiet).has_value());
+    } else {
+        // Broker-admitted, client-rejected: Sleet +OK and the MSG really crosses Sleet.
+        publish(publisher, bad);
+        CHECK_EQ(observer.receive().value_or(""), "MSG wire {\"Log\":" + bad + "}");
+    }
     // A valid Log on the same subscription afterwards is received normally.
     publish(publisher, documents::variant(kSchema, 2));
     CHECK(observer.receive().has_value());
     std::vector<std::string> notices;
     const auto items = receive(client, 1, &notices);
-    for (int i = 0; i < 20 && notices.empty(); ++i) {
+    for (int i = 0; i < 20 && (validates_hex || notices.empty()); ++i) {
         const app::Next next = client.next(std::chrono::steady_clock::now() + milliseconds(50));
         if (next.kind == app::Next::Kind::notice) {
             notices.push_back(next.line);
@@ -175,10 +190,14 @@ TEST_CASE(decoder_versus_broker_rejection) {
     }
     CHECK_EQ(items.size(), std::size_t{1});
     CHECK(!items.empty() && items[0].sequence == 1U);  // the rejected MSG never reached the callback
-    CHECK_EQ(notices.size(), std::size_t{1});
-    const std::string expected = "DECODE-ERROR Log rejected by the client: codec path=LogMT.MessageData.Data";
-    CHECK(!notices.empty() && notices[0].rfind(expected, 0) == 0);
-    CHECK(!notices.empty() && notices[0].find("\"000\"") == std::string::npos);  // content not displayed
+    if (validates_hex) {
+        CHECK(notices.empty());  // no decoder event for a document that never arrived
+    } else {
+        CHECK_EQ(notices.size(), std::size_t{1});
+        const std::string expected = "DECODE-ERROR Log rejected by the client: codec path=LogMT.MessageData.Data";
+        CHECK(!notices.empty() && notices[0].rfind(expected, 0) == 0);
+        CHECK(!notices.empty() && notices[0].find("\"000\"") == std::string::npos);  // content not displayed
+    }
     // Broker rejections: -ERR to the publisher, no MSG, no event, no callback.
     const std::string denied = publisher.command("PUB uci.log {\"Log\":" + documents::broker_rejected(kSchema) + "}");
     CHECK(denied.rfind("-ERR Invalid-Message", 0) == 0 && denied.find("Severity") != std::string::npos);
@@ -187,11 +206,11 @@ TEST_CASE(decoder_versus_broker_rejection) {
     CHECK(!observer.receive(kQuiet).has_value());
     CHECK(client.next(std::chrono::steady_clock::now() + kQuiet).kind == app::Next::Kind::idle);
     const app::ShutdownReport report = client.shutdown();
-    CHECK_EQ(report.stats.decode_errors, std::uint64_t{1});
+    CHECK_EQ(report.stats.decode_errors, std::uint64_t{validates_hex ? 0U : 1U});
     CHECK_EQ(report.stats.delivered, std::uint64_t{1});
     CHECK(report.clean());
-    std::cout << "CPP-OMS-008 " << kSchema << " decoder rejection then valid Log; broker rejections: PASSED"
-              << std::endl;
+    std::cout << "CPP-OMS-008 " << kSchema << (validates_hex ? " BROKER_REJECTED" : " CLIENT_DECODER_REJECTED")
+              << " malformed hexBinary then valid Log; broker rejections: PASSED" << std::endl;
 }
 
 TEST_CASE(wrong_global_element_name_is_refused_by_sleet) {

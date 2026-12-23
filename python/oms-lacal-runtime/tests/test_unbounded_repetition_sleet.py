@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from oms_lacal import CodecBinding, CodecFailure, CodecRegistry, LacalRuntime, RuntimeConfig, ServerRejection
-from support import ROOT, OAM, sleet_identity
+from support import ROOT, OAM, corrected_sleet, decoder_peer_control, sleet_identity
 
 
 class UnboundedSleetTests(unittest.IsolatedAsyncioTestCase):
@@ -119,8 +119,18 @@ class UnboundedSleetTests(unittest.IsolatedAsyncioTestCase):
                             self.assertTrue(received.empty())
                             await api.function_loop.exchange_output.publish(publisher, value)
                             self.assertEqual(await asyncio.wait_for(received.get(), 5), value)
-                        self.assertTrue(any(row['outcome'] == 'generated decoder rejection' for row in observations),
-                                        'required malformed transport-to-decoder coverage did not execute')
+                        if not corrected_sleet():
+                            # The original pin admits at least one malformed document.
+                            self.assertTrue(any(row['outcome'] == 'generated decoder rejection'
+                                                for row in observations),
+                                            'required malformed transport-to-decoder coverage did not execute')
+                        else:
+                            # CPP-OMS-014R2: the reviewed corrected broker validates every
+                            # one of these documents (BROKER_REJECTED, no decoder call). The
+                            # mandatory transport-to-decoder coverage is then provided by
+                            # real inbound MSG frames from an independent peer, below.
+                            self.assertTrue(all(row['outcome'] == 'broker rejection' for row in observations),
+                                            observations)
                         await handle.unsubscribe()
                         self.assertFalse(handle.active)
                         self.assertEqual(len(subscriber._subscriptions), 0)
@@ -140,6 +150,15 @@ class UnboundedSleetTests(unittest.IsolatedAsyncioTestCase):
                         shutil.copyfile(path / 'broker.log', evidence_path / 'broker.log')
                         shutil.copytree(path / 'sequence_models', evidence_path / 'generated')
                         (evidence_path / 'observations.json').write_text(json.dumps(observations, indent=2) + '\n')
+            if corrected_sleet():
+                # Same malformed bodies, real inbound MSG frames on the production
+                # subscription; each must be a CodecFailure followed by recovery.
+                calls = len(decoder_calls)
+                value = m.Payload(required=('a', 'b', 'a'), times=('2000-02-29T00:00:00.1200Z',))
+                await decoder_peer_control(self, registry, api.function_loop.exchange_input.subscribe,
+                                           'SequenceNotice', 'sequence.loop',
+                                           [row['payload'] for row in observations], c.encode_Payload, value)
+                self.assertEqual(len(decoder_calls), calls + 2 * len(observations))
             await asyncio.sleep(0)
             self.assertEqual([task for task in asyncio.all_tasks() - initial_tasks if not task.done()], [])
             print('PY012 PINNED SLEET UNBOUNDED REPETITION: PASSED', flush=True)

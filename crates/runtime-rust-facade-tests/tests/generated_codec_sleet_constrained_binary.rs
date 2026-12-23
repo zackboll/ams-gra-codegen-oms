@@ -233,30 +233,43 @@ fn task053_constrained_binary_generated_codec_round_trips_through_real_sleet() {
     assert_eq!(received.middle.as_slice(), [0x00, 0x0A, 0xEE, 0xFF]);
     eprintln!("REAL SLEET CONSTRAINED BINARY: legal document accepted and routed");
 
-    // 2. OBSERVATION: a legal 4-octet Exact4 encodes to 8 characters, which
-    //    pinned Sleet rejects (it counts characters). Recorded, not relied on.
+    // 2. A legal 4-octet Exact4 encodes to 8 characters. The original pin
+    //    counts characters and rejects it (recorded baseline defect control);
+    //    the reviewed corrected profile counts octets and must deliver it.
+    let corrected =
+        std::env::var("AMS_GRA_QUALIFICATION_BROKER").as_deref() == Ok("corrected-53393423");
     let mut with_exact = sample(54);
     with_exact.exact = Some(m::Exact4::new(vec![0xDE, 0xAD, 0xBE, 0xEF]).expect("4 octets"));
     let publish = blob::exchange_output_sleet_blob::publish(&mut runtime, &with_exact);
-    let events = drain(&mut runtime);
-    eprintln!(
-        "REAL SLEET EXACT4 OBSERVATION: publish = {:?}",
-        publish.as_ref().err()
-    );
-    eprintln!("REAL SLEET EXACT4 OBSERVATION: events = {events:?}");
-    assert!(seen.try_recv().is_err(), "not routed by pinned Sleet");
-    assert_eq!(
-        server_errors(&events),
-        [
-            "schema validation failed: FacetViolation { path: \"SleetBlobNotice.Exact\", \
+    if corrected {
+        publish.expect("publish");
+        let received = seen
+            .recv_timeout(WAIT)
+            .expect("ACCEPTED_AND_DELIVERED Exact4");
+        assert_eq!(received, with_exact, "exact typed octets");
+        assert!(runtime.try_recv_event().is_none());
+        eprintln!("REAL SLEET EXACT4: corrected broker ACCEPTED_AND_DELIVERED 4 octets");
+    } else {
+        let events = drain(&mut runtime);
+        eprintln!(
+            "REAL SLEET EXACT4 OBSERVATION: publish = {:?}",
+            publish.as_ref().err()
+        );
+        eprintln!("REAL SLEET EXACT4 OBSERVATION: events = {events:?}");
+        assert!(seen.try_recv().is_err(), "not routed by pinned Sleet");
+        assert_eq!(
+            server_errors(&events),
+            [
+                "schema validation failed: FacetViolation { path: \"SleetBlobNotice.Exact\", \
           facet: \"length\", detail: \"length 8 != 4\" }"
-        ],
-        "pinned Sleet outcome changed; update the Task 053 record"
-    );
-    eprintln!(
-        "REAL SLEET EXACT4 OBSERVATION: pinned Sleet counts hexBinary length in CHARACTERS \
+            ],
+            "pinned Sleet outcome changed; update the Task 053 record"
+        );
+        eprintln!(
+            "REAL SLEET EXACT4 OBSERVATION: pinned Sleet counts hexBinary length in CHARACTERS \
          and rejects a spec-legal 4-octet Exact4 (8 characters)"
-    );
+        );
+    }
     subscription.unsubscribe().expect("unsubscribe");
     runtime.close().expect("close");
 
@@ -285,6 +298,31 @@ fn task053_constrained_binary_generated_codec_round_trips_through_real_sleet() {
         probe_seen.recv_timeout(Duration::from_millis(200)).is_err(),
         "a 1-octet Between2And6 must never reach a typed handler"
     );
+    if corrected {
+        // BROKER_REJECTED at the exact facet; no decoder event for input
+        // that never arrived. The generated constructor stays covered directly.
+        assert!(publish.is_ok(), "non-verbose PUB write");
+        let errors = server_errors(&events);
+        assert_eq!(errors.len(), 1, "{events:?}");
+        assert!(
+            errors[0].starts_with(
+                "schema validation failed: FacetViolation { path: \"SleetBlobNotice.Ranged\", \
+                 facet: \"minLength\""
+            ),
+            "{errors:?}"
+        );
+        assert!(decode_errors(&events).is_empty());
+        assert!(
+            m::Between2And6::new(vec![0xAB]).is_none(),
+            "generated constructor rejects 1 octet"
+        );
+        eprintln!("REAL SLEET CONSTRAINED BINARY PROBE: corrected broker BROKER_REJECTED 1 octet");
+        let _ = probe_subscription.unsubscribe();
+        let _ = probe.close();
+        let _ = std::fs::remove_dir_all(&dir);
+        eprintln!("REAL SLEET GENERATED CONSTRAINED BINARY CODEC: PASSED");
+        return;
+    }
     assert!(publish.is_ok(), "Sleet accepted the PUB");
     assert_eq!(
         decode_errors(&events),

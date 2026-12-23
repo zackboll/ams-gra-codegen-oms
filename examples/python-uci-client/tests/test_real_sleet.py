@@ -16,7 +16,7 @@ import signal
 import unittest
 
 from support import (TOPIC, Broker, RawPeer, bindings_directory, cleanup_bindings, client,
-                     golden, run_cli, variant)
+                     corrected_rejection, corrected_sleet, golden, run_cli, variant)
 
 V4 = {'IPv4_Endpoint': {'IPv4_Address': '198.51.100.42', 'Prefix': 24}}
 V6 = {'IPv6_Endpoint': {'IPv6_Address': 'fE80::aBcD'}}
@@ -71,32 +71,37 @@ async def exercise(test, release, url, publisher, observer, extra=(), env=None):
             test.assertEqual(await publisher.publish(body), ('+OK', []))
         witnessed['broker'] = (await publisher.publish(broker_invalid))[0]
         witnessed['unauthorized'] = (await publisher.publish(golden(release), name='Log'))[0]
-        test.assertEqual(await publisher.publish(decoder_invalid), ('+OK', []))
+        # CPP-OMS-014R2: layer chosen from the verified broker identity. The
+        # corrected broker refuses the impossible date itself (BROKER_REJECTED).
+        expected = (corrected_rejection('RDMA_InitializeSetup'), []) if corrected_sleet() else ('+OK', [])
+        test.assertEqual(await publisher.publish(decoder_invalid), expected)
         test.assertEqual(await publisher.publish(valid[2]), ('+OK', []))
-        witnessed['msgs'] = [await observer.recv() for _ in range(4)]
+        witnessed['msgs'] = [await observer.recv() for _ in range(3 if corrected_sleet() else 4)]
 
     code, lines, stderr = await run_cli(cli_arguments(url, release, duration_seconds='4', **dict(extra)),
                                         until=drive, env=env)
     test.assertRegex(witnessed['broker'], r'^-ERR Invalid-Message ')
     test.assertRegex(witnessed['unauthorized'], r'^-ERR Illegal-State ')
     test.assertEqual([json.loads(m.split(' ', 2)[2]) for m in witnessed['msgs']],
-                     [{'RDMA_InitializeSetup': b} for b in (*valid[:2], decoder_invalid, valid[2])])
+                     [{'RDMA_InitializeSetup': b} for b in (*valid[:2], *([] if corrected_sleet() else [decoder_invalid]),
+                                                         valid[2])])
     test.assertTrue(all(m.startswith('MSG witness ') for m in witnessed['msgs']))
     return code, lines, stderr
 
 
 def assert_session(test, release, code, lines, stderr):
     output = '\n'.join(lines)
-    test.assertEqual(code, client.EXIT_DEGRADED, output + stderr)  # exactly one decoder rejection
+    rejected = 0 if corrected_sleet() else 1  # corrected broker: refused before routing
+    test.assertEqual(code, client.EXIT_DEGRADED if rejected else client.EXIT_OK, output + stderr)
     test.assertEqual([line for line in lines if line.startswith('RECEIVED ')], expected_lines(release))
     test.assertEqual(stderr.count('REJECTED RDMA_InitializeSetup payload '
-                                  '(CodecFailure: payload decoder rejected message)'), 1, stderr)
+                                  '(CodecFailure: payload decoder rejected message)'), rejected, stderr)
     test.assertNotIn('2026-02-30', output + stderr)
     sid = re.search(r'^SUBSCRIBED RDMA_InitializeSetup topic=uci\.rdma sid=(\S+) '
                     r'payload=RDMA_InitializeSetupMT duration=4s$', output, re.M)
     test.assertIsNotNone(sid, output)
     test.assertEqual(lines[-2:], [f'UNSUBSCRIBED sid={sid[1]}',
-                                  'CLOSED received=3 rejected=1 callback-failures=0'])
+                                  f'CLOSED received=3 rejected={rejected} callback-failures=0'])
     return sid[1]
 
 
@@ -122,7 +127,8 @@ class RealSleet(unittest.IsolatedAsyncioTestCase):
         self.assertIn(f'subscription removed sid={sid}', events)
         # Only the CLI unsubscribed; the witness connection simply closed.
         self.assertEqual(events.count('dispatch UNSUB'), 1)
-        print(f'PY-OMS-020 REAL SLEET UCI {release}: PASSED received=3 decoder-rejected=1 '
+        layer = 'broker-rejected-date=1' if corrected_sleet() else 'decoder-rejected=1'
+        print(f'PY-OMS-020 REAL SLEET UCI {release}: PASSED received=3 {layer} '
               f'broker-rejected=1 unauthorized-rejected=1 sid={sid}', flush=True)
 
     async def test_uci25_authentic_rdma_reception(self):

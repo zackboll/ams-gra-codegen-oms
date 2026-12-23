@@ -27,7 +27,7 @@ import python_uci_client as client  # noqa: E402
 
 SLEET_REV = 'e38f61d8ce0d75c8508434a52f2ed77c69cf6a3b'
 SLEET_TREE = '7e705f4eb5f658957bd414b4abc8207311f3c1e4'
-if os.environ.get('AMS_GRA_QUALIFICATION_BROKER'):
+if any(key.startswith('AMS_GRA_QUALIFICATION_BROKER') for key in os.environ):
     # CPP-OMS-014 (test-only): the pin above stays the default. Another broker is
     # used only when explicitly and exactly identified; the clean pinned-checkout
     # check below then applies to that identity.
@@ -40,6 +40,24 @@ TOPIC = 'uci.rdma'
 LOG_TOPIC = 'uci.log'
 SURVIVABILITY_TOPIC = 'uci.survivability'
 TLS_HELPER = ROOT / 'examples/rust-uci-client/tests/support/tls_endpoint.py'
+
+
+def corrected_sleet():
+    """CPP-OMS-014R2: True only for the exactly selected, verified corrected
+    profile. The outcome layer is chosen from this identity, never from a
+    broker response; with no selector the original-pin expectations apply."""
+    if not any(key.startswith('AMS_GRA_QUALIFICATION_BROKER') for key in os.environ):
+        return False
+    selection = qualification_broker.selected()[0]
+    qualification_broker.verify_installed(selection, Path(os.environ['AMS_GRA_SLEET_BIN']))
+    return selection == qualification_broker.CORRECTED
+
+
+def corrected_rejection(element):
+    """Exact BROKER_REJECTED text for the impossible MessageHeader.Timestamp."""
+    return ('-ERR Invalid-Message schema validation failed: FacetViolation { path: '
+            '"' + element + '.MessageHeader.Timestamp", facet: "lexicalRepresentation", '
+            "detail: \"value '2026-02-30T03:04:05Z' is not a valid xs:dateTime\" }")
 
 
 def golden(release):
@@ -192,6 +210,8 @@ def sleet_binary():
     value = os.environ.get('AMS_GRA_SLEET_BIN')
     if not value or not Path(value).is_file():
         raise RuntimeError('AMS_GRA_SLEET_BIN must name the pinned Sleet release binary')
+    if any(key.startswith('AMS_GRA_QUALIFICATION_BROKER') for key in os.environ):
+        qualification_broker.verify_installed(qualification_broker.selected()[0], Path(value))
     binary = Path(value).resolve()
     checkout = binary.parents[2]
     identity = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD',

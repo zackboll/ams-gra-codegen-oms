@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +40,19 @@ class QualificationBroker(unittest.TestCase):
     def test_exact_request_is_accepted(self):
         self.assertEqual(broker.selected(request()), ('candidate', *CANDIDATE[:3]))
         self.assertEqual(broker.selected(request('baseline')), ('baseline', *BASELINE[:3]))
+
+    def test_corrected_profile_and_partial_environment(self):
+        corrected = broker.PINS[broker.CORRECTED]
+        good = request(broker.CORRECTED, LOCK_SHA256=corrected[3])
+        self.assertEqual(broker.requested(good), (broker.CORRECTED, *corrected[:3]))
+        self.assertIsNone(broker.requested({}))
+        for key in good:
+            for values in ({k: v for k, v in good.items() if k != key}, dict(good, **{key: ''})):
+                with self.subTest(key=key, values=values), self.assertRaises(ValueError):
+                    broker.requested(values)
+        for key, value in zip(('REPOSITORY', 'REVISION', 'TREE', 'LOCK_SHA256'), BASELINE, strict=True):
+            with self.subTest(mixed=key), self.assertRaises(ValueError):
+                broker.requested(dict(good, **{f'{broker.ENVIRONMENT}_{key}': value}))
 
     def test_incorrect_or_incomplete_identities_are_rejected(self):
         rejected = [
@@ -121,6 +135,36 @@ class QualificationBroker(unittest.TestCase):
                 broker.build('candidate', checkout, checkout / 'target')
             with self.assertRaisesRegex(ValueError, 'outside both source trees'):
                 broker.build('candidate', checkout, ROOT / 'target/cpp-oms-014')
+
+            actual = subprocess.check_output(['git', '-C', checkout, 'rev-parse', 'HEAD', 'HEAD^{tree}'], text=True).splitlines()
+            pin = (CANDIDATE[0], *actual, broker.digest(checkout / 'Cargo.lock'))
+            with patch.dict(broker.PINS, {broker.CORRECTED: pin}):
+                with self.assertRaisesRegex(ValueError, 'detached'):
+                    broker.verify(broker.CORRECTED, checkout)
+                git(checkout, 'checkout', '--quiet', '--detach', 'HEAD')
+                self.assertEqual(broker.verify(broker.CORRECTED, checkout)['revision'], actual[0])
+                (checkout / 'untracked').touch()
+                with self.assertRaisesRegex(ValueError, 'not clean'):
+                    broker.verify(broker.CORRECTED, checkout)
+                (checkout / 'untracked').unlink()
+                for index, pattern in ((2, 'revision/tree'), (3, 'lockfile fingerprint')):
+                    wrong = tuple('wrong' if i == index else value for i, value in enumerate(pin))
+                    with patch.dict(broker.PINS, {broker.CORRECTED: wrong}), self.assertRaisesRegex(ValueError, pattern):
+                        broker.verify(broker.CORRECTED, checkout)
+
+    def test_missing_and_substituted_binary(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            binary = Path(temporary) / 'sleet'
+            binary.write_bytes(b'build output')
+            binary.chmod(0o755)
+            receipt = dict(executable=str(binary), executable_sha256=broker.digest(binary))
+            broker.verify_executable(receipt, binary)
+            binary.write_bytes(b'substitute')
+            with self.assertRaisesRegex(ValueError, 'substituted'):
+                broker.verify_executable(receipt, binary)
+            binary.unlink()
+            with self.assertRaisesRegex(ValueError, 'missing'):
+                broker.verify_executable(receipt, binary)
 
 
 if __name__ == '__main__':

@@ -17,6 +17,7 @@ const MESSAGE: &str = "RDMA_InitializeSetup";
 const UUID: &str = "12345678-1234-1234-8234-123456789abc";
 
 include!("../real_sleet_support/mod.rs");
+include!("../real_sleet_support/attribution.rs");
 
 fn golden() -> Value {
     serde_json::from_str(GOLDEN).expect("unchanged independent Task092 golden")
@@ -393,9 +394,20 @@ fn pinned_sleet_roundtrip_and_recovery() {
         "UnknownGlobalElement",
         false,
     ));
+    let corrected = corrected_broker();
+    let mut decoder_controls = Vec::new();
     for (name, document, diagnostic, decoder) in cases {
         let result = executor.block_on(raw_publish(&mut publisher, TOPIC, &document));
-        if decoder {
+        if decoder && corrected {
+            let path = format!("{MESSAGE}.MessageHeader.Timestamp");
+            let details = assert_broker_rejected(result, &path, "lexicalRepresentation");
+            executor.block_on(async {
+                assert!(tokio::time::timeout(QUIET, observer.recv()).await.is_err(), "no rejected MSG");
+            });
+            assert!(runtime.recv_event_timeout(QUIET).is_none(), "no decoder event for undelivered input");
+            eprintln!("RUST-OMS-002 {VERSION} {name}: BROKER_REJECTED: {details}");
+            decoder_controls.push((name.to_owned(), document[MESSAGE].clone(), diagnostic.to_owned()));
+        } else if decoder {
             result.expect("Task103: pinned Sleet admits invalid timestamp");
             assert_eq!(receive_wire(&mut observer), document, "actual invalid MSG");
             match runtime
@@ -443,6 +455,23 @@ fn pinned_sleet_roundtrip_and_recovery() {
         assert_eq!(ServiceCodec.encode_payload(&recovered).unwrap(), golden());
         assert!(runtime.try_recv_event().is_none());
         eprintln!("RUST-OMS-002 {VERSION} {name}: same-subscription recovery PASSED");
+    }
+    if corrected {
+        assert_eq!(decoder_controls.len(), 1, "the former decoder negative is preserved");
+        independent_decoder_control(
+            "RUST-OMS-002",
+            MESSAGE,
+            TOPIC,
+            |runtime, tx| {
+                svc::exchange_receive::subscribe(runtime, move |value: &svc::exchange_receive::Payload| {
+                    tx.send(value.clone()).unwrap();
+                })
+                .unwrap()
+            },
+            decoder_controls,
+            &golden(),
+            |value| inspect(value, &golden()),
+        );
     }
     let denied = executor
         .block_on(raw_publish(

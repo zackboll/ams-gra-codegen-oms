@@ -209,6 +209,48 @@ fn task052_hex_binary_generated_codec_round_trips_through_real_sleet() {
         publish.as_ref().err()
     );
     eprintln!("REAL SLEET HEXBINARY PROBE: events = {events:?}");
+    // CPP-OMS-014R2: the expected boundary is taken from the reviewed broker
+    // identity verified by run-real-sleet-test.sh, never from the response.
+    if std::env::var("AMS_GRA_QUALIFICATION_BROKER").as_deref() == Ok("corrected-53393423") {
+        // BROKER_REJECTED: asynchronous ServerError with the exact category
+        // and member path; no decoder event and no typed handler.
+        assert!(publish.is_ok(), "non-verbose PUB write");
+        let server_errors: Vec<String> = events
+            .iter()
+            .filter_map(|event| match event {
+                RuntimeEvent::ServerError { details, .. } => details.clone(),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(server_errors.len(), 1, "{events:?}");
+        assert!(
+            server_errors[0].starts_with(
+                "schema validation failed: FacetViolation { path: \"BlobNotice.Data\", \
+                 facet: \"lexicalRepresentation\""
+            ),
+            "{server_errors:?}"
+        );
+        assert!(
+            !events
+                .iter()
+                .any(|event| matches!(event, RuntimeEvent::SubscriptionDecodeError { .. })),
+            "no decoder event for a document that never arrived"
+        );
+        assert!(probe_seen.recv_timeout(Duration::from_millis(200)).is_err());
+        // Direct generated decoder coverage is unchanged.
+        use ams_gra_oms_runtime_rust::OmsJsonCodec;
+        let mut direct = ServiceCodec.encode_payload(&sample()).expect("encode");
+        direct["Data"] = serde_json::Value::String(PROBE_INVALID_HEX.to_owned());
+        assert!(ServiceCodec.decode_payload(&direct).is_err());
+        eprintln!(
+            "REAL SLEET HEXBINARY PROBE: corrected broker BROKER_REJECTED {PROBE_INVALID_HEX:?}"
+        );
+        let _ = probe_subscription.unsubscribe();
+        let _ = probe.close();
+        let _ = std::fs::remove_dir_all(&dir);
+        eprintln!("REAL SLEET GENERATED HEXBINARY CODEC: PASSED");
+        return;
+    }
     // Observed with pinned e38f61d8: Sleet validates hexBinary only as a
     // JSON string, so it ROUTES "0G"; the GENERATED decoder then rejects it
     // and no typed handler runs.

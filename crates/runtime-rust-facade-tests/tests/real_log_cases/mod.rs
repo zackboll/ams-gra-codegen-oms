@@ -108,6 +108,7 @@ fn golden_and_binary_states() {
 }
 
 include!("../real_sleet_support/mod.rs");
+include!("../real_sleet_support/attribution.rs");
 
 #[test]
 fn pinned_sleet_roundtrip_and_recovery() {
@@ -219,9 +220,19 @@ fn pinned_sleet_roundtrip_and_recovery() {
         false,
         "LogMT".to_owned(),
     ));
+    let corrected = corrected_broker();
+    let mut decoder_controls = Vec::new();
     for (name, document, delivered, diagnostic) in cases {
         let result = executor.block_on(raw_publish(&mut publisher, TOPIC, &document));
-        if delivered {
+        if delivered && corrected {
+            let details = assert_broker_rejected(result, "Log.MessageData.Data", "lexicalRepresentation");
+            executor.block_on(async {
+                assert!(tokio::time::timeout(QUIET, observer.recv()).await.is_err(), "no rejected MSG");
+            });
+            assert!(runtime.recv_event_timeout(QUIET).is_none(), "no decoder event for undelivered input");
+            eprintln!("RUST-OMS-001 {VERSION} {name}: BROKER_REJECTED: {details}");
+            decoder_controls.push((name.clone(), document["Log"].clone(), diagnostic.clone()));
+        } else if delivered {
             result.expect("pinned Sleet admits hex strings");
             assert_eq!(
                 receive_wire(&mut observer),
@@ -273,6 +284,26 @@ fn pinned_sleet_roundtrip_and_recovery() {
         assert_eq!(ServiceCodec.encode_payload(&recovered).unwrap(), golden());
         assert!(runtime.try_recv_event().is_none());
         eprintln!("RUST-OMS-001 {VERSION} {name}: same-subscription recovery PASSED");
+    }
+    if corrected {
+        assert_eq!(decoder_controls.len(), 3, "every former decoder negative is preserved");
+        independent_decoder_control(
+            "RUST-OMS-001",
+            "Log",
+            TOPIC,
+            |runtime, tx| {
+                svc::exchange_receive::subscribe(runtime, move |value: &svc::exchange_receive::Payload| {
+                    tx.send(value.clone()).unwrap();
+                })
+                .unwrap()
+            },
+            decoder_controls,
+            &golden(),
+            |value| {
+                inspect(value);
+                assert_eq!(ServiceCodec.encode_payload(value).unwrap(), golden());
+            },
+        );
     }
     for topic in ["invalid topic", "unauthorized-topic"] {
         let error = executor

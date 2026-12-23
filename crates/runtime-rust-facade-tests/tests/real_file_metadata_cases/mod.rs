@@ -21,6 +21,7 @@ const BYTES: [u8; 32] = [
 const HEX: &str = "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F";
 
 include!("../real_sleet_support/mod.rs");
+include!("../real_sleet_support/attribution.rs");
 
 fn document(text: &str) -> Value {
     serde_json::from_str(text).expect("independently authored OMS JSON")
@@ -276,31 +277,42 @@ fn pinned_sleet_interoperability() {
     assert_eq!(receive_wire(&mut observer), json!({MESSAGE: maximum}));
     inspect(&seen.recv_timeout(WAIT).unwrap().1, &maximum);
 
-    // Sleet's existing hexBinary length-facet defect counts lexical characters,
-    // not decoded bytes. A valid 32-byte hash is locally accepted, broker rejected.
+    // The original pin counts hexBinary length in lexical characters and
+    // rejects this valid 32-octet hash (recorded baseline defect, a control).
+    // The reviewed corrected profile counts octets: ACCEPTED_AND_DELIVERED.
     let hashed = document(HASH);
     let mut checked_hash = decode(&hashed);
     checked_hash.messagedata.sha_2_hash = Some(m::SHA2256HashType::new(BYTES.to_vec()).unwrap());
-    // Production runtime is deliberately non-verbose: a successful write is
-    // not broker acceptance. Rejection arrives asynchronously as ServerError.
-    svc::exchange_publish::publish(&mut runtime, &checked_hash).unwrap();
-    let error = match runtime
-        .recv_event_timeout(WAIT)
-        .expect("asynchronous broker rejection")
-    {
-        RuntimeEvent::ServerError {
-            details: Some(details),
-            ..
-        } => details,
-        other => panic!("wrong boundary for valid hash: {other:?}"),
-    };
-    assert!(error.contains("FacetViolation"), "{error}");
-    executor.block_on(async {
-        assert!(tokio::time::timeout(QUIET, observer.recv()).await.is_err());
-    });
-    assert!(seen.recv_timeout(QUIET).is_err());
-    assert!(runtime.recv_event_timeout(QUIET).is_none());
-    eprintln!("RUST-OMS-010 {VERSION} valid 32-byte hash: broker rejected before routing: {error}");
+    let corrected = corrected_broker();
+    if corrected {
+        svc::exchange_publish::publish(&mut runtime, &checked_hash).unwrap();
+        assert_eq!(receive_wire(&mut observer), json!({MESSAGE: hashed}));
+        inspect(&seen.recv_timeout(WAIT).unwrap().1, &hashed);
+        assert!(runtime.try_recv_event().is_none());
+        eprintln!("RUST-OMS-010 {VERSION} valid 32-byte hash: ACCEPTED_AND_DELIVERED, exact octets");
+    } else {
+        // Production runtime is deliberately non-verbose: a successful write is
+        // not broker acceptance. Rejection arrives asynchronously as ServerError.
+        svc::exchange_publish::publish(&mut runtime, &checked_hash).unwrap();
+        let error = match runtime
+            .recv_event_timeout(WAIT)
+            .expect("asynchronous broker rejection")
+        {
+            RuntimeEvent::ServerError {
+                details: Some(details),
+                ..
+            } => details,
+            other => panic!("wrong boundary for valid hash: {other:?}"),
+        };
+        assert!(error.contains("FacetViolation"), "{error}");
+        assert!(error.contains("length 64 != 32"), "{error}");
+        executor.block_on(async {
+            assert!(tokio::time::timeout(QUIET, observer.recv()).await.is_err());
+        });
+        assert!(seen.recv_timeout(QUIET).is_err());
+        assert!(runtime.recv_event_timeout(QUIET).is_none());
+        eprintln!("RUST-OMS-010 {VERSION} valid 32-byte hash: baseline defect control, broker rejected: {error}");
+    }
     svc::exchange_publish::publish(&mut runtime, &decode(&normal)).unwrap();
     assert_eq!(receive_wire(&mut observer), json!({MESSAGE: normal}));
     inspect(&seen.recv_timeout(WAIT).unwrap().1, &normal);
@@ -326,10 +338,20 @@ fn pinned_sleet_interoperability() {
             false,
         ));
     }
+    let mut decoder_controls = Vec::new();
     for (name, body, diagnostic, decoder) in cases {
         let wire = json!({MESSAGE: body});
         let result = executor.block_on(raw_publish(&mut publisher, TOPIC, &wire));
-        if decoder {
+        if decoder && corrected {
+            let facet = if name == "sixteen-byte-hash" { "length" } else { "lexicalRepresentation" };
+            let details = assert_broker_rejected(result, "FileMetadata.MessageData.SHA_2_Hash", facet);
+            executor.block_on(async {
+                assert!(tokio::time::timeout(QUIET, observer.recv()).await.is_err());
+            });
+            assert!(runtime.recv_event_timeout(QUIET).is_none(), "no decoder event for undelivered input");
+            eprintln!("RUST-OMS-010 {VERSION} {name}: BROKER_REJECTED: {details}");
+            decoder_controls.push((name.clone(), body.clone(), diagnostic.clone()));
+        } else if decoder {
             result.expect("pinned broker admits lexical length 32");
             assert_eq!(receive_wire(&mut observer), wire);
             match runtime
@@ -369,6 +391,24 @@ fn pinned_sleet_interoperability() {
         inspect(&seen.recv_timeout(WAIT).unwrap().1, &normal);
         assert!(runtime.is_running());
         assert!(runtime.try_recv_event().is_none());
+    }
+    if corrected {
+        assert_eq!(decoder_controls.len(), 2, "both former decoder negatives are preserved");
+        let control_normal = normal.clone();
+        independent_decoder_control(
+            "RUST-OMS-010",
+            MESSAGE,
+            TOPIC,
+            |runtime, tx| {
+                svc::exchange_e::subscribe(runtime, move |value: &m::FileMetadataMT| {
+                    tx.send(value.clone()).unwrap();
+                })
+                .unwrap()
+            },
+            decoder_controls,
+            &normal,
+            |value| inspect(value, &control_normal),
+        );
     }
     for (name, topic, wire, diagnostic) in [
         (

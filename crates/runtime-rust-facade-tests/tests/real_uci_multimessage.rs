@@ -1,5 +1,8 @@
 //! Two independently typed generated endpoints on one schema-specific runtime.
 
+#[cfg(any(ams_gra_real_uci_multimessage25, ams_gra_real_uci_multimessage26))]
+mod common;
+
 #[cfg(ams_gra_real_uci_multimessage25)]
 mod uci25 {
     use ams_gra_oms_runtime_rust_facade_tests::real_uci_multimessage25 as generated;

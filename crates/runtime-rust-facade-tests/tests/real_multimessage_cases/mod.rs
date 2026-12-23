@@ -24,6 +24,7 @@ const RDMA: &str = "rust-oms-003-rdma";
 const UUID: &str = "12345678-1234-1234-8234-123456789abc";
 
 include!("../real_sleet_support/mod.rs");
+include!("../real_sleet_support/attribution.rs");
 include!("inspect.rs");
 
 fn log_golden() -> Value {
@@ -247,6 +248,7 @@ fn single_connection_interleaving_isolation_and_unsubscribe() {
         wire(&executor, &mut observer, sid, &document);
         quiet(&logs, &rdmas);
     }
+    let mut decoder_controls: Vec<(bool, Value, String)> = Vec::new();
     for bad_log in [true, false] {
         let (topic, message, sid, witness, mut body, diagnostic) = if bad_log {
             (LOG, "Log", &log_id, "wire-log", log_golden(), "Data")
@@ -266,25 +268,39 @@ fn single_connection_interleaving_isolation_and_unsubscribe() {
             body["MessageHeader"]["Timestamp"] = json!("not-a-dateZ");
         }
         let document = json!({message: body});
-        executor
-            .block_on(raw_publish(&mut publisher, topic, &document))
-            .expect("Sleet admits this decoder-negative PUB");
-        wire(&executor, &mut observer, witness, &document);
-        match runtime
-            .recv_event_timeout(WAIT)
-            .expect("observable decoder rejection")
-        {
-            RuntimeEvent::SubscriptionDecodeError {
-                sid: actual,
-                message_name,
-                error: MessageDecodeError::Codec(error),
-            } => {
-                assert_eq!(&actual, sid);
-                assert_eq!(message_name, message);
-                assert!(error.to_string().contains(diagnostic), "{error}");
-                eprintln!("RUST-OMS-003 {VERSION} decode rejection {message}/{actual}: {error}");
+        let result = executor.block_on(raw_publish(&mut publisher, topic, &document));
+        if corrected_broker() {
+            let path = if bad_log {
+                "Log.MessageData.Data".to_owned()
+            } else {
+                format!("{message}.MessageHeader.Timestamp")
+            };
+            let details = assert_broker_rejected(result, &path, "lexicalRepresentation");
+            executor.block_on(async {
+                assert!(tokio::time::timeout(QUIET, observer.recv()).await.is_err(), "no rejected MSG");
+            });
+            assert!(runtime.recv_event_timeout(QUIET).is_none(), "no decoder event for undelivered input");
+            eprintln!("RUST-OMS-003 {VERSION} {message}/{sid}: BROKER_REJECTED: {details}");
+            decoder_controls.push((bad_log, body.clone(), diagnostic.to_owned()));
+        } else {
+            result.expect("Sleet admits this decoder-negative PUB");
+            wire(&executor, &mut observer, witness, &document);
+            match runtime
+                .recv_event_timeout(WAIT)
+                .expect("observable decoder rejection")
+            {
+                RuntimeEvent::SubscriptionDecodeError {
+                    sid: actual,
+                    message_name,
+                    error: MessageDecodeError::Codec(error),
+                } => {
+                    assert_eq!(&actual, sid);
+                    assert_eq!(message_name, message);
+                    assert!(error.to_string().contains(diagnostic), "{error}");
+                    eprintln!("RUST-OMS-003 {VERSION} decode rejection {message}/{actual}: {error}");
+                }
+                other => panic!("wrong decoder failure identity/boundary: {other:?}"),
             }
-            other => panic!("wrong decoder failure identity/boundary: {other:?}"),
         }
         quiet(&logs, &rdmas);
         // Unaffected family FIRST, then failed family, using the original SIDs.
@@ -367,6 +383,47 @@ fn single_connection_interleaving_isolation_and_unsubscribe() {
     drop(executor);
     assert_eq!(connections(&url), 0, "all test clients cleaned up");
     server.shutdown();
+    if corrected_broker() {
+        assert_eq!(decoder_controls.len(), 2, "both former decoder negatives are preserved");
+        for (bad_log, body, diagnostic) in decoder_controls {
+            let invalid = vec![(
+                if bad_log { "Log Data 0G" } else { "RDMA Timestamp" }.to_owned(),
+                body,
+                diagnostic,
+            )];
+            if bad_log {
+                independent_decoder_control(
+                    "RUST-OMS-003",
+                    "Log",
+                    LOG,
+                    |runtime, tx| {
+                        log::exchange_receive::subscribe(runtime, move |v: &m::LogMT| {
+                            tx.send(v.clone()).unwrap();
+                        })
+                        .unwrap()
+                    },
+                    invalid,
+                    &log_golden(),
+                    |value| inspect_log_body(value, &log_golden()),
+                );
+            } else {
+                independent_decoder_control(
+                    "RUST-OMS-003",
+                    "RDMA_InitializeSetup",
+                    RDMA,
+                    |runtime, tx| {
+                        rdma::exchange_receive::subscribe(runtime, move |v: &m::RDMAInitializeSetupMT| {
+                            tx.send(v.clone()).unwrap();
+                        })
+                        .unwrap()
+                    },
+                    invalid,
+                    &rdma_golden(),
+                    |value| inspect_rdma(value, &rdma_golden()),
+                );
+            }
+        }
+    }
     assert_eq!(deliveries, 23);
     eprintln!(
         "RUST-OMS-003 {VERSION} typed deliveries={deliveries}; unsubscribe witness and socket/worker cleanup: PASSED"

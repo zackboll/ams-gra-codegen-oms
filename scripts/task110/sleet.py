@@ -7,6 +7,7 @@ import queue
 import re
 import socket
 import subprocess
+import sys
 import threading
 import time
 
@@ -15,6 +16,23 @@ from websockets.sync.client import connect
 import admission
 import cases
 
+# CPP-OMS-014R2: the original pin (admission.REV/TREE) is the default. Only the
+# exact reviewed corrected identity (scripts/qualification_broker.py) changes the
+# broker/decoder boundary of the inherited decoder negatives.
+ORIGINAL = (admission.REV, admission.TREE)
+CORRECTED_PATHS = {'log': 'Log.MessageData.Data',
+                   'rdma': 'RDMA_InitializeSetup.MessageHeader.Timestamp',
+                   'survivability': 'SurvivabilityRiskLevel.MessageHeader.Timestamp'}
+
+
+def record_error(result, error):
+    """Keep the FIRST failure; a later consequence (e.g. cleanup accounting after
+    a killed consumer) is recorded separately and never masks the cause."""
+    if 'error' in result:
+        result.setdefault('secondary_errors', []).append(error)
+    else:
+        result['error'] = error
+
 
 def execute(directory, checkout, schema, consumer):
     directory.mkdir(parents=True, exist_ok=False)
@@ -22,6 +40,11 @@ def execute(directory, checkout, schema, consumer):
     if identity.splitlines() != [admission.REV, admission.TREE] or subprocess.check_output(
             ['git', '-C', str(checkout), 'status', '--porcelain']):
         raise ValueError('wrong/dirty Sleet source')
+    attribution = None
+    if (admission.REV, admission.TREE) != ORIGINAL:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'cpp_oms_014'))
+        import ada_decoder_peer as attribution
+        attribution.require_corrected(admission.REV, admission.TREE)
     for name, pin in admission.PINS.items():
         if admission.digest(schema.parent / name) != pin:
             raise ValueError('changed authentic schema: ' + name)
@@ -47,6 +70,7 @@ def execute(directory, checkout, schema, consumer):
     transcript = []
     observations = []
     child = reader = None
+    peer = None
     thread_errors = []
     result = dict(completed=False, cleanup=False)
     server_command = [str(binary), str(config)]
@@ -60,7 +84,11 @@ def execute(directory, checkout, schema, consumer):
                 if server.poll() is not None or time.monotonic() > deadline:
                     raise RuntimeError('Sleet startup failure')
                 time.sleep(0.02)
-            command = [str(consumer), f'ws://127.0.0.1:{port}/', str(documents)]
+            consumer_url = f'ws://127.0.0.1:{port}/'
+            if attribution:
+                peer = attribution.DecoderPeer(port)
+                consumer_url = peer.url
+            command = [str(consumer), consumer_url, str(documents)]
             (directory / 'consumer.command.json').write_text(json.dumps(command) + '\n')
             child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             lines = queue.Queue()
@@ -126,11 +154,23 @@ def execute(directory, checkout, schema, consumer):
                 for index, item in enumerate(plan, 1):
                     await_line(f'TASK110_READY {index}')
                     key = item['function']
-                    if item['action'] == 'external':
+                    if item['action'] == 'external' and attribution and 'error' in item:
+                        # BROKER_REJECTED: exact category/path, no witness MSG; the same
+                        # bytes then reach the Ada SID only through the independent peer.
+                        message = cases.MESSAGES[key]
+                        send(f'PUB {cases.TOPICS[key]} ' + json.dumps({message: item['document']}))
+                        response = receive()
+                        if not response.startswith(attribution.rejection(message, CORRECTED_PATHS[key])):
+                            raise ValueError(f'expected exact broker rejection for {item["label"]}: {response}')
+                        attribution.require_quiet(publisher, item['label'], transcript)
+                        peer.inject(message, item['document'])
+                        observations.append(dict(step=index, label=item['label'], stage='Broker/XSD rejection',
+                                                 response=response))
+                    elif item['action'] == 'external':
                         send(f'PUB {cases.TOPICS[key]} ' + json.dumps({cases.MESSAGES[key]: item['document']}))
                         if receive() != '+OK':
                             raise ValueError('independent publication rejected')
-                    if item['action'] != 'remove':
+                    if item['action'] != 'remove' and not (attribution and 'error' in item):
                         witness = receive()
                         sid = 101 + list(cases.MESSAGES).index(key)
                         # The broker forwards original external lexical spellings;
@@ -172,8 +212,13 @@ def execute(directory, checkout, schema, consumer):
             result.update(completed=True, counts=counts, decode_errors=cases.expected_errors(),
                           broker_rejections=len(cases.broker_cases()), steps=len(plan),
                           consumer_exit=child.returncode, witness_deliveries=cases.expected_witnesses())
+            if attribution:
+                # The witness never receives a broker-rejected document.
+                result.update(witness_deliveries=cases.expected_witnesses() - cases.expected_errors(),
+                              corrected_broker_rejections=cases.expected_errors(),
+                              decoder_rejection_source='independent-peer')
         except Exception as error:
-            result['error'] = f'{type(error).__name__}: {error}'
+            record_error(result, f'{type(error).__name__}: {error}')
         finally:
             if child is not None:
                 if child.poll() is None:
@@ -191,17 +236,24 @@ def execute(directory, checkout, schema, consumer):
                 result['forced_kill'] = True
                 server.kill(); server.wait(timeout=5)
             (directory / 'server.exit').write_text(str(server.returncode) + '\n')
+            if peer is not None:
+                peer.close(directory)
+    if peer is not None:
+        try:
+            peer.require_clean(injected=cases.expected_errors() if result['completed'] else len(peer.injected))
+        except ValueError as error:
+            record_error(result, str(error))
     with socket.socket() as probe:
         probe.settimeout(1)
         socket_closed = probe.connect_ex(('127.0.0.1', port)) != 0
     log = (directory / 'server.stdout').read_text()
     registrations = re.findall(r'connection\{id=(\d+)[^\n]*subscription registered sid=([123]) topic=(\S+) message_name=(\S+)', log)
     if len(registrations) != 3 or len({r[0] for r in registrations}) != 1:
-        result['error'] = 'three Ada subscriptions did not share one broker connection'
+        record_error(result, 'three Ada subscriptions did not share one broker connection')
     ada_id = registrations[0][0] if registrations else '?'
     ada_unsubs = re.findall(r'connection\{id=' + re.escape(ada_id) + r'[^\n]*recv operation="UNSUB"', log)
     if len(ada_unsubs) != 3:
-        result['error'] = 'unexpected ownership/cleanup wire unsubscribe count'
+        record_error(result, f'unexpected ownership/cleanup wire unsubscribe count {len(ada_unsubs)} on Ada connection {ada_id}')
     result['cleanup'] = (server.returncode == 0 and socket_closed and 'shutdown complete' in log
                          and reader is not None and not reader.is_alive() and not thread_errors)
     result.update(server_exit=server.returncode, ada_connection_id=ada_id, registrations=registrations)

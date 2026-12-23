@@ -1,6 +1,9 @@
 //! External consumer of the independently generated authentic Log services.
 //! No handwritten Log codec or transport: malformed PUBs use pinned CalClient.
 
+#[cfg(any(ams_gra_real_uci_log25, ams_gra_real_uci_log26))]
+mod common;
+
 #[cfg(ams_gra_real_uci_log25)]
 mod uci25 {
     use ams_gra_oms_runtime_rust_facade_tests::real_uci_log25 as generated;
