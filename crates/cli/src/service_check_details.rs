@@ -121,6 +121,44 @@ fn codec_dependency(
 }
 
 impl Details {
+    pub(super) fn unsupported_projection(
+        plan: &ServicePlan,
+        schema: &SchemaIr,
+        projection: &ServiceGenerationError,
+        diagnostic: impl fmt::Display,
+        with_codec: bool,
+    ) -> Result<Option<Self>, CliError> {
+        let ServiceGenerationError::UnsupportedEmission {
+            kind,
+            location,
+            support_count,
+            ..
+        } = projection
+        else {
+            return Ok(None);
+        };
+        Ok(Some(Self {
+            model: Some(Capability::measured(Some(Blocker::new(
+                kind,
+                location.as_ref().map(identity),
+                diagnostic,
+            )))),
+            api: Some(Capability::state("BLOCKED_BY_MODEL")),
+            codec: Some(Capability::state(if with_codec {
+                "BLOCKED_BY_MODEL"
+            } else {
+                "NOT_MEASURED"
+            })),
+            selected: Some(
+                plan.selected_type_closure(schema)
+                    .map_err(|error| CliError::execution(error.to_string()))?
+                    .len(),
+            ),
+            support: Some(*support_count),
+            ..Self::default()
+        }))
+    }
+
     pub(super) fn analyzed(
         readiness: &ServiceBackendReadiness,
         codec: Option<&ServiceCodecReadiness>,
@@ -223,8 +261,8 @@ impl Details {
                     blocker.diagnostic.clone_from(diagnostic);
                     blocker
                 }
-                Some(ServiceGenerationError::ProjectedEmissionPlan(_)) => {
-                    Blocker::new("projected_emission_plan", None, diagnostic)
+                Some(ServiceGenerationError::UnsupportedEmission { kind, location, .. }) => {
+                    Blocker::new(kind, location.as_ref().map(identity), diagnostic)
                 }
                 _ => Blocker::new("model_renderer", None, diagnostic),
             }
@@ -261,11 +299,17 @@ impl Details {
                 Some(projection.generated_support_type_names().len()),
             )
         } else {
+            let support = match readiness.projection_blocker {
+                Some(ServiceGenerationError::UnsupportedEmission { support_count, .. }) => {
+                    Some(support_count)
+                }
+                _ => None,
+            };
             (
                 plan.selected_type_closure(schema)
                     .map_err(|error| CliError::execution(error.to_string()))?
                     .len(),
-                None,
+                support,
             )
         };
         let codec_emitted = if readiness.codec_measured && dependency == "READY" {

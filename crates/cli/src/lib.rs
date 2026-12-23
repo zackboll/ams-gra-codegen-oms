@@ -1621,11 +1621,33 @@ fn evaluate_service_check_with_details<W: Write>(
         ada_codec_runtime,
     } = target;
     let backend_language = language.backend_language()?;
-    let readiness = match session {
+    let result = match session {
         Some(session) => session.analyze(plan, backend_language, world),
         None => analyze_service_readiness(plan, schema, backend_language, world),
-    }
-    .map_err(|error| CliError::execution(error.to_string()))?;
+    };
+    let readiness = match result {
+        Ok(readiness) => readiness,
+        Err(error) => {
+            if let Some(details) = details
+                && let ams_gra_oms_codegen_core::ServiceReadinessError::Projection(projection) =
+                    &error
+                && let Some(observation) = service_check_details::Details::unsupported_projection(
+                    plan,
+                    schema,
+                    projection,
+                    &error,
+                    target.with_codec,
+                )?
+            {
+                *details = observation;
+                write_output(
+                    stdout,
+                    &format!("service contract valid\nmodel boundary: {error}\n"),
+                )?;
+            }
+            return Err(CliError::execution(error.to_string()));
+        }
+    };
     let codec = if with_codec {
         Some(codec_readiness(
             schema,

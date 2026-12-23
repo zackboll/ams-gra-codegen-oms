@@ -1,6 +1,7 @@
 //! Schema ownership and transport only; readiness stays in the production evaluator.
 use super::*;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 const HELP: &str = r#"ams-gra-codegen-oms service-check-batch
 
@@ -179,16 +180,29 @@ pub(super) fn execute<W: Write>(
     }
     let mut results = Vec::new();
     let mut session = ServiceReadinessSession::new(&schema);
+    let mut plans = BTreeMap::new();
     for (request, target) in manifest.requests.iter().zip(targets) {
         let mut output = Vec::new();
         let mut details = service_check_details::Details::default();
         let mut error_stage = "configuration";
         let outcome = (|| {
-            let contract =
-                load_contract(&request.contract).map_err(|e| CliError::execution(e.to_string()))?;
-            contract_overlay_order(&contract.standards.uci_extension_schemas, &[])?;
-            let plan = resolve_service_plan(&contract, &schema)
-                .map_err(|e| CliError::execution(e.to_string()))?;
+            let resolve = || {
+                let contract = load_contract(&request.contract)
+                    .map_err(|e| CliError::execution(e.to_string()))?;
+                contract_overlay_order(&contract.standards.uci_extension_schemas, &[])?;
+                resolve_service_plan(&contract, &schema)
+                    .map_err(|e| CliError::execution(e.to_string()))
+            };
+            let standalone;
+            let plan = if structured {
+                match plans.entry(&request.contract) {
+                    std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+                    std::collections::btree_map::Entry::Vacant(entry) => entry.insert(resolve()?),
+                }
+            } else {
+                standalone = resolve()?;
+                &standalone
+            };
             if let Some(expected) = &request.message {
                 let [selected] = plan.selected_messages() else {
                     return Err(CliError::execution(
@@ -204,7 +218,7 @@ pub(super) fn execute<W: Write>(
             error_stage = "analysis";
             evaluate_service_check_with_details(
                 &schema,
-                &plan,
+                plan,
                 target,
                 &mut output,
                 structured.then_some(&mut details),

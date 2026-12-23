@@ -94,7 +94,7 @@ fn analyze(
         Ok(projection) => projection,
         Err(
             error @ (ServiceGenerationError::AbstractValue(_)
-            | ServiceGenerationError::ProjectedEmissionPlan(_)),
+            | ServiceGenerationError::UnsupportedEmission { .. }),
         ) => {
             result.model_blocker = Some(error.to_string());
             result.projection_blocker = Some(error);

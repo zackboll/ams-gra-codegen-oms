@@ -182,6 +182,10 @@ impl std::error::Error for CodegenError {}
 /// Returns an error if the schema is semantically invalid or if named type
 /// dependencies contain a direct or indirect cycle.
 pub fn plan_type_declarations(schema: &SchemaIr) -> Result<Vec<&TypeDecl>, CodegenError> {
+    plan_type_declarations_detailed(schema).map_err(Into::into)
+}
+
+fn plan_type_declarations_detailed(schema: &SchemaIr) -> Result<Vec<&TypeDecl>, TypePlanningError> {
     schema.validate().map_err(|error| CodegenError {
         message: format!("invalid schema IR: {error}"),
     })?;
@@ -239,11 +243,18 @@ pub fn plan_type_declarations(schema: &SchemaIr) -> Result<Vec<&TypeDecl>, Codeg
             .into_iter()
             .map(|index| format_name(&schema.types[index].name))
             .collect::<Vec<_>>();
-        return Err(CodegenError {
-            message: format!(
-                "cyclic type declaration dependencies are unsupported: {}",
-                names.join(" -> ")
-            ),
+        return Err(TypePlanningError::Unsupported {
+            kind: "cyclic_type_dependency",
+            location: unresolved
+                .iter()
+                .position(|&blocked| blocked)
+                .map(|i| schema.types[i].name.clone()),
+            error: CodegenError {
+                message: format!(
+                    "cyclic type declaration dependencies are unsupported: {}",
+                    names.join(" -> ")
+                ),
+            },
         });
     }
     Ok(plan)
@@ -401,7 +412,7 @@ fn classify_emission_for_declaration<'a>(
     declaration: &'a TypeDecl,
     abstract_targets: &BTreeSet<QualifiedName>,
     world: GenerationWorld,
-) -> Result<Option<TypeEmission<'a>>, CodegenError> {
+) -> Result<Option<TypeEmission<'a>>, TypePlanningError> {
     if !declaration.is_abstract
         || !matches!(
             declaration.kind,
@@ -420,14 +431,9 @@ fn classify_emission_for_declaration<'a>(
         // Task 028 section 22: a demanded abstract value target has no
         // representation in the open world, and the planner must never
         // silently emit a closed sum for it.
-        return Err(CodegenError {
-            message: format!(
-                "unsupported abstract structural value: {}",
-                AbstractValueProjectionError::NotClosedUnderOpenExtensions(
-                    declaration.name.clone()
-                )
-            ),
-        });
+        return Err(TypePlanningError::abstract_value(
+            AbstractValueProjectionError::NotClosedUnderOpenExtensions(declaration.name.clone()),
+        ));
     }
     match project_abstract_value(schema, &declaration.name) {
         Ok(projection) => Ok(Some(TypeEmission::AbstractValue(projection))),
@@ -439,14 +445,10 @@ fn classify_emission_for_declaration<'a>(
             // closed exactly as it did before Task 026, because no evidence
             // justifies inventing a payload for it.
             ensure_zero_descendant_target_only_used_as_absent_only(schema, &declaration.name)
-                .map_err(|_| CodegenError {
-                    message: format!("unsupported abstract structural value: {error}"),
-                })?;
+                .map_err(|()| TypePlanningError::abstract_value(error))?;
             Ok(None)
         }
-        Err(error) => Err(CodegenError {
-            message: format!("unsupported abstract structural value: {error}"),
-        }),
+        Err(error) => Err(TypePlanningError::abstract_value(error)),
     }
 }
 
@@ -502,9 +504,67 @@ pub fn plan_type_emissions(
     schema: &SchemaIr,
     world: GenerationWorld,
 ) -> Result<Vec<TypeEmission<'_>>, CodegenError> {
+    plan_type_emissions_detailed(schema, world).map_err(Into::into)
+}
+
+/// Keep recognized planning capability limits distinct from integrity defects.
+enum TypePlanningError {
+    Unsupported {
+        kind: &'static str,
+        location: Option<QualifiedName>,
+        error: CodegenError,
+    },
+    Integrity(CodegenError),
+}
+
+impl TypePlanningError {
+    fn abstract_value(error: AbstractValueProjectionError) -> Self {
+        let diagnostic = CodegenError {
+            message: format!("unsupported abstract structural value: {error}"),
+        };
+        let (kind, location) = match error {
+            AbstractValueProjectionError::NoConcreteDescendants(name) => {
+                ("no_concrete_descendants", name)
+            }
+            AbstractValueProjectionError::NotClosedUnderOpenExtensions(name) => {
+                ("open_abstract_value", name)
+            }
+            AbstractValueProjectionError::UnrepresentableConcreteDescendant {
+                descendant, ..
+            } => ("unrepresentable_concrete_descendant", *descendant),
+            _ => return Self::Integrity(diagnostic),
+        };
+        Self::Unsupported {
+            kind,
+            location: Some(location),
+            error: diagnostic,
+        }
+    }
+}
+
+impl From<CodegenError> for TypePlanningError {
+    fn from(error: CodegenError) -> Self {
+        Self::Integrity(error)
+    }
+}
+
+impl From<TypePlanningError> for CodegenError {
+    fn from(error: TypePlanningError) -> Self {
+        match error {
+            TypePlanningError::Unsupported { error, .. } | TypePlanningError::Integrity(error) => {
+                error
+            }
+        }
+    }
+}
+
+fn plan_type_emissions_detailed(
+    schema: &SchemaIr,
+    world: GenerationWorld,
+) -> Result<Vec<TypeEmission<'_>>, TypePlanningError> {
     let targets = abstract_value_targets(schema);
     if targets.is_empty() {
-        return plan_type_declarations(schema).map(|declarations| {
+        return plan_type_declarations_detailed(schema).map(|declarations| {
             declarations
                 .into_iter()
                 .map(TypeEmission::Declaration)
@@ -521,12 +581,9 @@ pub fn plan_type_emissions(
         // silently emit a closed sum for it. Report the first demanded target
         // in stable Schema IR order.
         let target = targets[0];
-        return Err(CodegenError {
-            message: format!(
-                "unsupported abstract structural value: {}",
-                AbstractValueProjectionError::NotClosedUnderOpenExtensions(target.name.clone())
-            ),
-        });
+        return Err(TypePlanningError::abstract_value(
+            AbstractValueProjectionError::NotClosedUnderOpenExtensions(target.name.clone()),
+        ));
     }
 
     // Entity selection is the shared classifier's job, so the planner and the
@@ -678,7 +735,7 @@ fn ensure_zero_descendant_target_only_used_as_absent_only(
 fn topological_emissions<'a>(
     emissions: &[TypeEmission<'a>],
     dependencies: &[BTreeSet<usize>],
-) -> Result<Vec<TypeEmission<'a>>, CodegenError> {
+) -> Result<Vec<TypeEmission<'a>>, TypePlanningError> {
     let mut dependents = vec![Vec::new(); emissions.len()];
     let mut counts = Vec::with_capacity(emissions.len());
     for (dependent, dependencies) in dependencies.iter().enumerate() {
@@ -705,15 +762,20 @@ fn topological_emissions<'a>(
     if result.len() != emissions.len() {
         let unresolved = counts.iter().map(|&count| count != 0).collect::<Vec<_>>();
         let cycle = recover_cycle(dependencies, &unresolved).expect("unresolved graph has a cycle");
+        let location = emissions[cycle[0]].name().clone();
         let labels = cycle
             .into_iter()
             .map(|index| format_name(emissions[index].name()))
             .collect::<Vec<_>>();
-        return Err(CodegenError {
-            message: format!(
-                "cyclic generated value dependencies are unsupported: {}",
-                labels.join(" -> ")
-            ),
+        return Err(TypePlanningError::Unsupported {
+            kind: "cyclic_value_dependency",
+            location: Some(location),
+            error: CodegenError {
+                message: format!(
+                    "cyclic generated value dependencies are unsupported: {}",
+                    labels.join(" -> ")
+                ),
+            },
         });
     }
     Ok(result)

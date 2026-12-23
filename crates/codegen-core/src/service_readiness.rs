@@ -58,9 +58,9 @@ pub enum ServiceReadinessError {
     /// match while a payload type, declaration body, or a dependency's
     /// constraints differ. Detected by [`ServicePlan::verify_schema_binding`].
     PlanBinding(PlanBindingMismatch),
-    /// Projecting the selected model onto a generable schema failed for a
-    /// reason that is an **integrity defect**, not an ordinary backend
-    /// capability limit.
+    /// Projecting the selected model onto a generable schema failed before
+    /// declaration analysis could run. The cause records whether this is a
+    /// known emission limit or an integrity defect.
     ///
     /// Readiness previously ended its projection match with `Err(_) => None`,
     /// reasoning that a projection failure is already visible as a
@@ -445,7 +445,8 @@ fn analyze(
         // Emission planning over the projected schema failed. Unlike the
         // abstract-value case this has no guaranteed per-declaration
         // counterpart, so it is propagated rather than assumed duplicated.
-        | error @ Err(ServiceGenerationError::ProjectedEmissionPlan(_)) => {
+        | error @ Err(ServiceGenerationError::ProjectedEmissionPlan(_))
+        | error @ Err(ServiceGenerationError::UnsupportedEmission { .. }) => {
             return Err(ServiceReadinessError::Projection(Box::new(
                 error.expect_err("matched on an Err arm"),
             )));
@@ -523,13 +524,13 @@ fn analyze(
                 missing: selected.name.clone(),
                 role: MismatchRole::Message,
             })?;
-        if analysis.message_closure_renderable(declaration, language, &baseline, &renderability)? {
+        if analysis.message_closure_renderable(declaration, language, &baseline, renderability)? {
             continue;
         }
         let blocker = match &selected.payload_type.target {
             TypeRefTarget::Primitive(kind) => ServiceMessageBlocker::Primitive(*kind),
             TypeRefTarget::Named(payload) => {
-                match first_declaration_blocker(&analysis, payload, &renderability)? {
+                match first_declaration_blocker(analysis, payload, renderability)? {
                     Some(blocker) => blocker,
                     // Every declaration behind the payload renders, so the
                     // payload *position* itself is what fails: an abstract
