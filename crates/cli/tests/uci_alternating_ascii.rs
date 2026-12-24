@@ -1,5 +1,10 @@
 //! Task 060 pre-production evidence gate, stacked on the exact Task 059 head.
 //! This target intentionally asserts the unsupported parent baseline.
+//!
+//! The assertions hold only at that parent, `263df8be`: Task 060 and its
+//! successors have since implemented all 19 names. The test is therefore
+//! ignored. The executable successors are `uci_alternating_admission` and
+//! `uci_alternating_after`.
 use ams_gra_oms_codegen_core::{
     BackendLanguage, CoverageAnalysis, GenerationWorld, analyze_service_readiness,
     project_service_generation_schema, resolve_service_plan, string_profile,
@@ -83,6 +88,7 @@ fn contract(message: &str, version: &str) -> ams_gra_oms_service_contract::Contr
 }
 
 #[test]
+#[ignore = "historical Task 060 parent baseline; valid only at 263df8be"]
 fn task060_parent_inventory_and_baseline() {
     if ROOTS
         .iter()
