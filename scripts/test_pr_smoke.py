@@ -1,14 +1,16 @@
 """Diff routing, exact execution, and failure propagation; no compiler required."""
+import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
-import re
 from unittest.mock import patch
 
 import pr_smoke as smoke
+from workflow_text import blocks
 
 
 class Routing(unittest.TestCase):
@@ -916,42 +918,14 @@ class Execution(unittest.TestCase):
         gate = text.split("  main-ci-required:\n", 1)[1]
         script = gate.split("          python3 - <<'PYTHON'\n", 1)[1].split("          PYTHON", 1)[0]
         script = "\n".join(line[10:] for line in script.splitlines())
-        import json
         for result in ("success", "failure", "skipped", "cancelled", "timed_out"):
             with self.subTest(result=result):
                 env = dict(os.environ, NEEDS_JSON=json.dumps({"deep-qualification": {"result": result}}))
                 completed = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True)
                 self.assertEqual(completed.returncode == 0, result == "success")
 
-    def test_pr_and_main_workflow_contract(self):
+    def test_main_workflow_contract(self):
         workflows = smoke.ROOT / ".github/workflows"
-        pr = (workflows / "pr-smoke.yml").read_text()
-        self.assertIn("  pull_request:\n", pr)
-        self.assertNotIn("branches:", pr)
-        self.assertEqual(re.findall(r"^  ([\w-]+):$", pr.split("jobs:\n", 1)[1], re.M), ["smoke"])
-        self.assertIn("name: PR smoke", pr)
-        # CPP-OMS-001R1: one added step in the same single-runner job.
-        self.assertEqual(pr.count("runs-on:"), 1)
-        self.assertIn("      - name: C++ smoke\n        if: steps.route.outputs.cpp == 'true'\n"
-                      "        run: python3 scripts/pr_smoke.py run cpp", pr)
-        # C++ LA-CAL: the only package installation is Boost/OpenSSL, gated by
-        # the C++ route, immediately before the C++ smoke in the same job.
-        boost = pr.split("      - name: Install Boost.Beast and OpenSSL for the C++ LA-CAL runtime smoke\n", 1)[1]
-        boost = boost.split("      - name:", 1)
-        self.assertTrue(boost[0].startswith("        if: steps.route.outputs.cpp == 'true'\n"))
-        self.assertIn("sudo apt-get install --no-install-recommends -y libboost-dev libssl-dev openssl\n", boost[0])
-        self.assertTrue(boost[1].startswith(" C++ smoke\n"))
-        self.assertEqual(pr.count("apt-get install"), 1)
-        toolchain = pr.split("dtolnay/rust-toolchain", 1)[1].split("\n", 2)[1]
-        for backend in smoke.BACKENDS:
-            if backend != "python":
-                self.assertIn(f"steps.route.outputs.{backend} == 'true'", toolchain)
-        for backend in smoke.BACKENDS:
-            self.assertEqual(pr.count(f"run: python3 scripts/pr_smoke.py run {backend}")
-                             + pr.count(f"run: python scripts/pr_smoke.py run {backend}"), 1)
-        self.assertIn("ref: ${{ github.sha }}", pr)
-        for forbidden in ("paths:", "paths-ignore:", "matrix:", "secrets.", "pull_request_target", "continue-on-error"):
-            self.assertNotIn(forbidden, pr)
         for file in ("ci.yml", "ci002-validation.yml"):
             self.assertNotIn("  pull_request:", (workflows / file).read_text())
         main = (workflows / "ci.yml").read_text()
@@ -961,16 +935,97 @@ class Execution(unittest.TestCase):
         self.assertIn("  workflow_dispatch:", main)
         self.assertNotIn("inputs.selection", (workflows / "deep-ci.yml").read_text())
 
+
+class ParallelWorkflow(unittest.TestCase):
+    languages = ("cpp", "ada", "rust", "python")
+    mandatory = ("route", "ci-contracts", "static-validation")
+    dependencies = ("route", *(f"smoke-{lang}" for lang in languages), "ci-contracts", "static-validation")
+    checkout = ("uses: actions/checkout@v4\n        with:\n          ref: ${{ github.sha }}\n"
+                "          persist-credentials: false")
+    full_checkout = checkout.replace("          persist-credentials:",
+                                     "          fetch-depth: 0\n          persist-credentials:")
+    rust = "uses: dtolnay/rust-toolchain@1.95.0"
+
+    def setUp(self):
+        self.header, self.jobs = blocks((smoke.ROOT / ".github/workflows/pr-smoke.yml").read_text())
+
+    def job(self, name):
+        header, steps = self.jobs[name].split("    steps:\n", 1)
+        return header.splitlines(), [step.rstrip() for step in re.split(r"^      - ", steps, flags=re.M)[1:]]
+
+    def body(self, name, index):
+        # Execute the exact inline run block, not a copy of the gate logic.
+        return "\n".join(line.removeprefix("          ") for line in
+                         self.job(name)[1][index].split("        run: |\n", 1)[1].splitlines())
+
+    def test_exact_trigger_permissions_concurrency_and_dag(self):
+        self.assertEqual(self.header.split(), (
+            "name: PR smoke on: pull_request: permissions: contents: read concurrency: "
+            "group: pr-smoke-${{ github.event.pull_request.number }} cancel-in-progress: true "
+            "env: PYTHONDONTWRITEBYTECODE: '1'").split())
+        self.assertCountEqual(self.jobs, (*self.dependencies, "smoke-complete"))
+        for name, text in self.jobs.items():
+            with self.subTest(job=name):
+                self.assertNotRegex(text, r"(?m)^ {8}(?:if|continue-on-error)\s*:")
+                for forbidden in ("matrix:", "secrets.", "continue-on-error", "actions/cache",
+                                  "download-artifact", "CARGO_TARGET_DIR"):
+                    self.assertNotIn(forbidden, text)
+        runner = "    runs-on: ubuntu-24.04"
+        for validator in self.mandatory[1:]:
+            self.assertEqual(self.job(validator)[0], [runner, "    timeout-minutes: 30"])
+        for lang in self.languages:
+            self.assertEqual(self.job(f"smoke-{lang}")[0], [
+                "    needs: route", f"    if: needs.route.outputs.{lang} == 'true'",
+                runner, "    timeout-minutes: 30",
+            ])
+        self.assertEqual(self.job("route")[0], [runner, "    timeout-minutes: 5", "    outputs:", *(
+            f"      {key}: ${{{{ steps.route.outputs.{key} }}}}" for key in (*self.languages, "workflows")
+        )])
+        aggregate, steps = self.job("smoke-complete")
+        self.assertEqual(aggregate, [
+            "    name: PR smoke", f"    needs: [{', '.join(self.dependencies)}]",
+            "    if: ${{ always() }}", runner, "    timeout-minutes: 5",
+        ])
+        self.assertEqual(len(steps), 1)
+        self.assertEqual(steps[0].split("        run: |\n", 1)[0],
+                         "name: Require successful PR qualification\n        env:\n"
+                         "          NEEDS_JSON: ${{ toJSON(needs) }}\n")
+
+    def test_language_jobs_keep_exact_runs_and_isolated_toolchains(self):
+        boost = """name: Install Boost.Beast and OpenSSL for the C++ LA-CAL runtime smoke
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libboost-dev libssl-dev openssl
+          dpkg-query -W libboost-dev libboost1.83-dev libssl-dev openssl"""
+        alire = "\n".join((
+            "name: Install Alire for one Ada toolchain",
+            "        run: |",
+            "          set -euo pipefail",
+            '          curl --fail --location --retry 3 --output "$RUNNER_TEMP/alire.zip" '
+            "https://github.com/alire-project/alire/releases/download/v2.1.1/alr-2.1.1-bin-x86_64-linux.zip",
+            '          echo "09c66bcd8c35dd4b97b72c3d9b76e44caa6964a2db35aba069f396f00f1f64c7  '
+            '$RUNNER_TEMP/alire.zip" | sha256sum --check --strict',
+            '          unzip -q "$RUNNER_TEMP/alire.zip" -d "$RUNNER_TEMP/alire"',
+            '          echo "$RUNNER_TEMP/alire/bin" >> "$GITHUB_PATH"',
+        ))
+        setup_python = "uses: actions/setup-python@v5\n        with:\n          python-version: '3.11'"
+        standalone = ("name: Standalone Cargo dependency preparation smoke\n"
+                      "        run: python3 scripts/check-qualification-cargo.py")
+        display = {"cpp": "C++", "ada": "Ada", "rust": "Rust", "python": "Python"}
+        setup = {"cpp": [boost], "ada": [alire], "rust": [], "python": [setup_python]}
+        for lang in self.languages:
+            with self.subTest(language=lang):
+                python = "python" if lang == "python" else "python3"
+                command = f"name: {display[lang]} smoke\n        run: {python} scripts/pr_smoke.py run {lang}"
+                self.assertEqual(self.job(f"smoke-{lang}")[1], [self.checkout, self.rust, *setup[lang],
+                                 command, *([standalone] if lang == "rust" else [])])
+
     def test_workflow_contracts_and_syntax_run_without_a_diff_route(self):
-        pr = (smoke.ROOT / ".github/workflows/pr-smoke.yml").read_text()
-        checkout, = re.findall(r"^      - uses: actions/checkout@v4\n(.*?)(?=^      - )", pr, re.M | re.S)
-        self.assertIn("          fetch-depth: 0\n", checkout)
-        contract, install, syntax = [re.findall(
-            rf"^      - name: {name}\n(.*?)(?=^      - )", pr, re.M | re.S)
-            for name in ("Validate mandatory workflow contracts", "Install workflow syntax validator",
-                         "Validate workflow syntax")]
-        self.assertEqual([len(contract), len(install), len(syntax)], [1, 1, 1])
-        self.assertEqual(contract[0].splitlines(), [
+        checkout, contract = self.job("ci-contracts")[1]
+        self.assertEqual(checkout, self.full_checkout)
+        self.assertEqual(contract.splitlines(), [
+            "name: Validate mandatory workflow contracts",
             "        shell: bash",
             "        run: |",
             "          set -euo pipefail",
@@ -985,12 +1040,143 @@ class Execution(unittest.TestCase):
             "          python3 scripts/test-task066-ci-wrappers.py",
             "          python3 -m unittest discover -s scripts -p 'test_rust_orders_metadata_runner.py'",
         ])
-        self.assertTrue(install[0].startswith("        run: |\n"))
-        self.assertEqual(syntax[0], "        run: bash scripts/check-ci-actionlint.sh\n")
-        self.assertRegex(pr, r"(?m)^  smoke:\n    name: PR smoke\n    runs-on: ubuntu-24\.04\n")
-        self.assertNotRegex(pr, r"(?m)^    if\s*:")
-        self.assertLess(pr.index("      - name: Validate workflow syntax\n"),
-                        pr.index("      - uses: dtolnay/rust-toolchain@"))
+        checkout, router, inventory, install, syntax = self.job("static-validation")[1]
+        self.assertEqual(checkout, self.full_checkout)
+        self.assertEqual(router, "name: Router and execution regression tests\n"
+                         "        run: python3 -m unittest discover -s scripts -p test_pr_smoke.py -v")
+        self.assertEqual(inventory, "name: OMS completion inventory mutation controls\n"
+                         "        run: python3 -m unittest discover -s scripts -p test_oms_coverage.py -k InventoryTests -v")
+        self.assertEqual(install.splitlines(), [
+            "name: Install workflow syntax validator",
+            "        run: |",
+            "          set -euo pipefail",
+            '          curl --fail --location --retry 3 --output "$RUNNER_TEMP/actionlint.tar.gz" '
+            "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz",
+            '          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  '
+            '$RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check --strict',
+            '          mkdir -p "$RUNNER_TEMP/smoke-tools"',
+            '          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP/smoke-tools" actionlint',
+            '          echo "$RUNNER_TEMP/smoke-tools" >> "$GITHUB_PATH"',
+        ])
+        self.assertEqual(syntax, "name: Validate workflow syntax\n        run: bash scripts/check-ci-actionlint.sh")
+
+    def test_router_binds_both_parents_and_routes_actual_merge(self):
+        checkout, route = self.job("route")[1]
+        self.assertEqual(checkout, self.full_checkout)
+        self.assertEqual(route.split("        run: |\n", 1)[0],
+                         "name: Route actual proposed merge diff\n        id: route\n        env:\n"
+                         "          BASE_SHA: ${{ github.event.pull_request.base.sha }}\n"
+                         "          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n"
+                         "          MERGE_SHA: ${{ github.sha }}\n")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+            def commit(path):
+                path = root / path
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("fixture\n")
+                git("add", ".")
+                git("commit", "-qm", "fixture")
+                return git("rev-parse", "HEAD")
+
+            git("init", "-qb", "main")
+            git("config", "user.name", "Smoke Test")
+            git("config", "user.email", "smoke@example.test")
+            (root / "scripts").mkdir()
+            (root / "scripts/pr_smoke.py").write_bytes(Path(smoke.__file__).read_bytes())
+            old_base = commit("docs/setup.md")
+            git("switch", "-qc", "topic")
+            commit("python/probe.py")
+            head = commit("crates/backend-rust/probe.rs")
+            git("switch", "-q", "main")
+            base = commit("ada/base-change.ads")
+            git("merge", "-q", "--no-ff", "topic")
+            merge = git("rev-parse", "HEAD")
+            output = root / "router-outputs"
+            for b, h, m, matches in ((base, head, merge, True), (old_base, head, merge, False),
+                                     (base, head, head, False), (base, base, merge, False)):
+                with self.subTest(base=b, head=h, merge=m):
+                    output.unlink(missing_ok=True)
+                    env = dict(os.environ, BASE_SHA=b, HEAD_SHA=h, MERGE_SHA=m, GITHUB_OUTPUT=str(output))
+                    result = subprocess.run(["bash", "-c", self.body("route", 1)], cwd=root,
+                                            env=env, capture_output=True, text=True)
+                    self.assertEqual(result.returncode == 0, matches, result.stderr)
+                    if matches:
+                        self.assertCountEqual(output.read_text().splitlines(),
+                                              ["cpp=false", "ada=false", "python=true", "rust=true", "workflows=false"])
+                    else:
+                        self.assertFalse(output.exists())
+
+    def needs_for(self, selected, workflows=False):
+        needs = {job: {"result": "success", "outputs": {}} for job in self.dependencies}
+        needs["route"]["outputs"] = {lang: str(lang in selected).lower() for lang in self.languages}
+        needs["route"]["outputs"]["workflows"] = str(workflows).lower()
+        for lang in set(self.languages) - set(selected):
+            needs[f"smoke-{lang}"]["result"] = "skipped"
+        return needs
+
+    def assert_gate(self, needs, diagnostic=None):
+        result = subprocess.run(["bash", "-c", self.body("smoke-complete", 0)],
+                                env=dict(os.environ, NEEDS_JSON=json.dumps(needs)),
+                                capture_output=True, text=True)
+        if diagnostic is None:
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), "PR smoke qualification complete")
+        else:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(diagnostic, result.stderr)
+            self.assertFalse(result.stdout)
+
+    def test_aggregate_accepts_equivalent_routes(self):
+        cases = [(["docs/notes.md"], (), False), ([".github/workflows/ci.yml"], (), True),
+                 (["crates/codegen-core/src/lib.rs"], self.languages, False),
+                 (["scripts/pr_smoke.py", ".github/workflows/ci.yml"], self.languages, True)]
+        paths = {lang: f"crates/backend-{lang}/src/lib.rs" for lang in self.languages}
+        cases.extend(([path], (lang,), False) for lang, path in paths.items())
+        cases.extend([([paths["cpp"], paths["ada"]], ("cpp", "ada"), False),
+                      (list(paths.values()), self.languages, False)])
+        for changed, languages, workflows in cases:
+            with self.subTest(changed=changed):
+                self.assertEqual(smoke.classify(changed), (set(languages), workflows))
+                self.assert_gate(self.needs_for(languages, workflows))
+
+    def test_aggregate_rejects_incomplete_or_unsuccessful_qualification(self):
+        for job in self.dependencies:
+            for status in ("failure", "cancelled", "skipped", "timed_out", None):
+                with self.subTest(job=job, result=status):
+                    needs = self.needs_for(self.languages)
+                    needs[job]["result"] = status
+                    diagnostic = "Routing did not succeed" if job == "route" else f"{job}: expected success"
+                    self.assert_gate(needs, diagnostic)
+            with self.subTest(missing_job=job):
+                needs = self.needs_for(self.languages)
+                del needs[job]
+                self.assert_gate(needs, "Unexpected or missing PR smoke dependencies")
+        for status in ("success", "failure", "cancelled", None):
+            with self.subTest(unselected_result=status):
+                needs = self.needs_for(("rust",))
+                needs["smoke-cpp"]["result"] = status
+                self.assert_gate(needs, "smoke-cpp: expected skipped")
+
+    def test_aggregate_rejects_invalid_or_missing_route_outputs(self):
+        for key in (*self.languages, "workflows"):
+            with self.subTest(missing=key):
+                needs = self.needs_for(())
+                del needs["route"]["outputs"][key]
+                self.assert_gate(needs, "Unexpected or missing routing outputs")
+            for value in ("", "TRUE", "yes", True, None):
+                with self.subTest(output=key, value=value):
+                    needs = self.needs_for(())
+                    needs["route"]["outputs"][key] = value
+                    self.assert_gate(needs, f"Invalid routing output {key}")
+        for outputs in (None, {}, {"other": "true"}):
+            with self.subTest(outputs=outputs):
+                needs = self.needs_for(())
+                needs["route"]["outputs"] = outputs
+                self.assert_gate(needs, "Unexpected or missing routing outputs")
 
 
 if __name__ == "__main__":
