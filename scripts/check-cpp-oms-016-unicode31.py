@@ -339,7 +339,7 @@ def main():
         return "still-rejected"
 
     def readiness():
-        workers = 4
+        workers = 8
         run(args.scratch, "readiness", [sys.executable, "-I", ROOT / "scripts/check-cpp-oms-006-codec-sweep.py",
             "--cli", args.cli, "--baseline", args.baseline, "--uci-2-5", roots["2.5"], "--uci-2-6", roots["2.6"],
             "--scratch", args.scratch / "sweep", "--workers", workers, "--require-no-loss"],
