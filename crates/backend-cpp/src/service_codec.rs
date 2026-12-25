@@ -14,6 +14,7 @@
 //! (`analyze_service_codec`): Boolean, integral, plain String, enumeration and
 //! concrete Records and Choices with required, optional and repeated members,
 //! closed-schema abstract values discriminated by `"$type"` (CPP-OMS-014),
+//! Task 026 absent-only members (CPP-OMS-015),
 //! plus checked String profiles (including Task 058 bounded ASCII, Task 059
 //! structured ASCII, Task 060 alternating ASCII and Task 062 IPv6), temporal,
 //! hexBinary (including checked named length restrictions), Float32 and Float64.
@@ -37,12 +38,12 @@ use crate::{
     record_field_name, upper_camel,
 };
 use ams_gra_oms_codegen_core::{
-    AbstractValueProjection, BackendLanguage, CPP_SERVICE_CODEC_FILE, CodegenError, GeneratedFile,
-    InclusiveIntegralDomain, ServiceApiModel, TypeEmission, analyze_service_codec,
-    binary_length_domain, cpp_codec_admits_string_profile, cpp_model_header_name,
-    effective_choice_alternatives, effective_record_fields, floating_domain,
-    generated_enum_variant_name, oms_json_member_name, oms_json_type_name, plan_type_emissions,
-    string_profile,
+    AbstractValueProjection, BackendLanguage, CPP_SERVICE_CODEC_FILE, CodegenError,
+    EffectiveValueMember, GeneratedFile, GenerationWorld, InclusiveIntegralDomain, ServiceApiModel,
+    TypeEmission, analyze_service_codec, binary_length_domain, cpp_codec_admits_string_profile,
+    cpp_model_header_name, effective_choice_alternatives, effective_record_fields,
+    field_storage_semantics, floating_domain, generated_enum_variant_name, oms_json_member_name,
+    oms_json_type_name, plan_type_emissions, string_profile,
 };
 use ams_gra_oms_ir::{
     FieldDecl, OccurrenceShape, PrimitiveKind, QualifiedName, SchemaIr, TypeDecl, TypeKind,
@@ -111,7 +112,7 @@ pub fn generate_service_codec(
         };
         ids.insert(declaration.name.clone(), index);
     }
-    let renderer = Renderer { schema, ids };
+    let renderer = Renderer { schema, world, ids };
 
     let uses = |kind| {
         emitted.iter().any(|emission| match emission {
@@ -355,6 +356,7 @@ enum Base {
 
 struct Renderer<'a> {
     schema: &'a SchemaIr,
+    world: GenerationWorld,
     ids: BTreeMap<QualifiedName, usize>,
 }
 
@@ -884,6 +886,13 @@ impl Renderer<'_> {
         let mut allowed = Vec::new();
         let mut initializers = Vec::new();
         for (index, field) in fields.into_iter().enumerate() {
+            let stored = field_storage_semantics(self.schema, field, self.world)
+                .map_err(|failure| error(format!("service codec: {local}: {failure}")))?;
+            if matches!(stored, EffectiveValueMember::AbsentOnly(_)) {
+                // Task 026: the model has no member for an uninhabited optional
+                // value. It is never encoded, and `check_members` rejects it.
+                continue;
+            }
             let member = record_field_name(&field.name)?;
             let key = member_key(field)?;
             let key_literal = string_literal_body(&key);

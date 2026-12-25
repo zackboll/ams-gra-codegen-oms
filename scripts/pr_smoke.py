@@ -188,6 +188,7 @@ def classify(paths):
                           "scripts/check-cpp-oms-012-choice-occurrence.py",
                           "scripts/check-cpp-oms-013-time-zulu.py",
                           "scripts/check-cpp-oms-014-polymorphic.py",
+                          "scripts/check-cpp-oms-015-uninhabited.py",
                           "scripts/check-cpp-oms-006-file-metadata.sh",
                           "scripts/check-cpp-oms-006-codec-sweep.py")):
             selected.add("cpp")

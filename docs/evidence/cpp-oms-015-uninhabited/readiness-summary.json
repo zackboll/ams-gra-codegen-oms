@@ -1,0 +1,70 @@
+{
+  "2.5": {
+    "global_elements": 722,
+    "model_ready": 676,
+    "codec_before": 643,
+    "codec_after": 665,
+    "newly_ready": [
+      "ApprovalPolicy",
+      "CommPointing",
+      "CommSupport",
+      "CommSupportActivity",
+      "CommSupportCapability",
+      "CommSupportCapabilityStatus",
+      "CommSupportCommand",
+      "CommSupportCommandStatus",
+      "CommSupportPlan",
+      "CommSupportPlanCommand",
+      "CommSupportPlanningStatus",
+      "CommSupportStatus",
+      "MissionPlan",
+      "MissionPlanCommand",
+      "NavigationCommand",
+      "OpNotification",
+      "PlanningFunction",
+      "PlanningFunctionSettingsCommand",
+      "PlanningFunctionStatus",
+      "RequirementOptions",
+      "RequirementOptionsCommand",
+      "SystemsNeededRequest"
+    ],
+    "remaining_first_codec_blockers": {
+      "Unicode 3.1": 11
+    },
+    "model_projection_blocked": 46
+  },
+  "2.6": {
+    "global_elements": 725,
+    "model_ready": 679,
+    "codec_before": 646,
+    "codec_after": 668,
+    "newly_ready": [
+      "ApprovalPolicy",
+      "CommPointing",
+      "CommSupport",
+      "CommSupportActivity",
+      "CommSupportCapability",
+      "CommSupportCapabilityStatus",
+      "CommSupportCommand",
+      "CommSupportCommandStatus",
+      "CommSupportPlan",
+      "CommSupportPlanCommand",
+      "CommSupportPlanningStatus",
+      "CommSupportStatus",
+      "MissionPlan",
+      "MissionPlanCommand",
+      "NavigationCommand",
+      "OpNotification",
+      "PlanningFunction",
+      "PlanningFunctionSettingsCommand",
+      "PlanningFunctionStatus",
+      "RequirementOptions",
+      "RequirementOptionsCommand",
+      "SystemsNeededRequest"
+    ],
+    "remaining_first_codec_blockers": {
+      "Unicode 3.1": 11
+    },
+    "model_projection_blocked": 46
+  }
+}

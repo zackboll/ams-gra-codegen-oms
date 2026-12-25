@@ -1,0 +1,226 @@
+{
+ "2.5": {
+  "shapes": {
+   "0..1 nillable=false": 12,
+   "0..unbounded nillable=false": 1
+  },
+  "sites": [
+   {
+    "owner": "CommPointingActivityType",
+    "member": "ExtensionData",
+    "type": "CommSupportPointingActivityEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommPointingMDT",
+    "member": "ExtensionData",
+    "type": "CommSupportPointingEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportCapabilityCommandType",
+    "member": "ExtensionData",
+    "type": "CommSupportCommandEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportCapabilityStatusType",
+    "member": "ExtensionData",
+    "type": "CommSupportCapabilityStatusEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportCapabilityType",
+    "member": "ExtensionData",
+    "type": "CommSupportCapabilityEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportCommandStatusMDT",
+    "member": "ExtensionData",
+    "type": "CommSupportCommandStatusEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportPlanningStatusMDT",
+    "member": "ExtensionData",
+    "type": "CommSupportPlanningStatusEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportStatusMDT",
+    "member": "ExtensionData",
+    "type": "CommSupportStatusEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportTaskBaseType",
+    "member": "ExtensionData",
+    "type": "CommSupportTaskEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommWindowType",
+    "member": "ExtensionData",
+    "type": "CommSupportWindowEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "DisseminationSubplanType",
+    "member": "ExtensionCommand",
+    "type": "SourceCommandEXT",
+    "min": "0",
+    "max": "unbounded",
+    "nillable": "false"
+   },
+   {
+    "owner": "NavigationConstraintsBaseType",
+    "member": "Other",
+    "type": "ConstraintEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "OpNotificationMDT",
+    "member": "Extension",
+    "type": "OpNotificationEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   }
+  ]
+ },
+ "2.6": {
+  "shapes": {
+   "0..1 nillable=false": 12,
+   "0..unbounded nillable=false": 1
+  },
+  "sites": [
+   {
+    "owner": "CommPointingActivityType",
+    "member": "ExtensionData",
+    "type": "CommSupportPointingActivityEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommPointingMDT",
+    "member": "ExtensionData",
+    "type": "CommSupportPointingEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportCapabilityCommandType",
+    "member": "ExtensionData",
+    "type": "CommSupportCommandEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportCapabilityStatusType",
+    "member": "ExtensionData",
+    "type": "CommSupportCapabilityStatusEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportCapabilityType",
+    "member": "ExtensionData",
+    "type": "CommSupportCapabilityEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportCommandStatusMDT",
+    "member": "ExtensionData",
+    "type": "CommSupportCommandStatusEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportPlanningStatusMDT",
+    "member": "ExtensionData",
+    "type": "CommSupportPlanningStatusEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportStatusMDT",
+    "member": "ExtensionData",
+    "type": "CommSupportStatusEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommSupportTaskBaseType",
+    "member": "ExtensionData",
+    "type": "CommSupportTaskEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "CommWindowType",
+    "member": "ExtensionData",
+    "type": "CommSupportWindowEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "DisseminationSubplanType",
+    "member": "ExtensionCommand",
+    "type": "SourceCommandEXT",
+    "min": "0",
+    "max": "unbounded",
+    "nillable": "false"
+   },
+   {
+    "owner": "NavigationConstraintsBaseType",
+    "member": "Other",
+    "type": "ConstraintEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   },
+   {
+    "owner": "OpNotificationMDT",
+    "member": "Extension",
+    "type": "OpNotificationEXT",
+    "min": "0",
+    "max": "1",
+    "nillable": "false"
+   }
+  ]
+ }
+}

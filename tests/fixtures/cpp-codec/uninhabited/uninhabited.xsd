@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+ xmlns:uci="https://www.vdl.afrl.af.mil/programs/oam"
+ targetNamespace="https://www.vdl.afrl.af.mil/programs/oam" elementFormDefault="qualified">
+  <!-- SYNTHETIC CPP-OMS-015 fixture. NOT UCI. -->
+
+  <!-- Abstract types that nothing extends: no legal value exists under
+       closed-schema, whether or not the declaration has members. -->
+  <xs:complexType name="Reserved" abstract="true"/>
+  <xs:complexType name="Sealed" abstract="true"><xs:sequence>
+    <xs:element name="Secret" type="xs:string"/>
+  </xs:sequence></xs:complexType>
+
+  <!-- First, middle and last positions, to exercise member separators. -->
+  <xs:complexType name="Holder"><xs:sequence>
+    <xs:element name="Head" type="uci:Reserved" minOccurs="0"/>
+    <xs:element name="Name" type="xs:string"/>
+    <xs:element name="Middle" type="uci:Sealed" minOccurs="0"/>
+    <xs:element name="Note" type="xs:string" minOccurs="0"/>
+    <xs:element name="Tail" type="uci:Reserved" minOccurs="0"/>
+  </xs:sequence></xs:complexType>
+
+  <!-- A Record whose every member is uninhabited. -->
+  <xs:complexType name="Hollow"><xs:sequence>
+    <xs:element name="Only" type="uci:Reserved" minOccurs="0"/>
+  </xs:sequence></xs:complexType>
+
+  <!-- Inherited into the concrete alternatives of a closed sum. -->
+  <xs:complexType name="Base" abstract="true"><xs:sequence>
+    <xs:element name="Extension" type="uci:Sealed" minOccurs="0"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="Leaf"><xs:complexContent><xs:extension base="uci:Base"><xs:sequence>
+    <xs:element name="Count" type="xs:int"/>
+  </xs:sequence></xs:extension></xs:complexContent></xs:complexType>
+  <xs:complexType name="Bare"><xs:complexContent><xs:extension base="uci:Base"/></xs:complexContent></xs:complexType>
+
+  <xs:complexType name="Pick"><xs:choice>
+    <xs:element name="Held" type="uci:Holder"/>
+    <xs:element name="Void" type="uci:Hollow"/>
+  </xs:choice></xs:complexType>
+
+  <xs:complexType name="ReportType"><xs:sequence>
+    <xs:element name="Required" type="uci:Holder"/>
+    <xs:element name="Optional" type="uci:Hollow" minOccurs="0"/>
+    <xs:element name="Items" type="uci:Base" minOccurs="0" maxOccurs="unbounded"/>
+    <xs:element name="Picks" type="uci:Pick" minOccurs="0" maxOccurs="2"/>
+  </xs:sequence></xs:complexType>
+
+  <xs:element name="Report" type="uci:ReportType" uci:version="001.000.000.000"/>
+  <xs:element name="HollowNotice" type="uci:Hollow" uci:version="001.000.000.000"/>
+</xs:schema>

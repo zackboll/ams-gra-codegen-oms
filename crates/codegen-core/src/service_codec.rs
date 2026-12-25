@@ -566,7 +566,8 @@ fn check_cpp_codec_artifact(schema: &SchemaIr) -> Result<(), ServiceCodecError> 
 /// model: Boolean, integral, plain String, enumeration, concrete Records and
 /// Choices with required, optional and repeated members (CPP-OMS-001/012),
 /// closed-schema abstract values discriminated by `"$type"` (CPP-OMS-014),
-/// plus the exact value profiles the authentic UCI `Log`
+/// Task 026 absent-only members (CPP-OMS-015: never encoded, rejected when
+/// present), plus the exact value profiles the authentic UCI `Log`
 /// closure needs (CPP-OMS-002):
 ///
 /// * named Strings of the UUID, UCI schema-version, visible-ASCII,
@@ -663,14 +664,12 @@ fn cpp_emission_codec_support(
             for field in fields {
                 let stored = field_storage_semantics(schema, field, world)
                     .map_err(|error| unsupported(owner, error.to_string()))?;
-                let location = format!("{owner}.{}", field.name);
                 if matches!(stored, EffectiveValueMember::AbsentOnly(_)) {
-                    return Err(unsupported(
-                        &location,
-                        "uninhabited abstract structural member is not in the C++ codec subset"
-                            .into(),
-                    ));
+                    // CPP-OMS-015 (Task 026): the model has no storage, so
+                    // nothing is encoded and a present member is rejected.
+                    continue;
                 }
+                let location = format!("{owner}.{}", field.name);
                 cpp_member_support(schema, field, &location)?;
                 cpp_unique_key(field, &location, &mut keys)?;
             }
