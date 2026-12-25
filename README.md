@@ -1013,11 +1013,14 @@ collapse. This brings offline codec readiness to 571/722 for UCI 2.5 and
 CPP-OMS-014 adds closed-schema abstract values: the selected concrete object
 carries `"$type"`, and only the alternatives of the generated closed sum are
 accepted. Offline readiness is now 643/722 for UCI 2.5 and 646/725 for UCI 2.6.
+CPP-OMS-015 omits optional members of uninhabited abstract types, and
+CPP-OMS-016 admits the three exact Unicode 3.1 String profiles. Offline
+readiness is now 676/722 and 679/725, every model-ready message.
 Direct `xs:time` and named Time outside the exact `TimeZulu` profile remain
-unsupported. Field-local constrained direct floating members, Unicode 3.1
-String profiles, unsupported Binary restrictions/encodings, unsupported Choice
-shapes, uninhabited abstract members and derived types substituted for a
-concrete declared type remain outside the codec subset. Rejections
+unsupported. Field-local constrained direct floating members, other String
+restrictions, unsupported Binary restrictions/encodings, unsupported Choice
+shapes, other uninhabited abstract occurrences and derived types substituted for
+a concrete declared type remain outside the codec subset. Rejections
 write no files; successful generation leaves the model and service API headers
 byte-identical with and without the flag. See
 [CPP-OMS-001](docs/task-cpp-oms-001-cpp-oms-json-codecs.md),
@@ -1027,8 +1030,10 @@ byte-identical with and without the flag. See
 [CPP-OMS-006](docs/task-cpp-oms-006-structured-ascii-file-metadata.md),
 [CPP-OMS-010](docs/task-cpp-oms-010-float32.md),
 [CPP-OMS-012](docs/task-cpp-oms-012-choice-occurrence.md),
-[CPP-OMS-013](docs/task-cpp-oms-013-time-zulu.md), and
-[CPP-OMS-014](docs/task-cpp-oms-014-polymorphic-values.md).
+[CPP-OMS-013](docs/task-cpp-oms-013-time-zulu.md),
+[CPP-OMS-014](docs/task-cpp-oms-014-polymorphic-values.md),
+[CPP-OMS-015](docs/task-cpp-oms-015-uninhabited-members.md), and
+[CPP-OMS-016](docs/task-cpp-oms-016-unicode31-strings.md).
 
 **hexBinary (Task 052).** Schema IR keeps each Binary value's XSD lexical
 primitive (`xs:hexBinary`) as provenance separate from its value kind, resolved

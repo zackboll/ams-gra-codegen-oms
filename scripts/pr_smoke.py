@@ -77,6 +77,14 @@ CPP_TIME_ZULU_FIXTURE = "cpp-codec/time-zulu/time-zulu"
 CPP_TIME_ZULU_MARKER = "CPP_OMS_013_TIME values=9 placements=3 rejections=30 recovery=30 concurrent=64"
 CPP_POLYMORPHIC_FIXTURE = "cpp-codec/polymorphic/polymorphic"
 CPP_POLYMORPHIC_MARKER = "CPP_OMS_014_POLYMORPHIC documents=4 rejections=43 recovery=43 concurrent=64"
+# CPP-OMS-016: the synthetic Unicode 3.1 fixture. The oracle derives verdicts
+# from the XSD facets and the frozen Nd ranges; the consumer also walks every
+# Unicode scalar value and the frozen Task 066 corpus. No UCI, no download.
+CPP_UNICODE31_FIXTURE = "cpp-codec/unicode31/unicode31"
+CPP_UNICODE31_ORACLE = "tests/cpp-codec/unicode31_oracle.py"
+CPP_UNICODE31_ORACLE_MARKER = "CPP_OMS_016_ORACLE cases=43768 accepted=6418"
+CPP_UNICODE31_MARKER = ("CPP_OMS_016_UNICODE31 documents=5 rejections=72 scalars=3336192 "
+                        "corpus=560 concurrent=64\nCPP_OMS_016_REFERENCE cases=43768 accepted=6418")
 CPP_CHOICE_OCCURRENCE_MARKER = "CPP_OMS_012_CHOICE documents=6 rejections=24 recovery=24 concurrent_iterations=64"
 CPP_FLOAT64_MARKERS = {
     # The focused subset's SHA-256 is pinned too: a changed oracle or subset fails.
@@ -189,6 +197,8 @@ def classify(paths):
                           "scripts/check-cpp-oms-013-time-zulu.py",
                           "scripts/check-cpp-oms-014-polymorphic.py",
                           "scripts/check-cpp-oms-015-uninhabited.py",
+                          "scripts/check-cpp-oms-016-unicode31.py",
+                          "scripts/check-cpp-oms-016-coverage.py",
                           "scripts/check-cpp-oms-006-file-metadata.sh",
                           "scripts/check-cpp-oms-006-codec-sweep.py")):
             selected.add("cpp")
@@ -242,6 +252,7 @@ def generate(language, scratch, fixture):
                 CPP_CHOICE_OCCURRENCE_FIXTURE: "cpp-codec/choice-occurrence/service",
                 CPP_TIME_ZULU_FIXTURE: "cpp-codec/time-zulu/service",
                 CPP_POLYMORPHIC_FIXTURE: "cpp-codec/polymorphic/service",
+                CPP_UNICODE31_FIXTURE: "cpp-codec/unicode31/service",
                 CPP_BOUNDED_ASCII_FIXTURE: "cpp-codec/bounded-ascii/service",
                 CPP_HEX_FIXTURE: "cpp-codec/constrained-hex/service"}.get(fixture, fixture)
     checked([ROOT / "target/debug/ams-gra-codegen-oms", "service-generate",
@@ -295,6 +306,7 @@ def cpp_smoke(scratch):
     cpp_choice_occurrence_smoke(scratch.parent / "cpp-choice-occurrence")
     cpp_time_zulu_smoke(scratch.parent / "cpp-time-zulu")
     cpp_polymorphic_smoke(scratch.parent / "cpp-polymorphic")
+    cpp_unicode31_smoke(scratch.parent / "cpp-unicode31")
     print("CPP SMOKE PASSED", flush=True)
 
 
@@ -463,6 +475,25 @@ def cpp_polymorphic_smoke(out):
     if checked([binary]).strip() != CPP_POLYMORPHIC_MARKER:
         raise RuntimeError(f"C++ smoke: polymorphic consumer did not report exactly: {CPP_POLYMORPHIC_MARKER}")
     print("CPP OMS-014 POLYMORPHIC PASSED", flush=True)
+
+
+def cpp_unicode31_smoke(out):
+    """Bounded Unicode 3.1 String codec regression: no pinned schema or broker."""
+    out.mkdir(parents=True, exist_ok=True)
+    generated = out / "generated"
+    generate("cpp", generated, CPP_UNICODE31_FIXTURE)
+    reference = out / "reference.tsv"
+    oracle = checked([sys.executable, "-I", ROOT / CPP_UNICODE31_ORACLE, reference])
+    if oracle.strip() != CPP_UNICODE31_ORACLE_MARKER:
+        raise RuntimeError(f"C++ smoke: Unicode oracle did not report exactly: {CPP_UNICODE31_ORACLE_MARKER}")
+    binary = out / "unicode31-consumer"
+    checked(["g++", *CPP_STRICT, "-O1", "-pthread", "-I", generated,
+             ROOT / "tests/cpp-codec/unicode31_consumer.cpp", "-o", binary])
+    fixtures = ROOT / "tests/fixtures/string"
+    ran = checked([binary, fixtures / "task066-unicode31-nd.tsv", fixtures / "task066-corpus.tsv", reference])
+    if ran.strip() != CPP_UNICODE31_MARKER:
+        raise RuntimeError(f"C++ smoke: Unicode consumer did not report exactly: {CPP_UNICODE31_MARKER}")
+    print("CPP OMS-016 UNICODE31 PASSED", flush=True)
 
 
 def smoke(backend):

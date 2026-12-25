@@ -730,11 +730,11 @@ int main() {{
 /// moved Float64, CPP-OMS-005 moved bounded ASCII and CPP-OMS-006 moved
 /// structured ASCII. CPP-OMS-009A admits the exact Task 060/062 profiles.
 /// CPP-OMS-014 admits closed abstract values (`codec-shape`, and the abstract
-/// support type of `codec-time-zulu`). What remains here is still NOT READY.
+/// support type of `codec-time-zulu`), CPP-OMS-016 the Unicode 3.1 profiles
+/// (`codec-unicode31`). What remains here is still NOT READY.
 #[test]
 fn unsupported_constructs_are_rejected_before_any_output() {
     let cases: &[(&str, &str)] = &[
-        ("codec-unicode31", "Unicode 3.1"),
         ("codec-form-unqualified", "unqualified local element"),
         ("codec-unqualified", "unqualified local element"),
     ];
@@ -1013,6 +1013,159 @@ fn uninhabited_values_that_absence_cannot_represent_write_nothing() {
         .expect("CLI runs");
     assert_eq!(open.status.code(), Some(1));
     assert!(!out.exists(), "open world must write nothing");
+}
+
+fn unicode31_case() -> Case {
+    let dir = fixtures().join("cpp-codec/unicode31");
+    Case {
+        schema: dir.join("unicode31.xsd"),
+        contract: dir.join("service.yaml"),
+    }
+}
+
+/// CPP-OMS-016: the three Unicode 3.1 profiles in every placement. The
+/// consumer holds the authored documents; the oracle derives accept/reject from
+/// the XSD facets and the frozen Unicode 3.1.0 `Nd` set.
+#[test]
+fn unicode31_profiles_round_trip_and_reject_independent_references() {
+    let case = unicode31_case();
+    let check = run("service-check", &case, true, None);
+    let report = String::from_utf8(check.stdout).unwrap();
+    assert_eq!(check.status.code(), Some(0), "{report}");
+    assert!(report.contains("codec status: READY\n"), "{report}");
+
+    let dir = generate(&case, true, "unicode31");
+    let again = generate(&case, true, "unicode31-again");
+    let plain = generate(&case, false, "unicode31-plain");
+    for name in listing(&dir) {
+        let bytes = std::fs::read(dir.join(&name)).unwrap();
+        assert_eq!(bytes, std::fs::read(again.join(&name)).unwrap(), "{name}");
+        if name != "service_codec.hpp" {
+            assert_eq!(bytes, std::fs::read(plain.join(&name)).unwrap(), "{name}");
+        }
+    }
+
+    let work = scratch("unicode31-reference");
+    std::fs::create_dir_all(&work).unwrap();
+    let reference = work.join("reference.tsv");
+    let oracle = Command::new("python3")
+        .arg("-I")
+        .arg(root().join("tests/cpp-codec/unicode31_oracle.py"))
+        .arg(&reference)
+        .output()
+        .expect("python3 runs");
+    assert!(
+        oracle.status.success(),
+        "{}",
+        String::from_utf8_lossy(&oracle.stderr)
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&oracle.stdout),
+        "CPP_OMS_016_ORACLE cases=43768 accepted=6418\n"
+    );
+
+    let consumer = root().join("tests/cpp-codec/unicode31_consumer.cpp");
+    let arguments = [
+        fixtures().join("string/task066-unicode31-nd.tsv"),
+        fixtures().join("string/task066-corpus.tsv"),
+        reference,
+    ];
+    let marker = "CPP_OMS_016_UNICODE31 documents=5 rejections=72 scalars=3336192 \
+                  corpus=560 concurrent=64\n\
+                  CPP_OMS_016_REFERENCE cases=43768 accepted=6418\n";
+    let mut strict = STRICT.to_vec();
+    strict.push("-pthread");
+    for compiler in ["g++", "clang++"] {
+        if !compiler_available(compiler) {
+            continue;
+        }
+        let label = format!("unicode31-{compiler}");
+        let out = compile_and_run_with_args(
+            compiler,
+            &strict,
+            &dir,
+            std::slice::from_ref(&consumer),
+            &label,
+            &arguments,
+        );
+        assert_eq!(out, marker);
+        if sanitizer_flags_usable(compiler, &label) {
+            let mut flags = strict.clone();
+            flags.extend([
+                "-O1",
+                "-fsanitize=address,undefined",
+                "-fno-sanitize-recover=all",
+            ]);
+            let out = compile_and_run_with_args(
+                compiler,
+                &flags,
+                &dir,
+                std::slice::from_ref(&consumer),
+                &format!("{label}-sanitized"),
+                &arguments,
+            );
+            assert_eq!(out, marker);
+        }
+    }
+}
+
+/// A facet set next to a Unicode 3.1 profile is a different language: it has
+/// no carrier and no codec, and nothing is written.
+#[test]
+fn unicode31_neighbouring_profiles_write_nothing() {
+    let base = unicode31_case();
+    let source = std::fs::read_to_string(&base.schema).unwrap();
+    let start = source.find(r#"<xs:simpleType name="DayValue">"#).unwrap();
+    let end = start + source[start..].find("</xs:simpleType>").unwrap();
+    let day = &source[start..end];
+    let blank = r#"<xs:pattern value=" {8}"/>"#;
+    let cases = [
+        (
+            "length",
+            day.replacen(r#"length value="8""#, r#"length value="9""#, 1),
+        ),
+        (
+            "length-range",
+            day.replacen(
+                r#"<xs:length value="8"/>"#,
+                r#"<xs:minLength value="8"/><xs:maxLength value="8"/>"#,
+                1,
+            ),
+        ),
+        (
+            "white-space",
+            day.replacen(
+                blank,
+                &format!(r#"<xs:whiteSpace value="collapse"/>{blank}"#),
+                1,
+            ),
+        ),
+        ("missing-alternative", day.replacen(blank, "", 1)),
+        (
+            "extra-alternative",
+            day.replacen(blank, &format!(r#"{blank}<xs:pattern value="0{{8}}"/>"#), 1),
+        ),
+        ("ascii-digits", day.replace(r"\d", "[0-9]")),
+    ];
+    let dir = scratch("unicode31-negative-schemas");
+    std::fs::create_dir_all(&dir).unwrap();
+    for (label, mutated) in cases {
+        assert_ne!(mutated, day, "{label}: the mutation must apply");
+        let schema = dir.join(format!("{label}.xsd"));
+        std::fs::write(&schema, source.replacen(day, &mutated, 1)).unwrap();
+        let case = Case {
+            schema,
+            contract: base.contract.clone(),
+        };
+        let out = scratch(&format!("unicode31-reject-{label}"));
+        let generated = run("service-generate", &case, true, Some(&out));
+        assert_eq!(generated.status.code(), Some(1), "{label}");
+        assert!(!out.exists(), "{label}: nothing may be written");
+        let report =
+            String::from_utf8_lossy(&run("service-check", &case, true, None).stdout).into_owned();
+        assert!(report.contains("DayValue"), "{label}: {report}");
+        assert!(!report.contains("codec status: READY"), "{label}: {report}");
+    }
 }
 
 #[test]
