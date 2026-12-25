@@ -1,0 +1,1448 @@
+uci	message	model	codec before	codec after	first blocker before	first blocker after
+2.5	AMTI_Activity	READY	READY	READY	-	-
+2.5	AMTI_Capability	READY	READY	READY	-	-
+2.5	AMTI_CapabilityStatus	READY	READY	READY	-	-
+2.5	AMTI_Command	READY	READY	READY	-	-
+2.5	AMTI_CommandStatus	READY	READY	READY	-	-
+2.5	AMTI_SettingsCommand	READY	READY	READY	-	-
+2.5	AMTI_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	AO_Activity	READY	READY	READY	-	-
+2.5	AO_Capability	READY	READY	READY	-	-
+2.5	AO_CapabilityStatus	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	AO_Command	READY	READY	READY	-	-
+2.5	AO_CommandStatus	READY	READY	READY	-	-
+2.5	AO_ConsentRequest	READY	READY	READY	-	-
+2.5	AO_ConsentRequestStatus	READY	READY	READY	-	-
+2.5	AO_SettingsCommand	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	AO_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	AccessAssessment	READY	READY	READY	-	-
+2.5	AccessAssessmentRequest	READY	READY	READY	-	-
+2.5	AccessAssessmentRequestStatus	READY	READY	READY	-	-
+2.5	Action	READY	READY	READY	-	-
+2.5	ActionActivity	READY	READY	READY	-	-
+2.5	ActionCancelCommand	READY	READY	READY	-	-
+2.5	ActionCancelCommandStatus	READY	READY	READY	-	-
+2.5	ActionCapability	READY	READY	READY	-	-
+2.5	ActionCapabilityStatus	READY	READY	READY	-	-
+2.5	ActionCommand	READY	READY	READY	-	-
+2.5	ActionCommandStatus	READY	READY	READY	-	-
+2.5	ActionExecutionApprovalStatus	READY	READY	READY	-	-
+2.5	ActionPlan	READY	READY	READY	-	-
+2.5	ActionPlanApprovalStatus	READY	READY	READY	-	-
+2.5	ActionPlanCommand	READY	READY	READY	-	-
+2.5	ActionPlanCommandStatus	READY	READY	READY	-	-
+2.5	ActionPlanExecutionStatus	READY	READY	READY	-	-
+2.5	ActionPlanStatus	READY	READY	READY	-	-
+2.5	ActionPlanValidation	READY	READY	READY	-	-
+2.5	ActionPlanValidationCommand	READY	READY	READY	-	-
+2.5	ActionPlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	ActionPlanningStatus	READY	READY	READY	-	-
+2.5	ActionStatus	READY	READY	READY	-	-
+2.5	ActivityMetrics	READY	READY	READY	-	-
+2.5	ActivityMetricsRequest	READY	READY	READY	-	-
+2.5	ActivityMetricsRequestStatus	READY	READY	READY	-	-
+2.5	ActivityPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	ActivityPlanApprovalStatus	READY	READY	READY	-	-
+2.5	ActivityPlanCommand	READY	READY	READY	-	-
+2.5	ActivityPlanCommandStatus	READY	READY	READY	-	-
+2.5	ActivityPlanExecutionStatus	READY	READY	READY	-	-
+2.5	ActivityPlanStatus	READY	READY	READY	-	-
+2.5	ActivityPlanValidation	READY	READY	READY	-	-
+2.5	ActivityPlanValidationCommand	READY	READY	READY	-	-
+2.5	ActivityPlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	AirRecord	READY	READY	READY	-	-
+2.5	AirReport	READY	READY	READY	-	-
+2.5	AirSampleActivity	READY	READY	READY	-	-
+2.5	AirSampleCapability	READY	READY	READY	-	-
+2.5	AirSampleCapabilityStatus	READY	READY	READY	-	-
+2.5	AirSampleCommand	READY	READY	READY	-	-
+2.5	AirSampleCommandStatus	READY	READY	READY	-	-
+2.5	AirSampleSettingsCommand	READY	READY	READY	-	-
+2.5	AirSampleSettingsCommandStatus	READY	READY	READY	-	-
+2.5	AirfieldReport	READY	READY	READY	-	-
+2.5	AnalysisRoute	READY	READY	READY	-	-
+2.5	AnalysisRouteRequest	READY	READY	READY	-	-
+2.5	AnalysisRouteRequestStatus	READY	READY	READY	-	-
+2.5	ApprovalAuthority	READY	READY	READY	-	-
+2.5	ApprovalAuthorityRequest	READY	READY	READY	-	-
+2.5	ApprovalAuthorityRequestStatus	READY	READY	READY	-	-
+2.5	ApprovalManagementCommand	READY	READY	READY	-	-
+2.5	ApprovalManagementCommandStatus	READY	READY	READY	-	-
+2.5	ApprovalPolicy	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	ApprovalRequest	READY	READY	READY	-	-
+2.5	ApprovalRequestStatus	READY	READY	READY	-	-
+2.5	Assessment	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	AssessmentRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	AssessmentRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	Authorization	READY	READY	READY	-	-
+2.5	AuthorizationRequest	READY	READY	READY	-	-
+2.5	AuthorizationRequestStatus	READY	READY	READY	-	-
+2.5	COMINT_Activity	READY	READY	READY	-	-
+2.5	COMINT_Capability	READY	READY	READY	-	-
+2.5	COMINT_CapabilityStatus	READY	READY	READY	-	-
+2.5	COMINT_Command	READY	READY	READY	-	-
+2.5	COMINT_CommandStatus	READY	READY	READY	-	-
+2.5	COMINT_ConsentRequest	READY	READY	READY	-	-
+2.5	COMINT_ConsentRequestStatus	READY	READY	READY	-	-
+2.5	COMINT_SettingsCommand	READY	READY	READY	-	-
+2.5	COMINT_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	CapabilityCoverageArea	READY	READY	READY	-	-
+2.5	CapabilityCoverageAreaRequest	READY	READY	READY	-	-
+2.5	CapabilityCoverageAreaRequestStatus	READY	READY	READY	-	-
+2.5	CargoDeliveryCapability	READY	READY	READY	-	-
+2.5	CargoDeliveryCapabilityStatus	READY	READY	READY	-	-
+2.5	CargoStatus	READY	READY	READY	-	-
+2.5	CommPointing	READY	NOT READY	READY	CommPointingMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupport	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupportActivity	READY	NOT READY	READY	CommPointingActivityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupportCancelCommand	READY	READY	READY	-	-
+2.5	CommSupportCancelCommandStatus	READY	READY	READY	-	-
+2.5	CommSupportCapability	READY	NOT READY	READY	CommSupportCapabilityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupportCapabilityStatus	READY	NOT READY	READY	CommSupportCapabilityStatusType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupportCommand	READY	NOT READY	READY	CommSupportCapabilityCommandType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupportCommandStatus	READY	NOT READY	READY	CommSupportCommandStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupportExecutionApprovalStatus	READY	READY	READY	-	-
+2.5	CommSupportPlan	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupportPlanApprovalStatus	READY	READY	READY	-	-
+2.5	CommSupportPlanCommand	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupportPlanCommandStatus	READY	READY	READY	-	-
+2.5	CommSupportPlanExecutionStatus	READY	READY	READY	-	-
+2.5	CommSupportPlanStatus	READY	READY	READY	-	-
+2.5	CommSupportPlanValidation	READY	READY	READY	-	-
+2.5	CommSupportPlanValidationCommand	READY	READY	READY	-	-
+2.5	CommSupportPlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	CommSupportPlanningStatus	READY	NOT READY	READY	CommSupportPlanningStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommSupportSettingsCommand	READY	READY	READY	-	-
+2.5	CommSupportSettingsCommandStatus	READY	READY	READY	-	-
+2.5	CommSupportStatus	READY	NOT READY	READY	CommSupportStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	CommTerminalActivity	READY	READY	READY	-	-
+2.5	CommTerminalCapability	READY	READY	READY	-	-
+2.5	CommTerminalCapabilityStatus	READY	READY	READY	-	-
+2.5	CommTerminalCommand	READY	READY	READY	-	-
+2.5	CommTerminalCommandStatus	READY	READY	READY	-	-
+2.5	CommTerminalPlan	READY	READY	READY	-	-
+2.5	CommTerminalPlanActivationCommand	READY	READY	READY	-	-
+2.5	CommTerminalPlanActivationCommandStatus	READY	READY	READY	-	-
+2.5	CommTerminalPlanActivationStatus	READY	READY	READY	-	-
+2.5	CommTerminalPlanOverrideRequest	READY	READY	READY	-	-
+2.5	CommTerminalPlanOverrideRequestStatus	READY	READY	READY	-	-
+2.5	CommTerminalSettingsCommand	READY	READY	READY	-	-
+2.5	CommTerminalSettingsCommandStatus	READY	READY	READY	-	-
+2.5	CommandedTimelineActivity	READY	READY	READY	-	-
+2.5	CommandedTimelineCapability	READY	READY	READY	-	-
+2.5	CommandedTimelineCapabilityStatus	READY	READY	READY	-	-
+2.5	CommandedTimelineCommand	READY	READY	READY	-	-
+2.5	CommandedTimelineCommandStatus	READY	READY	READY	-	-
+2.5	CommandedTimelineSettingsCommand	READY	READY	READY	-	-
+2.5	CommandedTimelineSettingsCommandStatus	READY	READY	READY	-	-
+2.5	ComponentConfiguration	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	ComponentConfigurationDataRequest	READY	READY	READY	-	-
+2.5	ComponentConfigurationDataRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	ComponentSettingsCommand	READY	READY	READY	-	-
+2.5	ComponentSettingsCommandStatus	READY	READY	READY	-	-
+2.5	ComponentStatus	READY	READY	READY	-	-
+2.5	ComponentStatusDataRequest	READY	READY	READY	-	-
+2.5	ComponentStatusDataRequestStatus	READY	READY	READY	-	-
+2.5	ControlInterfacesCommand	READY	READY	READY	-	-
+2.5	ControlInterfacesCommandStatus	READY	READY	READY	-	-
+2.5	ControlRequest	READY	READY	READY	-	-
+2.5	ControlRequestStatus	READY	READY	READY	-	-
+2.5	ControlSourcesCommand	READY	READY	READY	-	-
+2.5	ControlSourcesCommandStatus	READY	READY	READY	-	-
+2.5	ControlStatus	READY	READY	READY	-	-
+2.5	CoordinatedRequirementSet	READY	READY	READY	-	-
+2.5	CoordinatedRequirementSetStatus	READY	READY	READY	-	-
+2.5	CounterSpaceActivity	READY	READY	READY	-	-
+2.5	CounterSpaceCapability	READY	READY	READY	-	-
+2.5	CounterSpaceCapabilityStatus	READY	READY	READY	-	-
+2.5	CounterSpaceDeconfliction	READY	READY	READY	-	-
+2.5	CounterSpaceReport	READY	READY	READY	-	-
+2.5	CryptoCommand	READY	READY	READY	-	-
+2.5	CryptoCommandStatus	READY	READY	READY	-	-
+2.5	CryptoStatus	READY	READY	READY	-	-
+2.5	DE_Activity	READY	READY	READY	-	-
+2.5	DE_Capability	READY	READY	READY	-	-
+2.5	DE_CapabilityStatus	READY	READY	READY	-	-
+2.5	DE_Command	READY	READY	READY	-	-
+2.5	DE_CommandStatus	READY	READY	READY	-	-
+2.5	DE_ConsentRequest	READY	READY	READY	-	-
+2.5	DE_ConsentRequestStatus	READY	READY	READY	-	-
+2.5	DE_SettingsCommand	READY	READY	READY	-	-
+2.5	DE_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	DLZ	READY	READY	READY	-	-
+2.5	DLZ_Request	READY	READY	READY	-	-
+2.5	DLZ_RequestStatus	READY	READY	READY	-	-
+2.5	DMPI	READY	READY	READY	-	-
+2.5	DMPI_CancelCommand	READY	READY	READY	-	-
+2.5	DMPI_CancelCommandStatus	READY	READY	READY	-	-
+2.5	DMPI_Designation	READY	READY	READY	-	-
+2.5	DMPI_DesignationRequest	READY	READY	READY	-	-
+2.5	DMPI_DesignationRequestStatus	READY	READY	READY	-	-
+2.5	DMPI_Pattern	READY	READY	READY	-	-
+2.5	DMPI_Status	READY	READY	READY	-	-
+2.5	DamageAssessment	READY	READY	READY	-	-
+2.5	DamageAssessmentRequest	READY	READY	READY	-	-
+2.5	DamageAssessmentRequestStatus	READY	READY	READY	-	-
+2.5	DamageEstimate	READY	READY	READY	-	-
+2.5	DamageEstimateRequest	READY	READY	READY	-	-
+2.5	DamageEstimateRequestStatus	READY	READY	READY	-	-
+2.5	DamageReport	READY	READY	READY	-	-
+2.5	DamageSummary	READY	READY	READY	-	-
+2.5	DataDeleteRequest	READY	READY	READY	-	-
+2.5	DataDeleteRequestStatus	READY	READY	READY	-	-
+2.5	DataManagementRequest	READY	READY	READY	-	-
+2.5	DataManagementRequestStatus	READY	READY	READY	-	-
+2.5	DataPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	DataPlanActivationCommand	READY	READY	READY	-	-
+2.5	DataPlanActivationCommandStatus	READY	READY	READY	-	-
+2.5	DataPlanActivationStatus	READY	READY	READY	-	-
+2.5	DataPlanOverrideRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	DataPlanOverrideRequestStatus	READY	READY	READY	-	-
+2.5	DataRecordListManagementRequest	READY	READY	READY	-	-
+2.5	DataRecordListManagementRequestStatus	READY	READY	READY	-	-
+2.5	DataRecordManagementRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	DataRecordManagementRequestStatus	READY	READY	READY	-	-
+2.5	DataStorageUtilizationRequest	READY	READY	READY	-	-
+2.5	DataStorageUtilizationRequestStatus	READY	READY	READY	-	-
+2.5	DataUpdateRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	DataUpdateRequestStatus	READY	READY	READY	-	-
+2.5	Designation	READY	READY	READY	-	-
+2.5	DesignationRequest	READY	READY	READY	-	-
+2.5	DesignationRequestStatus	READY	READY	READY	-	-
+2.5	DiscreteStatus	READY	READY	READY	-	-
+2.5	DoorCommand	READY	READY	READY	-	-
+2.5	DoorCommandStatus	READY	READY	READY	-	-
+2.5	DoorStatus	READY	READY	READY	-	-
+2.5	EA_Activity	READY	READY	READY	-	-
+2.5	EA_Capability	READY	READY	READY	-	-
+2.5	EA_CapabilityStatus	READY	READY	READY	-	-
+2.5	EA_Command	READY	READY	READY	-	-
+2.5	EA_CommandStatus	READY	READY	READY	-	-
+2.5	EA_ConsentRequest	READY	READY	READY	-	-
+2.5	EA_ConsentRequestStatus	READY	READY	READY	-	-
+2.5	EA_SettingsCommand	READY	READY	READY	-	-
+2.5	EA_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	EEI	READY	READY	READY	-	-
+2.5	ESM_Activity	READY	READY	READY	-	-
+2.5	ESM_Capability	READY	READY	READY	-	-
+2.5	ESM_CapabilityStatus	READY	READY	READY	-	-
+2.5	ESM_Command	READY	READY	READY	-	-
+2.5	ESM_CommandStatus	READY	READY	READY	-	-
+2.5	ESM_ConsentRequest	READY	READY	READY	-	-
+2.5	ESM_ConsentRequestStatus	READY	READY	READY	-	-
+2.5	ESM_SettingsCommand	READY	READY	READY	-	-
+2.5	ESM_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	EW_Configuration	READY	READY	READY	-	-
+2.5	EarthOrientationParameters	READY	READY	READY	-	-
+2.5	Effect	READY	READY	READY	-	-
+2.5	EffectActivity	READY	READY	READY	-	-
+2.5	EffectCancelCommand	READY	READY	READY	-	-
+2.5	EffectCancelCommandStatus	READY	READY	READY	-	-
+2.5	EffectCapability	READY	READY	READY	-	-
+2.5	EffectCapabilityStatus	READY	READY	READY	-	-
+2.5	EffectCommand	READY	READY	READY	-	-
+2.5	EffectCommandStatus	READY	READY	READY	-	-
+2.5	EffectExecutionApprovalStatus	READY	READY	READY	-	-
+2.5	EffectPlan	READY	READY	READY	-	-
+2.5	EffectPlanApprovalStatus	READY	READY	READY	-	-
+2.5	EffectPlanCommand	READY	READY	READY	-	-
+2.5	EffectPlanCommandStatus	READY	READY	READY	-	-
+2.5	EffectPlanExecutionStatus	READY	READY	READY	-	-
+2.5	EffectPlanStatus	READY	READY	READY	-	-
+2.5	EffectPlanValidation	READY	READY	READY	-	-
+2.5	EffectPlanValidationCommand	READY	READY	READY	-	-
+2.5	EffectPlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	EffectPlanningStatus	READY	READY	READY	-	-
+2.5	EffectStatus	READY	READY	READY	-	-
+2.5	ElevationRequest	READY	READY	READY	-	-
+2.5	ElevationRequestStatus	READY	READY	READY	-	-
+2.5	ElevationVisibilityRequest	READY	READY	READY	-	-
+2.5	ElevationVisibilityRequestStatus	READY	READY	READY	-	-
+2.5	EmitterRecord	READY	READY	READY	-	-
+2.5	Entity	READY	READY	READY	-	-
+2.5	EntityConfirmation	READY	READY	READY	-	-
+2.5	EntityConfirmationRequest	READY	READY	READY	-	-
+2.5	EntityConfirmationRequestStatus	READY	READY	READY	-	-
+2.5	EntityLost	READY	READY	READY	-	-
+2.5	EntityManagementRequest	READY	READY	READY	-	-
+2.5	EntityManagementRequestStatus	READY	READY	READY	-	-
+2.5	EntityMetadata	READY	READY	READY	-	-
+2.5	EntityNotification	READY	READY	READY	-	-
+2.5	EntityOrbitalCSO	READY	READY	READY	-	-
+2.5	EntityOrbitalElementSet	READY	READY	READY	-	-
+2.5	EntityOrbitalElementSetRequest	READY	READY	READY	-	-
+2.5	EntityOrbitalElementSetRequestStatus	READY	READY	READY	-	-
+2.5	EntityOrbitalEphemeris	READY	READY	READY	-	-
+2.5	EntityOrbitalEphemerisRequest	READY	READY	READY	-	-
+2.5	EntityOrbitalEphemerisRequestStatus	READY	READY	READY	-	-
+2.5	EntityOrbitalManeuver	READY	READY	READY	-	-
+2.5	EntityOrbitalVCM	READY	READY	READY	-	-
+2.5	EntityOrbitalVCM_Request	READY	READY	READY	-	-
+2.5	EntityOrbitalVCM_RequestStatus	READY	READY	READY	-	-
+2.5	EntityPropagation	READY	READY	READY	-	-
+2.5	ExternalDataRequest	READY	READY	READY	-	-
+2.5	ExternalDataRequestStatus	READY	READY	READY	-	-
+2.5	FacilityRecord	READY	READY	READY	-	-
+2.5	Fault	READY	READY	READY	-	-
+2.5	FileLocation	READY	READY	READY	-	-
+2.5	FileMetadata	READY	READY	READY	-	-
+2.5	FlightActivity	READY	READY	READY	-	-
+2.5	FlightCapability	READY	READY	READY	-	-
+2.5	FlightCapabilityStatus	READY	READY	READY	-	-
+2.5	ForeignKeyMap	READY	READY	READY	-	-
+2.5	ForeignKeyPair	READY	READY	READY	-	-
+2.5	FusionSettings	READY	READY	READY	-	-
+2.5	FusionSettingsRequest	READY	READY	READY	-	-
+2.5	FusionSettingsRequestStatus	READY	READY	READY	-	-
+2.5	GatewayActivity	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	GatewayCapability	READY	READY	READY	-	-
+2.5	GatewayCapabilityStatus	READY	READY	READY	-	-
+2.5	GatewayCommand	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	GatewayCommandStatus	READY	READY	READY	-	-
+2.5	GatewaySettingsCommand	READY	READY	READY	-	-
+2.5	GatewaySettingsCommandStatus	READY	READY	READY	-	-
+2.5	IFF_Activity	READY	READY	READY	-	-
+2.5	IFF_Capability	READY	READY	READY	-	-
+2.5	IFF_CapabilityStatus	READY	READY	READY	-	-
+2.5	IFF_Command	READY	READY	READY	-	-
+2.5	IFF_CommandStatus	READY	READY	READY	-	-
+2.5	IFF_ConsentRequest	READY	READY	READY	-	-
+2.5	IFF_ConsentRequestStatus	READY	READY	READY	-	-
+2.5	IFF_MeasurementAndDataReport	READY	READY	READY	-	-
+2.5	IFF_SettingsCommand	READY	READY	READY	-	-
+2.5	IFF_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	IO_PortCommand	READY	READY	READY	-	-
+2.5	IO_PortCommandStatus	READY	READY	READY	-	-
+2.5	IO_PortStatus	READY	READY	READY	-	-
+2.5	JamStrobeReport	READY	READY	READY	-	-
+2.5	LAR	READY	READY	READY	-	-
+2.5	LAR_Report	READY	READY	READY	-	-
+2.5	LAR_Request	READY	READY	READY	-	-
+2.5	LAR_RequestStatus	READY	READY	READY	-	-
+2.5	LandRecord	READY	READY	READY	-	-
+2.5	LaunchObservation	READY	READY	READY	-	-
+2.5	Log	READY	READY	READY	-	-
+2.5	MessageTransmissionFilterRecord	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	MessageTransmissionList	READY	READY	READY	-	-
+2.5	MissileRecord	READY	READY	READY	-	-
+2.5	Mission	READY	READY	READY	-	-
+2.5	MissionActivationRequest	READY	READY	READY	-	-
+2.5	MissionActivationRequestStatus	READY	READY	READY	-	-
+2.5	MissionApprovalStatus	READY	READY	READY	-	-
+2.5	MissionContingencyAlert	READY	READY	READY	-	-
+2.5	MissionEnvironmentOverride	READY	READY	READY	-	-
+2.5	MissionPlan	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	MissionPlanActivationApprovalStatus	READY	READY	READY	-	-
+2.5	MissionPlanActivationCommand	READY	READY	READY	-	-
+2.5	MissionPlanActivationCommandStatus	READY	READY	READY	-	-
+2.5	MissionPlanActivationStatus	READY	READY	READY	-	-
+2.5	MissionPlanApprovalStatus	READY	READY	READY	-	-
+2.5	MissionPlanCommand	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	MissionPlanCommandStatus	READY	READY	READY	-	-
+2.5	MissionPlanExecutionStatus	READY	READY	READY	-	-
+2.5	MissionPlanMetricsReport	READY	READY	READY	-	-
+2.5	MissionPlanMetricsReportRequest	READY	READY	READY	-	-
+2.5	MissionPlanMetricsReportRequestStatus	READY	READY	READY	-	-
+2.5	MissionPlanStatus	READY	READY	READY	-	-
+2.5	MissionPlanValidation	READY	READY	READY	-	-
+2.5	MissionPlanValidationCommand	READY	READY	READY	-	-
+2.5	MissionPlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	MissionPlanningOrchestration	READY	READY	READY	-	-
+2.5	MissionRequirementStatus	READY	READY	READY	-	-
+2.5	MissionStatus	READY	READY	READY	-	-
+2.5	MissionValidation	READY	READY	READY	-	-
+2.5	MissionValidationCommand	READY	READY	READY	-	-
+2.5	MissionValidationCommandStatus	READY	READY	READY	-	-
+2.5	MultistaticEmitterData	READY	READY	READY	-	-
+2.5	MvAnomalyEvent	READY	READY	READY	-	-
+2.5	NavigationActivity	READY	READY	READY	-	-
+2.5	NavigationCapability	READY	READY	READY	-	-
+2.5	NavigationCapabilityStatus	READY	READY	READY	-	-
+2.5	NavigationCommand	READY	NOT READY	READY	NavigationConstraintsBaseType.Other: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	NavigationCommandStatus	READY	READY	READY	-	-
+2.5	NavigationReport	READY	READY	READY	-	-
+2.5	NavigationSettingsCommand	READY	READY	READY	-	-
+2.5	NavigationSettingsCommandStatus	READY	READY	READY	-	-
+2.5	OB_CorrelationRecord	READY	READY	READY	-	-
+2.5	ObservationMeasurementReport	READY	READY	READY	-	-
+2.5	ObservationReport	READY	READY	READY	-	-
+2.5	OpLine	READY	READY	READY	-	-
+2.5	OpNotification	READY	NOT READY	READY	OpNotificationMDT.Extension: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	OpPoint	READY	READY	READY	-	-
+2.5	OpRouting	READY	READY	READY	-	-
+2.5	OpVolume	READY	READY	READY	-	-
+2.5	OpZone	READY	READY	READY	-	-
+2.5	OpaqueCapability	READY	READY	READY	-	-
+2.5	OpaqueCapabilityStatus	READY	READY	READY	-	-
+2.5	OpaqueSettingsCommand	READY	READY	READY	-	-
+2.5	OpaqueSettingsCommandStatus	READY	READY	READY	-	-
+2.5	Operator	READY	READY	READY	-	-
+2.5	OperatorActionCommand	READY	READY	READY	-	-
+2.5	OperatorActionCommandStatus	READY	READY	READY	-	-
+2.5	OperatorAnnotation	READY	READY	READY	-	-
+2.5	OperatorLocationOfInterest	READY	READY	READY	-	-
+2.5	OperatorNotification	READY	READY	READY	-	-
+2.5	OperatorNotificationAck	READY	READY	READY	-	-
+2.5	OperatorNotificationOverride	READY	READY	READY	-	-
+2.5	OperatorRole	READY	READY	READY	-	-
+2.5	OrbitActivityPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	OrbitActivityPlanApprovalStatus	READY	READY	READY	-	-
+2.5	OrbitActivityPlanCommand	READY	READY	READY	-	-
+2.5	OrbitActivityPlanCommandStatus	READY	READY	READY	-	-
+2.5	OrbitActivityPlanExecutionStatus	READY	READY	READY	-	-
+2.5	OrbitActivityPlanStatus	READY	READY	READY	-	-
+2.5	OrbitActivityPlanValidation	READY	READY	READY	-	-
+2.5	OrbitActivityPlanValidationCommand	READY	READY	READY	-	-
+2.5	OrbitActivityPlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	OrbitChangeActivity	READY	READY	READY	-	-
+2.5	OrbitChangeCapability	READY	READY	READY	-	-
+2.5	OrbitChangeCapabilityStatus	READY	READY	READY	-	-
+2.5	OrbitConjunctionAssessment	READY	READY	READY	-	-
+2.5	OrbitConjunctionAssessmentRequest	READY	READY	READY	-	-
+2.5	OrbitConjunctionAssessmentRequestStatus	READY	READY	READY	-	-
+2.5	OrbitMetrics	READY	READY	READY	-	-
+2.5	OrbitMetricsRequest	READY	READY	READY	-	-
+2.5	OrbitMetricsRequestStatus	READY	READY	READY	-	-
+2.5	OrbitModificationRequest	READY	READY	READY	-	-
+2.5	OrbitModificationRequestStatus	READY	READY	READY	-	-
+2.5	OrbitPlan	READY	READY	READY	-	-
+2.5	OrbitPlanApprovalStatus	READY	READY	READY	-	-
+2.5	OrbitPlanCommand	READY	READY	READY	-	-
+2.5	OrbitPlanCommandStatus	READY	READY	READY	-	-
+2.5	OrbitPlanExecutionStatus	READY	READY	READY	-	-
+2.5	OrbitPlanStatus	READY	READY	READY	-	-
+2.5	OrbitPlanValidation	READY	READY	READY	-	-
+2.5	OrbitPlanValidationCommand	READY	READY	READY	-	-
+2.5	OrbitPlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	OrbitalDebrisEstimate	READY	READY	READY	-	-
+2.5	OrbitalDebrisEstimateRequest	READY	READY	READY	-	-
+2.5	OrbitalDebrisEstimateRequestStatus	READY	READY	READY	-	-
+2.5	OrbitalSurveillanceActivity	READY	READY	READY	-	-
+2.5	OrbitalSurveillanceCapability	READY	READY	READY	-	-
+2.5	OrbitalSurveillanceCapabilityStatus	READY	READY	READY	-	-
+2.5	OrbitalSurveillanceSensorActivity	READY	READY	READY	-	-
+2.5	OrbitalSurveillanceSensorCapability	READY	READY	READY	-	-
+2.5	OrbitalSurveillanceSensorCapabilityStatus	READY	READY	READY	-	-
+2.5	OrderOfBattle	READY	READY	READY	-	-
+2.5	OrderOfBattleRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	OrderOfBattleRequestStatus	READY	READY	READY	-	-
+2.5	OrdersMetadata	READY	READY	READY	-	-
+2.5	PO_Activity	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_Capability	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_CapabilityStatus	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_Command	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_CommandStatus	READY	READY	READY	-	-
+2.5	PO_SettingsCommand	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	Package	READY	READY	READY	-	-
+2.5	PackageReadiness	READY	READY	READY	-	-
+2.5	PackageStatus	READY	READY	READY	-	-
+2.5	PlanModificationRequest	READY	READY	READY	-	-
+2.5	PlanModificationRequestStatus	READY	READY	READY	-	-
+2.5	PlanScores	READY	READY	READY	-	-
+2.5	PlanScoresRequest	READY	READY	READY	-	-
+2.5	PlanScoresRequestStatus	READY	READY	READY	-	-
+2.5	PlanningFunction	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	PlanningFunctionSettingsCommand	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	PlanningFunctionSettingsCommandStatus	READY	READY	READY	-	-
+2.5	PlanningFunctionStatus	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	PositionReport	READY	READY	READY	-	-
+2.5	PositionReportDetailed	READY	READY	READY	-	-
+2.5	PrioritizationList	READY	READY	READY	-	-
+2.5	ProductDownloadPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductDownloadReport	READY	READY	READY	-	-
+2.5	ProductDownloadRequest	READY	READY	READY	-	-
+2.5	ProductDownloadRequestStatus	READY	READY	READY	-	-
+2.5	ProductDownloadTask	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductDownloadTaskStatus	READY	READY	READY	-	-
+2.5	ProductLocation	READY	READY	READY	-	-
+2.5	ProductMetadata	READY	READY	READY	-	-
+2.5	ProductOrFileClassificationPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationReport	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationTask	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileClassificationTaskStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductOrFileDisseminationConfiguration	READY	READY	READY	-	-
+2.5	ProductOrFileDisseminationDestination	READY	READY	READY	-	-
+2.5	ProductOrFileDisseminationPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	ProductOrFileDisseminationReport	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	ProductOrFileDisseminationRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	ProductOrFileDisseminationRequestStatus	READY	READY	READY	-	-
+2.5	ProductOrFileDisseminationTask	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	ProductOrFileDisseminationTaskStatus	READY	READY	READY	-	-
+2.5	ProductProcessingFunction	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingFunctionStatus	READY	READY	READY	-	-
+2.5	ProductProcessingPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingReport	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingTask	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	ProductProcessingTaskStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.5	PropagatorSettings	READY	READY	READY	-	-
+2.5	PropagatorSettingsDataRequest	READY	READY	READY	-	-
+2.5	PropagatorSettingsDataRequestStatus	READY	READY	READY	-	-
+2.5	PulseData	READY	READY	READY	-	-
+2.5	QueryDataRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	QueryDataRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	RDMA_Initialize	READY	READY	READY	-	-
+2.5	RDMA_InitializeSetup	READY	READY	READY	-	-
+2.5	RF_ControlCommand	READY	READY	READY	-	-
+2.5	RF_ControlCommandStatus	READY	READY	READY	-	-
+2.5	RF_Profile	READY	READY	READY	-	-
+2.5	RF_Report	READY	READY	READY	-	-
+2.5	RF_ResourceAllocation	READY	READY	READY	-	-
+2.5	RF_ResourceAllocationRequest	READY	READY	READY	-	-
+2.5	RF_ResourceAllocationRequestStatus	READY	READY	READY	-	-
+2.5	RF_ThreadInstanceSetupCommand	READY	READY	READY	-	-
+2.5	RF_ThreadInstanceSetupCommandStatus	READY	READY	READY	-	-
+2.5	RadarAltimeterActivity	READY	READY	READY	-	-
+2.5	RadarAltimeterCapability	READY	READY	READY	-	-
+2.5	RadarAltimeterCapabilityStatus	READY	READY	READY	-	-
+2.5	RadarAltimeterCommand	READY	READY	READY	-	-
+2.5	RadarAltimeterCommandStatus	READY	READY	READY	-	-
+2.5	RadarAltimeterReport	READY	READY	READY	-	-
+2.5	RadarAltimeterSettingsCommand	READY	READY	READY	-	-
+2.5	RadarAltimeterSettingsCommandStatus	READY	READY	READY	-	-
+2.5	ReferenceActivity	READY	READY	READY	-	-
+2.5	ReferenceCapability	READY	READY	READY	-	-
+2.5	ReferenceCapabilityStatus	READY	READY	READY	-	-
+2.5	ReferenceFrame	READY	READY	READY	-	-
+2.5	RefuelActivity	READY	READY	READY	-	-
+2.5	RefuelCapability	READY	READY	READY	-	-
+2.5	RefuelCapabilityStatus	READY	READY	READY	-	-
+2.5	RefuelCommand	READY	READY	READY	-	-
+2.5	RefuelCommandStatus	READY	READY	READY	-	-
+2.5	RefuelSettingsCommand	READY	READY	READY	-	-
+2.5	RefuelSettingsCommandStatus	READY	READY	READY	-	-
+2.5	RelationshipDesignation	READY	READY	READY	-	-
+2.5	RequirementMetrics	READY	READY	READY	-	-
+2.5	RequirementMetricsRequest	READY	READY	READY	-	-
+2.5	RequirementMetricsRequestStatus	READY	READY	READY	-	-
+2.5	RequirementOptions	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	RequirementOptionsCommand	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	RequirementOptionsCommandStatus	READY	READY	READY	-	-
+2.5	RequirementSet	READY	READY	READY	-	-
+2.5	ResendDataRequest	READY	READY	READY	-	-
+2.5	ResendDataRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.5	Response	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType
+2.5	ResponseActivity	READY	READY	READY	-	-
+2.5	ResponseCancelCommand	READY	READY	READY	-	-
+2.5	ResponseCancelCommandStatus	READY	READY	READY	-	-
+2.5	ResponseCapability	READY	READY	READY	-	-
+2.5	ResponseCapabilityStatus	READY	READY	READY	-	-
+2.5	ResponseCommand	READY	READY	READY	-	-
+2.5	ResponseCommandStatus	READY	READY	READY	-	-
+2.5	ResponseExecutionApprovalStatus	READY	READY	READY	-	-
+2.5	ResponsePlan	READY	READY	READY	-	-
+2.5	ResponsePlanApprovalStatus	READY	READY	READY	-	-
+2.5	ResponsePlanCommand	READY	READY	READY	-	-
+2.5	ResponsePlanCommandStatus	READY	READY	READY	-	-
+2.5	ResponsePlanExecutionStatus	READY	READY	READY	-	-
+2.5	ResponsePlanStatus	READY	READY	READY	-	-
+2.5	ResponsePlanValidation	READY	READY	READY	-	-
+2.5	ResponsePlanValidationCommand	READY	READY	READY	-	-
+2.5	ResponsePlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	ResponsePlanningStatus	READY	READY	READY	-	-
+2.5	ResponseStatus	READY	READY	READY	-	-
+2.5	RouteActivityPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.5	RouteActivityPlanApprovalStatus	READY	READY	READY	-	-
+2.5	RouteActivityPlanCommand	READY	READY	READY	-	-
+2.5	RouteActivityPlanCommandStatus	READY	READY	READY	-	-
+2.5	RouteActivityPlanExecutionStatus	READY	READY	READY	-	-
+2.5	RouteActivityPlanStatus	READY	READY	READY	-	-
+2.5	RouteActivityPlanValidation	READY	READY	READY	-	-
+2.5	RouteActivityPlanValidationCommand	READY	READY	READY	-	-
+2.5	RouteActivityPlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	RouteMetrics	READY	READY	READY	-	-
+2.5	RouteMetricsRequest	READY	READY	READY	-	-
+2.5	RouteMetricsRequestStatus	READY	READY	READY	-	-
+2.5	RouteModificationRequest	READY	READY	READY	-	-
+2.5	RouteModificationRequestStatus	READY	READY	READY	-	-
+2.5	RoutePlan	READY	READY	READY	-	-
+2.5	RoutePlanApprovalStatus	READY	READY	READY	-	-
+2.5	RoutePlanCommand	READY	READY	READY	-	-
+2.5	RoutePlanCommandStatus	READY	READY	READY	-	-
+2.5	RoutePlanExecutionStatus	READY	READY	READY	-	-
+2.5	RoutePlanStatus	READY	READY	READY	-	-
+2.5	RoutePlanValidation	READY	READY	READY	-	-
+2.5	RoutePlanValidationCommand	READY	READY	READY	-	-
+2.5	RoutePlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	SAR_Activity	READY	READY	READY	-	-
+2.5	SAR_Capability	READY	READY	READY	-	-
+2.5	SAR_CapabilityStatus	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	SAR_Command	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	SAR_CommandStatus	READY	READY	READY	-	-
+2.5	SAR_SettingsCommand	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	SAR_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	SMTI_Activity	READY	READY	READY	-	-
+2.5	SMTI_Capability	READY	READY	READY	-	-
+2.5	SMTI_CapabilityStatus	READY	READY	READY	-	-
+2.5	SMTI_Command	READY	READY	READY	-	-
+2.5	SMTI_CommandStatus	READY	READY	READY	-	-
+2.5	SMTI_SettingsCommand	READY	READY	READY	-	-
+2.5	SMTI_SettingsCommandStatus	READY	READY	READY	-	-
+2.5	SeaSubsurfaceRecord	READY	READY	READY	-	-
+2.5	SeaSurfaceRecord	READY	READY	READY	-	-
+2.5	SelfDefenseStatus	READY	READY	READY	-	-
+2.5	ServiceConfigurationChangeRequest	READY	READY	READY	-	-
+2.5	ServiceConfigurationChangeRequestStatus	READY	READY	READY	-	-
+2.5	ServiceConfigurationParams	READY	READY	READY	-	-
+2.5	ServiceConfigurationParamsDataRequest	READY	READY	READY	-	-
+2.5	ServiceConfigurationParamsDataRequestStatus	READY	READY	READY	-	-
+2.5	ServiceErrorReport	READY	READY	READY	-	-
+2.5	ServiceLifecycleCommand	READY	READY	READY	-	-
+2.5	ServiceLifecycleCommandStatus	READY	READY	READY	-	-
+2.5	ServiceRegistrationRequest	READY	READY	READY	-	-
+2.5	ServiceRegistrationRequestStatus	READY	READY	READY	-	-
+2.5	ServiceSettingsCommand	READY	READY	READY	-	-
+2.5	ServiceSettingsCommandStatus	READY	READY	READY	-	-
+2.5	ServiceStatus	READY	READY	READY	-	-
+2.5	ServiceStatusDataRequest	READY	READY	READY	-	-
+2.5	ServiceStatusDataRequestStatus	READY	READY	READY	-	-
+2.5	SharedApertureSupportCapabilityStatus	READY	READY	READY	-	-
+2.5	SignalReport	READY	READY	READY	-	-
+2.5	SpaceCharacteristics	READY	READY	READY	-	-
+2.5	SpaceRecord	READY	READY	READY	-	-
+2.5	SpaceWeather	READY	READY	READY	-	-
+2.5	SpectralDensityReport	READY	READY	READY	-	-
+2.5	StoreCarriageCapabilityStatus	READY	READY	READY	-	-
+2.5	StoreLoadoutConfiguration	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutCarriageType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemPET -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutCarriageType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemPET -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType
+2.5	StoreManagementCommand	READY	READY	READY	-	-
+2.5	StoreManagementCommandStatus	READY	READY	READY	-	-
+2.5	StoreManagementReport	READY	READY	READY	-	-
+2.5	StoreManagementStatus	READY	READY	READY	-	-
+2.5	StrikeActivity	READY	READY	READY	-	-
+2.5	StrikeCapability	READY	READY	READY	-	-
+2.5	StrikeCapabilityStatus	READY	READY	READY	-	-
+2.5	StrikeCommand	READY	READY	READY	-	-
+2.5	StrikeCommandStatus	READY	READY	READY	-	-
+2.5	StrikeConsentRequest	READY	READY	READY	-	-
+2.5	StrikeConsentRequestStatus	READY	READY	READY	-	-
+2.5	StrikeSettingsCommand	READY	READY	READY	-	-
+2.5	StrikeSettingsCommandStatus	READY	READY	READY	-	-
+2.5	SubsystemBIT_Command	READY	READY	READY	-	-
+2.5	SubsystemBIT_CommandStatus	READY	READY	READY	-	-
+2.5	SubsystemBIT_Configuration	READY	READY	READY	-	-
+2.5	SubsystemBIT_Status	READY	READY	READY	-	-
+2.5	SubsystemCalibrationCommand	READY	READY	READY	-	-
+2.5	SubsystemCalibrationCommandStatus	READY	READY	READY	-	-
+2.5	SubsystemCalibrationConfiguration	READY	READY	READY	-	-
+2.5	SubsystemCalibrationStatus	READY	READY	READY	-	-
+2.5	SubsystemConfiguration	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	SubsystemConfigurationDataRequest	READY	READY	READY	-	-
+2.5	SubsystemConfigurationDataRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	SubsystemEraseCommand	READY	READY	READY	-	-
+2.5	SubsystemEraseCommandStatus	READY	READY	READY	-	-
+2.5	SubsystemMaintenanceCommand	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestCommandChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestCommandChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType
+2.5	SubsystemMaintenanceCommandStatus	READY	READY	READY	-	-
+2.5	SubsystemMaintenanceConfiguration	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType
+2.5	SubsystemMaintenanceStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestResultChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestResultChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType
+2.5	SubsystemSettingsCommand	READY	READY	READY	-	-
+2.5	SubsystemSettingsCommandStatus	READY	READY	READY	-	-
+2.5	SubsystemStateCommand	READY	READY	READY	-	-
+2.5	SubsystemStateCommandStatus	READY	READY	READY	-	-
+2.5	SubsystemStatus	READY	READY	READY	-	-
+2.5	SubsystemStatusDataRequest	READY	READY	READY	-	-
+2.5	SubsystemStatusDataRequestStatus	READY	READY	READY	-	-
+2.5	SubsystemStatusDetailed	READY	READY	READY	-	-
+2.5	SubsystemStatusDetailedDataRequest	READY	READY	READY	-	-
+2.5	SubsystemStatusDetailedDataRequestStatus	READY	READY	READY	-	-
+2.5	SubsystemStream	READY	READY	READY	-	-
+2.5	SupportManagementRequest	READY	READY	READY	-	-
+2.5	SupportManagementRequestStatus	READY	READY	READY	-	-
+2.5	SupportPlan	READY	READY	READY	-	-
+2.5	SupportPlanExecutionStatus	READY	READY	READY	-	-
+2.5	SupportPlanRequest	READY	READY	READY	-	-
+2.5	SupportPlanRequestStatus	READY	READY	READY	-	-
+2.5	SupportPlanStatus	READY	READY	READY	-	-
+2.5	SupportRequest	READY	READY	READY	-	-
+2.5	SupportRequestStatus	READY	READY	READY	-	-
+2.5	SurvivabilityRiskLevel	READY	READY	READY	-	-
+2.5	SystemDeploymentActivity	READY	READY	READY	-	-
+2.5	SystemDeploymentCapability	READY	READY	READY	-	-
+2.5	SystemDeploymentCapabilityStatus	READY	READY	READY	-	-
+2.5	SystemEstimationRequest	READY	READY	READY	-	-
+2.5	SystemEstimationRequestStatus	READY	READY	READY	-	-
+2.5	SystemManagementRequest	READY	READY	READY	-	-
+2.5	SystemManagementRequestStatus	READY	READY	READY	-	-
+2.5	SystemMetadata	READY	READY	READY	-	-
+2.5	SystemNotification	READY	READY	READY	-	-
+2.5	SystemOrbitReport	READY	READY	READY	-	-
+2.5	SystemOrbitalElementSet	READY	READY	READY	-	-
+2.5	SystemOrbitalElementSetRequest	READY	READY	READY	-	-
+2.5	SystemOrbitalElementSetRequestStatus	READY	READY	READY	-	-
+2.5	SystemOrbitalEphemeris	READY	READY	READY	-	-
+2.5	SystemOrbitalEphemerisRequest	READY	READY	READY	-	-
+2.5	SystemOrbitalEphemerisRequestStatus	READY	READY	READY	-	-
+2.5	SystemOrbitalPositionReport	READY	READY	READY	-	-
+2.5	SystemOrbitalVCM	READY	READY	READY	-	-
+2.5	SystemOrbitalVCM_Request	READY	READY	READY	-	-
+2.5	SystemOrbitalVCM_RequestStatus	READY	READY	READY	-	-
+2.5	SystemReadiness	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.5	SystemStatus	READY	READY	READY	-	-
+2.5	SystemTimeAtReference	READY	READY	READY	-	-
+2.5	SystemsNeededRequest	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.5	SystemsNeededRequestStatus	READY	READY	READY	-	-
+2.5	TacticalOrderActivity	READY	READY	READY	-	-
+2.5	TacticalOrderCapability	READY	READY	READY	-	-
+2.5	TacticalOrderCapabilityStatus	READY	READY	READY	-	-
+2.5	TagAssociation	READY	READY	READY	-	-
+2.5	Task	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	TaskCancelCommand	READY	READY	READY	-	-
+2.5	TaskCancelCommandStatus	READY	READY	READY	-	-
+2.5	TaskCommand	READY	READY	READY	-	-
+2.5	TaskCommandStatus	READY	READY	READY	-	-
+2.5	TaskExecutionApprovalStatus	READY	READY	READY	-	-
+2.5	TaskPlan	READY	READY	READY	-	-
+2.5	TaskPlanApprovalStatus	READY	READY	READY	-	-
+2.5	TaskPlanCommand	READY	READY	READY	-	-
+2.5	TaskPlanCommandStatus	READY	READY	READY	-	-
+2.5	TaskPlanExecutionStatus	READY	READY	READY	-	-
+2.5	TaskPlanStatus	READY	READY	READY	-	-
+2.5	TaskPlanValidation	READY	READY	READY	-	-
+2.5	TaskPlanValidationCommand	READY	READY	READY	-	-
+2.5	TaskPlanValidationCommandStatus	READY	READY	READY	-	-
+2.5	TaskPlanningStatus	READY	READY	READY	-	-
+2.5	TaskStatus	READY	READY	READY	-	-
+2.5	TurretCommand	READY	READY	READY	-	-
+2.5	TurretCommandStatus	READY	READY	READY	-	-
+2.5	TurretReport	READY	READY	READY	-	-
+2.5	TurretStatus	READY	READY	READY	-	-
+2.5	UnitRecord	READY	READY	READY	-	-
+2.5	Weather	READY	READY	READY	-	-
+2.5	WeatherDataset	READY	READY	READY	-	-
+2.5	WeatherObservation	READY	READY	READY	-	-
+2.5	WeatherRadarActivity	READY	READY	READY	-	-
+2.5	WeatherRadarCapability	READY	READY	READY	-	-
+2.5	WeatherRadarCapabilityStatus	READY	READY	READY	-	-
+2.5	WeatherRadarCommand	READY	READY	READY	-	-
+2.5	WeatherRadarCommandStatus	READY	READY	READY	-	-
+2.5	WeatherRadarObservation	READY	READY	READY	-	-
+2.5	WeatherRadarSettingsCommand	READY	READY	READY	-	-
+2.5	WeatherRadarSettingsCommandStatus	READY	READY	READY	-	-
+2.6	AMTI_Activity	READY	READY	READY	-	-
+2.6	AMTI_Capability	READY	READY	READY	-	-
+2.6	AMTI_CapabilityStatus	READY	READY	READY	-	-
+2.6	AMTI_Command	READY	READY	READY	-	-
+2.6	AMTI_CommandStatus	READY	READY	READY	-	-
+2.6	AMTI_SettingsCommand	READY	READY	READY	-	-
+2.6	AMTI_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	AO_Activity	READY	READY	READY	-	-
+2.6	AO_Capability	READY	READY	READY	-	-
+2.6	AO_CapabilityStatus	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	AO_Command	READY	READY	READY	-	-
+2.6	AO_CommandStatus	READY	READY	READY	-	-
+2.6	AO_ConsentRequest	READY	READY	READY	-	-
+2.6	AO_ConsentRequestStatus	READY	READY	READY	-	-
+2.6	AO_SettingsCommand	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	AO_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	AccessAssessment	READY	READY	READY	-	-
+2.6	AccessAssessmentRequest	READY	READY	READY	-	-
+2.6	AccessAssessmentRequestStatus	READY	READY	READY	-	-
+2.6	Action	READY	READY	READY	-	-
+2.6	ActionActivity	READY	READY	READY	-	-
+2.6	ActionCancelCommand	READY	READY	READY	-	-
+2.6	ActionCancelCommandStatus	READY	READY	READY	-	-
+2.6	ActionCapability	READY	READY	READY	-	-
+2.6	ActionCapabilityStatus	READY	READY	READY	-	-
+2.6	ActionCommand	READY	READY	READY	-	-
+2.6	ActionCommandStatus	READY	READY	READY	-	-
+2.6	ActionExecutionApprovalStatus	READY	READY	READY	-	-
+2.6	ActionPlan	READY	READY	READY	-	-
+2.6	ActionPlanApprovalStatus	READY	READY	READY	-	-
+2.6	ActionPlanCommand	READY	READY	READY	-	-
+2.6	ActionPlanCommandStatus	READY	READY	READY	-	-
+2.6	ActionPlanExecutionStatus	READY	READY	READY	-	-
+2.6	ActionPlanStatus	READY	READY	READY	-	-
+2.6	ActionPlanValidation	READY	READY	READY	-	-
+2.6	ActionPlanValidationCommand	READY	READY	READY	-	-
+2.6	ActionPlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	ActionPlanningStatus	READY	READY	READY	-	-
+2.6	ActionStatus	READY	READY	READY	-	-
+2.6	ActivityMetrics	READY	READY	READY	-	-
+2.6	ActivityMetricsRequest	READY	READY	READY	-	-
+2.6	ActivityMetricsRequestStatus	READY	READY	READY	-	-
+2.6	ActivityPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	ActivityPlanApprovalStatus	READY	READY	READY	-	-
+2.6	ActivityPlanCommand	READY	READY	READY	-	-
+2.6	ActivityPlanCommandStatus	READY	READY	READY	-	-
+2.6	ActivityPlanExecutionStatus	READY	READY	READY	-	-
+2.6	ActivityPlanStatus	READY	READY	READY	-	-
+2.6	ActivityPlanValidation	READY	READY	READY	-	-
+2.6	ActivityPlanValidationCommand	READY	READY	READY	-	-
+2.6	ActivityPlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	AirRecord	READY	READY	READY	-	-
+2.6	AirReport	READY	READY	READY	-	-
+2.6	AirSampleActivity	READY	READY	READY	-	-
+2.6	AirSampleCapability	READY	READY	READY	-	-
+2.6	AirSampleCapabilityStatus	READY	READY	READY	-	-
+2.6	AirSampleCommand	READY	READY	READY	-	-
+2.6	AirSampleCommandStatus	READY	READY	READY	-	-
+2.6	AirSampleSettingsCommand	READY	READY	READY	-	-
+2.6	AirSampleSettingsCommandStatus	READY	READY	READY	-	-
+2.6	AirfieldReport	READY	READY	READY	-	-
+2.6	AnalysisRoute	READY	READY	READY	-	-
+2.6	AnalysisRouteRequest	READY	READY	READY	-	-
+2.6	AnalysisRouteRequestStatus	READY	READY	READY	-	-
+2.6	ApprovalAuthority	READY	READY	READY	-	-
+2.6	ApprovalAuthorityRequest	READY	READY	READY	-	-
+2.6	ApprovalAuthorityRequestStatus	READY	READY	READY	-	-
+2.6	ApprovalManagementCommand	READY	READY	READY	-	-
+2.6	ApprovalManagementCommandStatus	READY	READY	READY	-	-
+2.6	ApprovalPolicy	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	ApprovalRequest	READY	READY	READY	-	-
+2.6	ApprovalRequestStatus	READY	READY	READY	-	-
+2.6	Assessment	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	AssessmentRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	AssessmentRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	Authorization	READY	READY	READY	-	-
+2.6	AuthorizationRequest	READY	READY	READY	-	-
+2.6	AuthorizationRequestStatus	READY	READY	READY	-	-
+2.6	COMINT_Activity	READY	READY	READY	-	-
+2.6	COMINT_Capability	READY	READY	READY	-	-
+2.6	COMINT_CapabilityStatus	READY	READY	READY	-	-
+2.6	COMINT_Command	READY	READY	READY	-	-
+2.6	COMINT_CommandStatus	READY	READY	READY	-	-
+2.6	COMINT_ConsentRequest	READY	READY	READY	-	-
+2.6	COMINT_ConsentRequestStatus	READY	READY	READY	-	-
+2.6	COMINT_SettingsCommand	READY	READY	READY	-	-
+2.6	COMINT_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	CapabilityCoverageArea	READY	READY	READY	-	-
+2.6	CapabilityCoverageAreaRequest	READY	READY	READY	-	-
+2.6	CapabilityCoverageAreaRequestStatus	READY	READY	READY	-	-
+2.6	CargoDeliveryCapability	READY	READY	READY	-	-
+2.6	CargoDeliveryCapabilityStatus	READY	READY	READY	-	-
+2.6	CargoStatus	READY	READY	READY	-	-
+2.6	CommPointing	READY	NOT READY	READY	CommPointingMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupport	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupportActivity	READY	NOT READY	READY	CommPointingActivityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupportCancelCommand	READY	READY	READY	-	-
+2.6	CommSupportCancelCommandStatus	READY	READY	READY	-	-
+2.6	CommSupportCapability	READY	NOT READY	READY	CommSupportCapabilityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupportCapabilityStatus	READY	NOT READY	READY	CommSupportCapabilityStatusType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupportCommand	READY	NOT READY	READY	CommSupportCapabilityCommandType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupportCommandStatus	READY	NOT READY	READY	CommSupportCommandStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupportExecutionApprovalStatus	READY	READY	READY	-	-
+2.6	CommSupportPlan	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupportPlanApprovalStatus	READY	READY	READY	-	-
+2.6	CommSupportPlanCommand	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupportPlanCommandStatus	READY	READY	READY	-	-
+2.6	CommSupportPlanExecutionStatus	READY	READY	READY	-	-
+2.6	CommSupportPlanStatus	READY	READY	READY	-	-
+2.6	CommSupportPlanValidation	READY	READY	READY	-	-
+2.6	CommSupportPlanValidationCommand	READY	READY	READY	-	-
+2.6	CommSupportPlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	CommSupportPlanningStatus	READY	NOT READY	READY	CommSupportPlanningStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommSupportSettingsCommand	READY	READY	READY	-	-
+2.6	CommSupportSettingsCommandStatus	READY	READY	READY	-	-
+2.6	CommSupportStatus	READY	NOT READY	READY	CommSupportStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	CommTerminalActivity	READY	READY	READY	-	-
+2.6	CommTerminalCapability	READY	READY	READY	-	-
+2.6	CommTerminalCapabilityStatus	READY	READY	READY	-	-
+2.6	CommTerminalCommand	READY	READY	READY	-	-
+2.6	CommTerminalCommandStatus	READY	READY	READY	-	-
+2.6	CommTerminalPlan	READY	READY	READY	-	-
+2.6	CommTerminalPlanActivationCommand	READY	READY	READY	-	-
+2.6	CommTerminalPlanActivationCommandStatus	READY	READY	READY	-	-
+2.6	CommTerminalPlanActivationStatus	READY	READY	READY	-	-
+2.6	CommTerminalPlanOverrideRequest	READY	READY	READY	-	-
+2.6	CommTerminalPlanOverrideRequestStatus	READY	READY	READY	-	-
+2.6	CommTerminalSettingsCommand	READY	READY	READY	-	-
+2.6	CommTerminalSettingsCommandStatus	READY	READY	READY	-	-
+2.6	CommandedTimelineActivity	READY	READY	READY	-	-
+2.6	CommandedTimelineCapability	READY	READY	READY	-	-
+2.6	CommandedTimelineCapabilityStatus	READY	READY	READY	-	-
+2.6	CommandedTimelineCommand	READY	READY	READY	-	-
+2.6	CommandedTimelineCommandStatus	READY	READY	READY	-	-
+2.6	CommandedTimelineSettingsCommand	READY	READY	READY	-	-
+2.6	CommandedTimelineSettingsCommandStatus	READY	READY	READY	-	-
+2.6	ComponentConfiguration	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	ComponentConfigurationDataRequest	READY	READY	READY	-	-
+2.6	ComponentConfigurationDataRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	ComponentSettingsCommand	READY	READY	READY	-	-
+2.6	ComponentSettingsCommandStatus	READY	READY	READY	-	-
+2.6	ComponentStatus	READY	READY	READY	-	-
+2.6	ComponentStatusDataRequest	READY	READY	READY	-	-
+2.6	ComponentStatusDataRequestStatus	READY	READY	READY	-	-
+2.6	ControlInterfacesCommand	READY	READY	READY	-	-
+2.6	ControlInterfacesCommandStatus	READY	READY	READY	-	-
+2.6	ControlRequest	READY	READY	READY	-	-
+2.6	ControlRequestStatus	READY	READY	READY	-	-
+2.6	ControlSourcesCommand	READY	READY	READY	-	-
+2.6	ControlSourcesCommandStatus	READY	READY	READY	-	-
+2.6	ControlStatus	READY	READY	READY	-	-
+2.6	CoordinatedRequirementSet	READY	READY	READY	-	-
+2.6	CoordinatedRequirementSetStatus	READY	READY	READY	-	-
+2.6	CounterSpaceActivity	READY	READY	READY	-	-
+2.6	CounterSpaceCapability	READY	READY	READY	-	-
+2.6	CounterSpaceCapabilityStatus	READY	READY	READY	-	-
+2.6	CounterSpaceDeconfliction	READY	READY	READY	-	-
+2.6	CounterSpaceReport	READY	READY	READY	-	-
+2.6	CryptoCommand	READY	READY	READY	-	-
+2.6	CryptoCommandStatus	READY	READY	READY	-	-
+2.6	CryptoStatus	READY	READY	READY	-	-
+2.6	DE_Activity	READY	READY	READY	-	-
+2.6	DE_Capability	READY	READY	READY	-	-
+2.6	DE_CapabilityStatus	READY	READY	READY	-	-
+2.6	DE_Command	READY	READY	READY	-	-
+2.6	DE_CommandStatus	READY	READY	READY	-	-
+2.6	DE_ConsentRequest	READY	READY	READY	-	-
+2.6	DE_ConsentRequestStatus	READY	READY	READY	-	-
+2.6	DE_SettingsCommand	READY	READY	READY	-	-
+2.6	DE_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	DLZ	READY	READY	READY	-	-
+2.6	DLZ_Request	READY	READY	READY	-	-
+2.6	DLZ_RequestStatus	READY	READY	READY	-	-
+2.6	DMPI	READY	READY	READY	-	-
+2.6	DMPI_CancelCommand	READY	READY	READY	-	-
+2.6	DMPI_CancelCommandStatus	READY	READY	READY	-	-
+2.6	DMPI_Designation	READY	READY	READY	-	-
+2.6	DMPI_DesignationRequest	READY	READY	READY	-	-
+2.6	DMPI_DesignationRequestStatus	READY	READY	READY	-	-
+2.6	DMPI_Pattern	READY	READY	READY	-	-
+2.6	DMPI_Status	READY	READY	READY	-	-
+2.6	DamageAssessment	READY	READY	READY	-	-
+2.6	DamageAssessmentRequest	READY	READY	READY	-	-
+2.6	DamageAssessmentRequestStatus	READY	READY	READY	-	-
+2.6	DamageEstimate	READY	READY	READY	-	-
+2.6	DamageEstimateRequest	READY	READY	READY	-	-
+2.6	DamageEstimateRequestStatus	READY	READY	READY	-	-
+2.6	DamageReport	READY	READY	READY	-	-
+2.6	DamageSummary	READY	READY	READY	-	-
+2.6	DataDeleteRequest	READY	READY	READY	-	-
+2.6	DataDeleteRequestStatus	READY	READY	READY	-	-
+2.6	DataManagementRequest	READY	READY	READY	-	-
+2.6	DataManagementRequestStatus	READY	READY	READY	-	-
+2.6	DataPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	DataPlanActivationCommand	READY	READY	READY	-	-
+2.6	DataPlanActivationCommandStatus	READY	READY	READY	-	-
+2.6	DataPlanActivationStatus	READY	READY	READY	-	-
+2.6	DataPlanOverrideRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	DataPlanOverrideRequestStatus	READY	READY	READY	-	-
+2.6	DataRecordListManagementRequest	READY	READY	READY	-	-
+2.6	DataRecordListManagementRequestStatus	READY	READY	READY	-	-
+2.6	DataRecordManagementRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	DataRecordManagementRequestStatus	READY	READY	READY	-	-
+2.6	DataStorageUtilizationRequest	READY	READY	READY	-	-
+2.6	DataStorageUtilizationRequestStatus	READY	READY	READY	-	-
+2.6	DataUpdateRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	DataUpdateRequestStatus	READY	READY	READY	-	-
+2.6	Designation	READY	READY	READY	-	-
+2.6	DesignationRequest	READY	READY	READY	-	-
+2.6	DesignationRequestStatus	READY	READY	READY	-	-
+2.6	DiscreteStatus	READY	READY	READY	-	-
+2.6	DoorCommand	READY	READY	READY	-	-
+2.6	DoorCommandStatus	READY	READY	READY	-	-
+2.6	DoorStatus	READY	READY	READY	-	-
+2.6	EA_Activity	READY	READY	READY	-	-
+2.6	EA_Capability	READY	READY	READY	-	-
+2.6	EA_CapabilityStatus	READY	READY	READY	-	-
+2.6	EA_Command	READY	READY	READY	-	-
+2.6	EA_CommandStatus	READY	READY	READY	-	-
+2.6	EA_ConsentRequest	READY	READY	READY	-	-
+2.6	EA_ConsentRequestStatus	READY	READY	READY	-	-
+2.6	EA_SettingsCommand	READY	READY	READY	-	-
+2.6	EA_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	EEI	READY	READY	READY	-	-
+2.6	ESM_Activity	READY	READY	READY	-	-
+2.6	ESM_Capability	READY	READY	READY	-	-
+2.6	ESM_CapabilityStatus	READY	READY	READY	-	-
+2.6	ESM_Command	READY	READY	READY	-	-
+2.6	ESM_CommandStatus	READY	READY	READY	-	-
+2.6	ESM_ConsentRequest	READY	READY	READY	-	-
+2.6	ESM_ConsentRequestStatus	READY	READY	READY	-	-
+2.6	ESM_SettingsCommand	READY	READY	READY	-	-
+2.6	ESM_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	EW_Configuration	READY	READY	READY	-	-
+2.6	EarthOrientationParameters	READY	READY	READY	-	-
+2.6	Effect	READY	READY	READY	-	-
+2.6	EffectActivity	READY	READY	READY	-	-
+2.6	EffectCancelCommand	READY	READY	READY	-	-
+2.6	EffectCancelCommandStatus	READY	READY	READY	-	-
+2.6	EffectCapability	READY	READY	READY	-	-
+2.6	EffectCapabilityStatus	READY	READY	READY	-	-
+2.6	EffectCommand	READY	READY	READY	-	-
+2.6	EffectCommandStatus	READY	READY	READY	-	-
+2.6	EffectExecutionApprovalStatus	READY	READY	READY	-	-
+2.6	EffectPlan	READY	READY	READY	-	-
+2.6	EffectPlanApprovalStatus	READY	READY	READY	-	-
+2.6	EffectPlanCommand	READY	READY	READY	-	-
+2.6	EffectPlanCommandStatus	READY	READY	READY	-	-
+2.6	EffectPlanExecutionStatus	READY	READY	READY	-	-
+2.6	EffectPlanStatus	READY	READY	READY	-	-
+2.6	EffectPlanValidation	READY	READY	READY	-	-
+2.6	EffectPlanValidationCommand	READY	READY	READY	-	-
+2.6	EffectPlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	EffectPlanningStatus	READY	READY	READY	-	-
+2.6	EffectStatus	READY	READY	READY	-	-
+2.6	ElevationRequest	READY	READY	READY	-	-
+2.6	ElevationRequestStatus	READY	READY	READY	-	-
+2.6	ElevationVisibilityRequest	READY	READY	READY	-	-
+2.6	ElevationVisibilityRequestStatus	READY	READY	READY	-	-
+2.6	EmitterRecord	READY	READY	READY	-	-
+2.6	Entity	READY	READY	READY	-	-
+2.6	EntityConfirmation	READY	READY	READY	-	-
+2.6	EntityConfirmationRequest	READY	READY	READY	-	-
+2.6	EntityConfirmationRequestStatus	READY	READY	READY	-	-
+2.6	EntityLost	READY	READY	READY	-	-
+2.6	EntityManagementRequest	READY	READY	READY	-	-
+2.6	EntityManagementRequestStatus	READY	READY	READY	-	-
+2.6	EntityMetadata	READY	READY	READY	-	-
+2.6	EntityNotification	READY	READY	READY	-	-
+2.6	EntityOrbitalCSO	READY	READY	READY	-	-
+2.6	EntityOrbitalElementSet	READY	READY	READY	-	-
+2.6	EntityOrbitalElementSetRequest	READY	READY	READY	-	-
+2.6	EntityOrbitalElementSetRequestStatus	READY	READY	READY	-	-
+2.6	EntityOrbitalEphemeris	READY	READY	READY	-	-
+2.6	EntityOrbitalEphemerisRequest	READY	READY	READY	-	-
+2.6	EntityOrbitalEphemerisRequestStatus	READY	READY	READY	-	-
+2.6	EntityOrbitalManeuver	READY	READY	READY	-	-
+2.6	EntityOrbitalVCM	READY	READY	READY	-	-
+2.6	EntityOrbitalVCM_Request	READY	READY	READY	-	-
+2.6	EntityOrbitalVCM_RequestStatus	READY	READY	READY	-	-
+2.6	EntityPropagation	READY	READY	READY	-	-
+2.6	ExternalDataRequest	READY	READY	READY	-	-
+2.6	ExternalDataRequestStatus	READY	READY	READY	-	-
+2.6	FacilityRecord	READY	READY	READY	-	-
+2.6	Fault	READY	READY	READY	-	-
+2.6	FileLocation	READY	READY	READY	-	-
+2.6	FileMetadata	READY	READY	READY	-	-
+2.6	FlightActivity	READY	READY	READY	-	-
+2.6	FlightCapability	READY	READY	READY	-	-
+2.6	FlightCapabilityStatus	READY	READY	READY	-	-
+2.6	ForeignKeyMap	READY	READY	READY	-	-
+2.6	ForeignKeyPair	READY	READY	READY	-	-
+2.6	FusionSettings	READY	READY	READY	-	-
+2.6	FusionSettingsRequest	READY	READY	READY	-	-
+2.6	FusionSettingsRequestStatus	READY	READY	READY	-	-
+2.6	GatewayActivity	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	GatewayCapability	READY	READY	READY	-	-
+2.6	GatewayCapabilityStatus	READY	READY	READY	-	-
+2.6	GatewayCommand	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	GatewayCommandStatus	READY	READY	READY	-	-
+2.6	GatewaySettingsCommand	READY	READY	READY	-	-
+2.6	GatewaySettingsCommandStatus	READY	READY	READY	-	-
+2.6	IFF_Activity	READY	READY	READY	-	-
+2.6	IFF_Capability	READY	READY	READY	-	-
+2.6	IFF_CapabilityStatus	READY	READY	READY	-	-
+2.6	IFF_Command	READY	READY	READY	-	-
+2.6	IFF_CommandStatus	READY	READY	READY	-	-
+2.6	IFF_ConsentRequest	READY	READY	READY	-	-
+2.6	IFF_ConsentRequestStatus	READY	READY	READY	-	-
+2.6	IFF_MeasurementAndDataReport	READY	READY	READY	-	-
+2.6	IFF_SettingsCommand	READY	READY	READY	-	-
+2.6	IFF_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	IO_PortCommand	READY	READY	READY	-	-
+2.6	IO_PortCommandStatus	READY	READY	READY	-	-
+2.6	IO_PortStatus	READY	READY	READY	-	-
+2.6	JamStrobeReport	READY	READY	READY	-	-
+2.6	LAR	READY	READY	READY	-	-
+2.6	LAR_Report	READY	READY	READY	-	-
+2.6	LAR_Request	READY	READY	READY	-	-
+2.6	LAR_RequestStatus	READY	READY	READY	-	-
+2.6	LandRecord	READY	READY	READY	-	-
+2.6	LaunchObservation	READY	READY	READY	-	-
+2.6	Log	READY	READY	READY	-	-
+2.6	MessageTransmissionFilterRecord	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	MessageTransmissionList	READY	READY	READY	-	-
+2.6	MissileRecord	READY	READY	READY	-	-
+2.6	Mission	READY	READY	READY	-	-
+2.6	MissionActivationRequest	READY	READY	READY	-	-
+2.6	MissionActivationRequestStatus	READY	READY	READY	-	-
+2.6	MissionApprovalStatus	READY	READY	READY	-	-
+2.6	MissionContingencyAlert	READY	READY	READY	-	-
+2.6	MissionEnvironmentOverride	READY	READY	READY	-	-
+2.6	MissionPlan	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	MissionPlanActivationApprovalStatus	READY	READY	READY	-	-
+2.6	MissionPlanActivationCommand	READY	READY	READY	-	-
+2.6	MissionPlanActivationCommandStatus	READY	READY	READY	-	-
+2.6	MissionPlanActivationStatus	READY	READY	READY	-	-
+2.6	MissionPlanApprovalStatus	READY	READY	READY	-	-
+2.6	MissionPlanCommand	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	MissionPlanCommandStatus	READY	READY	READY	-	-
+2.6	MissionPlanExecutionStatus	READY	READY	READY	-	-
+2.6	MissionPlanMetricsReport	READY	READY	READY	-	-
+2.6	MissionPlanMetricsReportRequest	READY	READY	READY	-	-
+2.6	MissionPlanMetricsReportRequestStatus	READY	READY	READY	-	-
+2.6	MissionPlanStatus	READY	READY	READY	-	-
+2.6	MissionPlanValidation	READY	READY	READY	-	-
+2.6	MissionPlanValidationCommand	READY	READY	READY	-	-
+2.6	MissionPlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	MissionPlanningOrchestration	READY	READY	READY	-	-
+2.6	MissionRequirementStatus	READY	READY	READY	-	-
+2.6	MissionStatus	READY	READY	READY	-	-
+2.6	MissionValidation	READY	READY	READY	-	-
+2.6	MissionValidationCommand	READY	READY	READY	-	-
+2.6	MissionValidationCommandStatus	READY	READY	READY	-	-
+2.6	MultistaticEmitterData	READY	READY	READY	-	-
+2.6	MvAnomalyEvent	READY	READY	READY	-	-
+2.6	NavigationActivity	READY	READY	READY	-	-
+2.6	NavigationCapability	READY	READY	READY	-	-
+2.6	NavigationCapabilityStatus	READY	READY	READY	-	-
+2.6	NavigationCommand	READY	NOT READY	READY	NavigationConstraintsBaseType.Other: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	NavigationCommandStatus	READY	READY	READY	-	-
+2.6	NavigationReport	READY	READY	READY	-	-
+2.6	NavigationSettingsCommand	READY	READY	READY	-	-
+2.6	NavigationSettingsCommandStatus	READY	READY	READY	-	-
+2.6	OB_CorrelationRecord	READY	READY	READY	-	-
+2.6	ObservationMeasurementReport	READY	READY	READY	-	-
+2.6	ObservationReport	READY	READY	READY	-	-
+2.6	OpLine	READY	READY	READY	-	-
+2.6	OpNotification	READY	NOT READY	READY	OpNotificationMDT.Extension: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	OpPoint	READY	READY	READY	-	-
+2.6	OpRouting	READY	READY	READY	-	-
+2.6	OpVolume	READY	READY	READY	-	-
+2.6	OpZone	READY	READY	READY	-	-
+2.6	OpaqueCapability	READY	READY	READY	-	-
+2.6	OpaqueCapabilityStatus	READY	READY	READY	-	-
+2.6	OpaqueSettingsCommand	READY	READY	READY	-	-
+2.6	OpaqueSettingsCommandStatus	READY	READY	READY	-	-
+2.6	Operator	READY	READY	READY	-	-
+2.6	OperatorActionCommand	READY	READY	READY	-	-
+2.6	OperatorActionCommandStatus	READY	READY	READY	-	-
+2.6	OperatorAnnotation	READY	READY	READY	-	-
+2.6	OperatorLocationOfInterest	READY	READY	READY	-	-
+2.6	OperatorNotification	READY	READY	READY	-	-
+2.6	OperatorNotificationAck	READY	READY	READY	-	-
+2.6	OperatorNotificationOverride	READY	READY	READY	-	-
+2.6	OperatorRole	READY	READY	READY	-	-
+2.6	OrbitActivityPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	OrbitActivityPlanApprovalStatus	READY	READY	READY	-	-
+2.6	OrbitActivityPlanCommand	READY	READY	READY	-	-
+2.6	OrbitActivityPlanCommandStatus	READY	READY	READY	-	-
+2.6	OrbitActivityPlanExecutionStatus	READY	READY	READY	-	-
+2.6	OrbitActivityPlanStatus	READY	READY	READY	-	-
+2.6	OrbitActivityPlanValidation	READY	READY	READY	-	-
+2.6	OrbitActivityPlanValidationCommand	READY	READY	READY	-	-
+2.6	OrbitActivityPlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	OrbitChangeActivity	READY	READY	READY	-	-
+2.6	OrbitChangeCapability	READY	READY	READY	-	-
+2.6	OrbitChangeCapabilityStatus	READY	READY	READY	-	-
+2.6	OrbitConjunctionAssessment	READY	READY	READY	-	-
+2.6	OrbitConjunctionAssessmentRequest	READY	READY	READY	-	-
+2.6	OrbitConjunctionAssessmentRequestStatus	READY	READY	READY	-	-
+2.6	OrbitMetrics	READY	READY	READY	-	-
+2.6	OrbitMetricsRequest	READY	READY	READY	-	-
+2.6	OrbitMetricsRequestStatus	READY	READY	READY	-	-
+2.6	OrbitModificationRequest	READY	READY	READY	-	-
+2.6	OrbitModificationRequestStatus	READY	READY	READY	-	-
+2.6	OrbitPlan	READY	READY	READY	-	-
+2.6	OrbitPlanApprovalStatus	READY	READY	READY	-	-
+2.6	OrbitPlanCommand	READY	READY	READY	-	-
+2.6	OrbitPlanCommandStatus	READY	READY	READY	-	-
+2.6	OrbitPlanExecutionStatus	READY	READY	READY	-	-
+2.6	OrbitPlanStatus	READY	READY	READY	-	-
+2.6	OrbitPlanValidation	READY	READY	READY	-	-
+2.6	OrbitPlanValidationCommand	READY	READY	READY	-	-
+2.6	OrbitPlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	OrbitalDebrisEstimate	READY	READY	READY	-	-
+2.6	OrbitalDebrisEstimateRequest	READY	READY	READY	-	-
+2.6	OrbitalDebrisEstimateRequestStatus	READY	READY	READY	-	-
+2.6	OrbitalSurveillanceActivity	READY	READY	READY	-	-
+2.6	OrbitalSurveillanceCapability	READY	READY	READY	-	-
+2.6	OrbitalSurveillanceCapabilityStatus	READY	READY	READY	-	-
+2.6	OrbitalSurveillanceSensorActivity	READY	READY	READY	-	-
+2.6	OrbitalSurveillanceSensorCapability	READY	READY	READY	-	-
+2.6	OrbitalSurveillanceSensorCapabilityStatus	READY	READY	READY	-	-
+2.6	OrderOfBattle	READY	READY	READY	-	-
+2.6	OrderOfBattleRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	OrderOfBattleRequestStatus	READY	READY	READY	-	-
+2.6	OrdersMetadata	READY	READY	READY	-	-
+2.6	PO_Activity	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_Capability	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_CapabilityStatus	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_Command	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_CommandStatus	READY	READY	READY	-	-
+2.6	PO_SettingsCommand	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	Package	READY	READY	READY	-	-
+2.6	PackageReadiness	READY	READY	READY	-	-
+2.6	PackageStatus	READY	READY	READY	-	-
+2.6	PlanModificationRequest	READY	READY	READY	-	-
+2.6	PlanModificationRequestStatus	READY	READY	READY	-	-
+2.6	PlanScores	READY	READY	READY	-	-
+2.6	PlanScoresRequest	READY	READY	READY	-	-
+2.6	PlanScoresRequestStatus	READY	READY	READY	-	-
+2.6	PlanningFunction	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	PlanningFunctionSettingsCommand	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	PlanningFunctionSettingsCommandStatus	READY	READY	READY	-	-
+2.6	PlanningFunctionStatus	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	PositionReport	READY	READY	READY	-	-
+2.6	PositionReportDetailed	READY	READY	READY	-	-
+2.6	PrioritizationList	READY	READY	READY	-	-
+2.6	ProductDownloadPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductDownloadReport	READY	READY	READY	-	-
+2.6	ProductDownloadRequest	READY	READY	READY	-	-
+2.6	ProductDownloadRequestStatus	READY	READY	READY	-	-
+2.6	ProductDownloadTask	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductDownloadTaskStatus	READY	READY	READY	-	-
+2.6	ProductLocation	READY	READY	READY	-	-
+2.6	ProductMetadata	READY	READY	READY	-	-
+2.6	ProductOrFileClassificationPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationReport	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationTask	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileClassificationTaskStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductOrFileDisseminationConfiguration	READY	READY	READY	-	-
+2.6	ProductOrFileDisseminationDestination	READY	READY	READY	-	-
+2.6	ProductOrFileDisseminationPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	ProductOrFileDisseminationReport	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	ProductOrFileDisseminationRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	ProductOrFileDisseminationRequestStatus	READY	READY	READY	-	-
+2.6	ProductOrFileDisseminationTask	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	ProductOrFileDisseminationTaskStatus	READY	READY	READY	-	-
+2.6	ProductProcessingFunction	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingFunctionStatus	READY	READY	READY	-	-
+2.6	ProductProcessingPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingReport	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingTask	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	ProductProcessingTaskStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType
+2.6	PropagatorSettings	READY	READY	READY	-	-
+2.6	PropagatorSettingsDataRequest	READY	READY	READY	-	-
+2.6	PropagatorSettingsDataRequestStatus	READY	READY	READY	-	-
+2.6	PulseData	READY	READY	READY	-	-
+2.6	QueryDataRequest	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	QueryDataRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	RDMA_Initialize	READY	READY	READY	-	-
+2.6	RDMA_InitializeSetup	READY	READY	READY	-	-
+2.6	RF_ControlCommand	READY	READY	READY	-	-
+2.6	RF_ControlCommandStatus	READY	READY	READY	-	-
+2.6	RF_Profile	READY	READY	READY	-	-
+2.6	RF_Report	READY	READY	READY	-	-
+2.6	RF_ResourceAllocation	READY	READY	READY	-	-
+2.6	RF_ResourceAllocationRequest	READY	READY	READY	-	-
+2.6	RF_ResourceAllocationRequestStatus	READY	READY	READY	-	-
+2.6	RF_ThreadInstanceSetupCommand	READY	READY	READY	-	-
+2.6	RF_ThreadInstanceSetupCommandStatus	READY	READY	READY	-	-
+2.6	RadarAltimeterActivity	READY	READY	READY	-	-
+2.6	RadarAltimeterCapability	READY	READY	READY	-	-
+2.6	RadarAltimeterCapabilityStatus	READY	READY	READY	-	-
+2.6	RadarAltimeterCommand	READY	READY	READY	-	-
+2.6	RadarAltimeterCommandStatus	READY	READY	READY	-	-
+2.6	RadarAltimeterReport	READY	READY	READY	-	-
+2.6	RadarAltimeterSettingsCommand	READY	READY	READY	-	-
+2.6	RadarAltimeterSettingsCommandStatus	READY	READY	READY	-	-
+2.6	ReferenceActivity	READY	READY	READY	-	-
+2.6	ReferenceCapability	READY	READY	READY	-	-
+2.6	ReferenceCapabilityStatus	READY	READY	READY	-	-
+2.6	ReferenceFrame	READY	READY	READY	-	-
+2.6	RefuelActivity	READY	READY	READY	-	-
+2.6	RefuelCapability	READY	READY	READY	-	-
+2.6	RefuelCapabilityStatus	READY	READY	READY	-	-
+2.6	RefuelCommand	READY	READY	READY	-	-
+2.6	RefuelCommandStatus	READY	READY	READY	-	-
+2.6	RefuelSettingsCommand	READY	READY	READY	-	-
+2.6	RefuelSettingsCommandStatus	READY	READY	READY	-	-
+2.6	RelationshipDesignation	READY	READY	READY	-	-
+2.6	RequirementMetrics	READY	READY	READY	-	-
+2.6	RequirementMetricsRequest	READY	READY	READY	-	-
+2.6	RequirementMetricsRequestStatus	READY	READY	READY	-	-
+2.6	RequirementOptions	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	RequirementOptionsCommand	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	RequirementOptionsCommandStatus	READY	READY	READY	-	-
+2.6	RequirementSet	READY	READY	READY	-	-
+2.6	ResendDataRequest	READY	READY	READY	-	-
+2.6	ResendDataRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: unsupported abstract structural value: abstract value target SourceCommandEXT has no concrete structural descendants
+2.6	Response	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType
+2.6	ResponseActivity	READY	READY	READY	-	-
+2.6	ResponseCancelCommand	READY	READY	READY	-	-
+2.6	ResponseCancelCommandStatus	READY	READY	READY	-	-
+2.6	ResponseCapability	READY	READY	READY	-	-
+2.6	ResponseCapabilityStatus	READY	READY	READY	-	-
+2.6	ResponseCommand	READY	READY	READY	-	-
+2.6	ResponseCommandStatus	READY	READY	READY	-	-
+2.6	ResponseExecutionApprovalStatus	READY	READY	READY	-	-
+2.6	ResponsePlan	READY	READY	READY	-	-
+2.6	ResponsePlanApprovalStatus	READY	READY	READY	-	-
+2.6	ResponsePlanCommand	READY	READY	READY	-	-
+2.6	ResponsePlanCommandStatus	READY	READY	READY	-	-
+2.6	ResponsePlanExecutionStatus	READY	READY	READY	-	-
+2.6	ResponsePlanStatus	READY	READY	READY	-	-
+2.6	ResponsePlanValidation	READY	READY	READY	-	-
+2.6	ResponsePlanValidationCommand	READY	READY	READY	-	-
+2.6	ResponsePlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	ResponsePlanningStatus	READY	READY	READY	-	-
+2.6	ResponseStatus	READY	READY	READY	-	-
+2.6	RouteActivityPlan	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}QueryPET -> {https://www.vdl.afrl.af.mil/programs/oam}QueryType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryMatchType -> {https://www.vdl.afrl.af.mil/programs/oam}QueryPET
+2.6	RouteActivityPlanApprovalStatus	READY	READY	READY	-	-
+2.6	RouteActivityPlanCommand	READY	READY	READY	-	-
+2.6	RouteActivityPlanCommandStatus	READY	READY	READY	-	-
+2.6	RouteActivityPlanExecutionStatus	READY	READY	READY	-	-
+2.6	RouteActivityPlanStatus	READY	READY	READY	-	-
+2.6	RouteActivityPlanValidation	READY	READY	READY	-	-
+2.6	RouteActivityPlanValidationCommand	READY	READY	READY	-	-
+2.6	RouteActivityPlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	RouteMetrics	READY	READY	READY	-	-
+2.6	RouteMetricsRequest	READY	READY	READY	-	-
+2.6	RouteMetricsRequestStatus	READY	READY	READY	-	-
+2.6	RouteModificationRequest	READY	READY	READY	-	-
+2.6	RouteModificationRequestStatus	READY	READY	READY	-	-
+2.6	RoutePlan	READY	READY	READY	-	-
+2.6	RoutePlanApprovalStatus	READY	READY	READY	-	-
+2.6	RoutePlanCommand	READY	READY	READY	-	-
+2.6	RoutePlanCommandStatus	READY	READY	READY	-	-
+2.6	RoutePlanExecutionStatus	READY	READY	READY	-	-
+2.6	RoutePlanStatus	READY	READY	READY	-	-
+2.6	RoutePlanValidation	READY	READY	READY	-	-
+2.6	RoutePlanValidationCommand	READY	READY	READY	-	-
+2.6	RoutePlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	SAR_Activity	READY	READY	READY	-	-
+2.6	SAR_Capability	READY	READY	READY	-	-
+2.6	SAR_CapabilityStatus	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	SAR_Command	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	SAR_CommandStatus	READY	READY	READY	-	-
+2.6	SAR_SettingsCommand	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	SAR_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	SMTI_Activity	READY	READY	READY	-	-
+2.6	SMTI_Capability	READY	READY	READY	-	-
+2.6	SMTI_CapabilityStatus	READY	READY	READY	-	-
+2.6	SMTI_Command	READY	READY	READY	-	-
+2.6	SMTI_CommandStatus	READY	READY	READY	-	-
+2.6	SMTI_SettingsCommand	READY	READY	READY	-	-
+2.6	SMTI_SettingsCommandStatus	READY	READY	READY	-	-
+2.6	SeaSubsurfaceRecord	READY	READY	READY	-	-
+2.6	SeaSurfaceRecord	READY	READY	READY	-	-
+2.6	SelfDefenseStatus	READY	READY	READY	-	-
+2.6	ServiceConfigurationChangeRequest	READY	READY	READY	-	-
+2.6	ServiceConfigurationChangeRequestStatus	READY	READY	READY	-	-
+2.6	ServiceConfigurationParams	READY	READY	READY	-	-
+2.6	ServiceConfigurationParamsDataRequest	READY	READY	READY	-	-
+2.6	ServiceConfigurationParamsDataRequestStatus	READY	READY	READY	-	-
+2.6	ServiceErrorReport	READY	READY	READY	-	-
+2.6	ServiceLifecycleCommand	READY	READY	READY	-	-
+2.6	ServiceLifecycleCommandStatus	READY	READY	READY	-	-
+2.6	ServiceRegistrationRequest	READY	READY	READY	-	-
+2.6	ServiceRegistrationRequestStatus	READY	READY	READY	-	-
+2.6	ServiceSettingsCommand	READY	READY	READY	-	-
+2.6	ServiceSettingsCommandStatus	READY	READY	READY	-	-
+2.6	ServiceStatus	READY	READY	READY	-	-
+2.6	ServiceStatusDataRequest	READY	READY	READY	-	-
+2.6	ServiceStatusDataRequestStatus	READY	READY	READY	-	-
+2.6	SharedApertureSupportCapabilityStatus	READY	READY	READY	-	-
+2.6	SignalReport	READY	READY	READY	-	-
+2.6	SpaceCharacteristics	READY	READY	READY	-	-
+2.6	SpaceRecord	READY	READY	READY	-	-
+2.6	SpaceWeather	READY	READY	READY	-	-
+2.6	SpectralDensityReport	READY	READY	READY	-	-
+2.6	StoreCarriageCapabilityStatus	READY	READY	READY	-	-
+2.6	StoreLoadoutConfiguration	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutCarriageType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemPET -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutCarriageType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemPET -> {https://www.vdl.afrl.af.mil/programs/oam}StoreLoadoutItemType -> {https://www.vdl.afrl.af.mil/programs/oam}StoreItemType
+2.6	StoreManagementCommand	READY	READY	READY	-	-
+2.6	StoreManagementCommandStatus	READY	READY	READY	-	-
+2.6	StoreManagementReport	READY	READY	READY	-	-
+2.6	StoreManagementStatus	READY	READY	READY	-	-
+2.6	StrikeActivity	READY	READY	READY	-	-
+2.6	StrikeCapability	READY	READY	READY	-	-
+2.6	StrikeCapabilityStatus	READY	READY	READY	-	-
+2.6	StrikeCommand	READY	READY	READY	-	-
+2.6	StrikeCommandStatus	READY	READY	READY	-	-
+2.6	StrikeConsentRequest	READY	READY	READY	-	-
+2.6	StrikeConsentRequestStatus	READY	READY	READY	-	-
+2.6	StrikeSettingsCommand	READY	READY	READY	-	-
+2.6	StrikeSettingsCommandStatus	READY	READY	READY	-	-
+2.6	SubsystemBIT_Command	READY	READY	READY	-	-
+2.6	SubsystemBIT_CommandStatus	READY	READY	READY	-	-
+2.6	SubsystemBIT_Configuration	READY	READY	READY	-	-
+2.6	SubsystemBIT_Status	READY	READY	READY	-	-
+2.6	SubsystemCalibrationCommand	READY	READY	READY	-	-
+2.6	SubsystemCalibrationCommandStatus	READY	READY	READY	-	-
+2.6	SubsystemCalibrationConfiguration	READY	READY	READY	-	-
+2.6	SubsystemCalibrationStatus	READY	READY	READY	-	-
+2.6	SubsystemConfiguration	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	SubsystemConfigurationDataRequest	READY	READY	READY	-	-
+2.6	SubsystemConfigurationDataRequestStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	SubsystemEraseCommand	READY	READY	READY	-	-
+2.6	SubsystemEraseCommandStatus	READY	READY	READY	-	-
+2.6	SubsystemMaintenanceCommand	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestCommandChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestCommandChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestCommandType
+2.6	SubsystemMaintenanceCommandStatus	READY	READY	READY	-	-
+2.6	SubsystemMaintenanceConfiguration	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestType
+2.6	SubsystemMaintenanceStatus	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestResultChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceSubtestResultChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultPET -> {https://www.vdl.afrl.af.mil/programs/oam}SubsystemMaintenanceTestResultType
+2.6	SubsystemSettingsCommand	READY	READY	READY	-	-
+2.6	SubsystemSettingsCommandStatus	READY	READY	READY	-	-
+2.6	SubsystemStateCommand	READY	READY	READY	-	-
+2.6	SubsystemStateCommandStatus	READY	READY	READY	-	-
+2.6	SubsystemStatus	READY	READY	READY	-	-
+2.6	SubsystemStatusDataRequest	READY	READY	READY	-	-
+2.6	SubsystemStatusDataRequestStatus	READY	READY	READY	-	-
+2.6	SubsystemStatusDetailed	READY	READY	READY	-	-
+2.6	SubsystemStatusDetailedDataRequest	READY	READY	READY	-	-
+2.6	SubsystemStatusDetailedDataRequestStatus	READY	READY	READY	-	-
+2.6	SubsystemStream	READY	READY	READY	-	-
+2.6	SupportManagementRequest	READY	READY	READY	-	-
+2.6	SupportManagementRequestStatus	READY	READY	READY	-	-
+2.6	SupportPlan	READY	READY	READY	-	-
+2.6	SupportPlanExecutionStatus	READY	READY	READY	-	-
+2.6	SupportPlanRequest	READY	READY	READY	-	-
+2.6	SupportPlanRequestStatus	READY	READY	READY	-	-
+2.6	SupportPlanStatus	READY	READY	READY	-	-
+2.6	SupportRequest	READY	READY	READY	-	-
+2.6	SupportRequestStatus	READY	READY	READY	-	-
+2.6	SurvivabilityRiskLevel	READY	READY	READY	-	-
+2.6	SystemDeploymentActivity	READY	READY	READY	-	-
+2.6	SystemDeploymentCapability	READY	READY	READY	-	-
+2.6	SystemDeploymentCapabilityStatus	READY	READY	READY	-	-
+2.6	SystemEstimationRequest	READY	READY	READY	-	-
+2.6	SystemEstimationRequestStatus	READY	READY	READY	-	-
+2.6	SystemManagementRequest	READY	READY	READY	-	-
+2.6	SystemManagementRequestStatus	READY	READY	READY	-	-
+2.6	SystemMetadata	READY	READY	READY	-	-
+2.6	SystemNotification	READY	READY	READY	-	-
+2.6	SystemOrbitReport	READY	READY	READY	-	-
+2.6	SystemOrbitalElementSet	READY	READY	READY	-	-
+2.6	SystemOrbitalElementSetRequest	READY	READY	READY	-	-
+2.6	SystemOrbitalElementSetRequestStatus	READY	READY	READY	-	-
+2.6	SystemOrbitalEphemeris	READY	READY	READY	-	-
+2.6	SystemOrbitalEphemerisRequest	READY	READY	READY	-	-
+2.6	SystemOrbitalEphemerisRequestStatus	READY	READY	READY	-	-
+2.6	SystemOrbitalPositionReport	READY	READY	READY	-	-
+2.6	SystemOrbitalVCM	READY	READY	READY	-	-
+2.6	SystemOrbitalVCM_Request	READY	READY	READY	-	-
+2.6	SystemOrbitalVCM_RequestStatus	READY	READY	READY	-	-
+2.6	SystemReadiness	PROJECTION BLOCKED	NOT RUN	NOT RUN	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType	error: selected-service projection failed while measuring readiness: projected service schema cannot be planned for generation: cyclic generated value dependencies are unsupported: {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationPET -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationTreeType -> {https://www.vdl.afrl.af.mil/programs/oam}ComponentConfigurationChoiceType
+2.6	SystemSchedule	READY	READY	READY	-	-
+2.6	SystemScheduleDataRequest	READY	READY	READY	-	-
+2.6	SystemScheduleDataRequestStatus	READY	READY	READY	-	-
+2.6	SystemStatus	READY	READY	READY	-	-
+2.6	SystemTimeAtReference	READY	READY	READY	-	-
+2.6	SystemsNeededRequest	READY	NOT READY	READY	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset	-
+2.6	SystemsNeededRequestStatus	READY	READY	READY	-	-
+2.6	TacticalOrderActivity	READY	READY	READY	-	-
+2.6	TacticalOrderCapability	READY	READY	READY	-	-
+2.6	TacticalOrderCapabilityStatus	READY	READY	READY	-	-
+2.6	TagAssociation	READY	READY	READY	-	-
+2.6	Task	READY	NOT READY	NOT READY	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	TaskCancelCommand	READY	READY	READY	-	-
+2.6	TaskCancelCommandStatus	READY	READY	READY	-	-
+2.6	TaskCommand	READY	READY	READY	-	-
+2.6	TaskCommandStatus	READY	READY	READY	-	-
+2.6	TaskExecutionApprovalStatus	READY	READY	READY	-	-
+2.6	TaskPlan	READY	READY	READY	-	-
+2.6	TaskPlanApprovalStatus	READY	READY	READY	-	-
+2.6	TaskPlanCommand	READY	READY	READY	-	-
+2.6	TaskPlanCommandStatus	READY	READY	READY	-	-
+2.6	TaskPlanExecutionStatus	READY	READY	READY	-	-
+2.6	TaskPlanStatus	READY	READY	READY	-	-
+2.6	TaskPlanValidation	READY	READY	READY	-	-
+2.6	TaskPlanValidationCommand	READY	READY	READY	-	-
+2.6	TaskPlanValidationCommandStatus	READY	READY	READY	-	-
+2.6	TaskPlanningStatus	READY	READY	READY	-	-
+2.6	TaskStatus	READY	READY	READY	-	-
+2.6	TurretCommand	READY	READY	READY	-	-
+2.6	TurretCommandStatus	READY	READY	READY	-	-
+2.6	TurretReport	READY	READY	READY	-	-
+2.6	TurretStatus	READY	READY	READY	-	-
+2.6	UnitRecord	READY	READY	READY	-	-
+2.6	Weather	READY	READY	READY	-	-
+2.6	WeatherDataset	READY	READY	READY	-	-
+2.6	WeatherObservation	READY	READY	READY	-	-
+2.6	WeatherRadarActivity	READY	READY	READY	-	-
+2.6	WeatherRadarCapability	READY	READY	READY	-	-
+2.6	WeatherRadarCapabilityStatus	READY	READY	READY	-	-
+2.6	WeatherRadarCommand	READY	READY	READY	-	-
+2.6	WeatherRadarCommandStatus	READY	READY	READY	-	-
+2.6	WeatherRadarObservation	READY	READY	READY	-	-
+2.6	WeatherRadarSettingsCommand	READY	READY	READY	-	-
+2.6	WeatherRadarSettingsCommandStatus	READY	READY	READY	-	-

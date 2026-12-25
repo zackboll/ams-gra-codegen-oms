@@ -1,5 +1,13 @@
 # Backend compatibility
 
+## C++ update — CPP-OMS-015 uninhabited abstract members
+
+Under `--world closed-schema`, an optional `0..1` member of an abstract type with
+no concrete descendant is now never encoded and is rejected when present. Offline
+readiness is 665/722 (UCI 2.5) and 668/725 (UCI 2.6). Required, repeated,
+nillable, Choice and payload occurrences, and open-extensions generation, remain
+unsupported. See [CPP-OMS-015](task-cpp-oms-015-uninhabited-members.md).
+
 ## C++ update — CPP-OMS-014 closed-schema polymorphic values
 
 `--language cpp --with-codec` now encodes and decodes abstract structural values
