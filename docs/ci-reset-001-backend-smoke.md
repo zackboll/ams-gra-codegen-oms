@@ -6,37 +6,49 @@ historical, not current PR requirements.
 
 ## Pull requests to main
 
-`.github/workflows/pr-smoke.yml` runs on every PR (including every PR to main),
-without branch or path filters. Allowing stacked PR targets lets the three
-temporary hosted routing checks isolate backend diffs before this cutover
-is merged. Its
-single stable job/check is **PR smoke**, on one GitHub-hosted Ubuntu runner.
-It checks out `github.sha` (the proposed merge), has read-only contents access,
-does not persist checkout credentials, and cancels superseded runs of that PR.
-There is no matrix, private executor, secret, or Deep qualification dispatch.
+`.github/workflows/pr-smoke.yml` runs on every PR without branch or path
+filters. It uses independent GitHub-hosted Ubuntu runners, has read-only
+contents access, does not persist checkout credentials, and cancels superseded
+runs of that PR. There is no matrix, private executor, shared build state,
+secret, or Deep qualification dispatch.
 
-`scripts/pr_smoke.py` uses `git diff --no-renames --name-only -z BASE MERGE`.
+`route`, `ci-contracts`, and `static-validation` can start immediately. Each
+selected `smoke-*` job starts after `route` and independently checks out
+`github.sha` (the proposed merge). The two validation jobs are mandatory on
+every PR: `ci-contracts` runs the inherited workflow contract checks using
+full history; `static-validation` runs router/execution tests, OMS completion
+inventory controls (which also read historical Git objects), and actionlint.
+The final `smoke-complete` job is the
+stable required **PR smoke** check. It has no checkout and waits for all seven
+dependencies, including skipped ones. It requires valid routing outputs,
+success for routing, both validators and each selected lane, and exactly
+`skipped` for each unselected lane. See the [parallel smoke qualification
+record](oms-ci-005-parallel-pr-smoke.md) for the baseline and review details.
+
+The route job verifies that the checkout is the event merge commit and that
+its parents are the event base and PR head. `scripts/pr_smoke.py` uses
+`git diff --no-renames --name-only -z BASE MERGE`.
 Disabling rename detection deliberately classifies both the deleted source and
 added destination. New and deleted files do not need to exist on disk to route.
-Invalid paths, undecodable diffs, empty diffs and Git errors select all three
+Invalid paths, undecodable diffs, empty diffs and diff errors select all four
 lightweight suites (and syntax validation), never Deep CI.
 
 Rules are applied per path and backend sets are unioned:
 
 | Path | Execution |
 | --- | --- |
-| `.github/workflows/*.yml`, `*.yaml` | Workflow syntax validation |
+| `.github/workflows/*.yml`, `*.yaml` | No language by itself; workflow syntax is always validated |
 | `docs/**` with `.md`, `.rst`, `.txt`; README/CONTRIBUTING/CHANGELOG; LICENSE, NOTICE | No backend compilation |
-| Any `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` | Python + Rust + Ada |
+| Any `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` | All four |
 | `crates/backend-python/**`, `python/**`, `tests/fixtures/python-*`, `tests/python-*`, `crates/cli/tests/python_*`, `scripts/check-py*`, `scripts/test-py*`, `scripts/measure-py*` | Python |
 | `crates/backend-rust/**`, `crates/runtime-rust/**`, `crates/runtime-api-rust/**`, `crates/runtime-rust-facade-tests/**`, `tests/rust-*`, `tests/fixtures/rust-*` | Rust |
 | `crates/backend-ada/**`, `ada/**`, `qualification/ada/**`, `tests/ada-*`, `tests/fixtures/ada-*`, `tests/fixtures/service-generate/codec-ada-*`, `crates/cli/tests/ada_*` | Ada |
-| Shared IR/frontend/core/CLI, infrastructure scripts, shared fixtures, unknown or ambiguous implementation | Python + Rust + Ada |
-| Mixed backend changes | Union; workflow validation also runs if workflows change |
+| `crates/backend-cpp/**`, `cpp/oms-lacal-runtime/**`, `tests/cpp-codec/**`, `tests/cpp-lacal/**`, `tests/fixtures/cpp-codec/**`, `examples/cpp-uci-client/**`, and owned C++ tests/scripts | C++ |
+| Shared IR/frontend/core/CLI, infrastructure scripts, shared fixtures, unknown or ambiguous implementation | All four |
+| Mixed backend changes | Union |
 
-The infrastructure cutover PR therefore runs all three suites **and** actionlint.
-Documentation-only and workflow-only runs do not install Rust or Ada compilers.
-Router/execution unit tests run in all cases.
+Documentation-only and workflow-only runs do not install any language
+toolchains. Shared CI script changes qualify all four backends.
 
 ## Exact lightweight suites
 
@@ -46,6 +58,8 @@ Run from the repository root (absolute paths are printed in execution logs):
 python3.11 scripts/pr_smoke.py run python
 python3 scripts/pr_smoke.py run rust
 python3 scripts/pr_smoke.py run ada
+python3 scripts/pr_smoke.py run cpp
+python3 scripts/check-qualification-cargo.py
 ```
 
 Every suite builds the debug production CLI with
@@ -64,7 +78,8 @@ Every suite builds the debug production CLI with
   generates the track fixture with the production `generate` command;
   compiles `tests/pr-smoke/rust_consumer.rs` against that output using
   `rustc --edition=2024 main.rs -o consumer`; executes positive and negative
-  bounded-ID checks in the consumer.
+  bounded-ID checks in the consumer. The Rust lane also runs the standalone
+  Cargo dependency preparation smoke from an empty Cargo home.
 * **Ada:** runs the same two exact renderer tests in
   `ams-gra-oms-backend-ada`; generates `service-generate/codec-ada-minimal`
   with `service-generate --language ada --world closed-schema --with-codec`;
@@ -74,12 +89,14 @@ Every suite builds the debug production CLI with
   must report **GNAT 16.1.0**, and gprbuild must report 26.0.0, before
   `alr -n build`. One consumer checks decode, encode/decode round-trip,
   optional absence, service metadata, and rejection of missing fields.
+* **C++:** runs focused renderer and codec tests, then generates and compiles
+  strict C++17 consumers for the registered codec and LA-CAL runtime probes.
+  The lane installs Boost.Beast and OpenSSL for the local runtime checks.
 
 Missing tools, zero-test Rust runs, ignored Rust tests, unexpected skips,
 missing completion markers, compilation and execution failures are errors.
-There are no successful fallbacks or failure-masking steps. The 30-minute
-outer timeout accommodates cold dependency/toolchain provisioning; **5–10
-minutes is a goal, not an unmeasured performance guarantee**. No smoke suite
+There are no failure-masking steps. Each language job has a 30-minute timeout
+to accommodate cold dependency/toolchain provisioning. No smoke suite
 fetches UCI, builds the Sleet server, or invokes whole-workspace tests.
 
 ## Main, nightly, manual

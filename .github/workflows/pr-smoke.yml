@@ -10,13 +10,19 @@ concurrency:
   group: pr-smoke-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
 jobs:
-  smoke:
-    name: PR smoke
+  route:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    env:
-      PYTHONDONTWRITEBYTECODE: '1'
+    timeout-minutes: 5
+    outputs:
+      cpp: ${{ steps.route.outputs.cpp }}
+      ada: ${{ steps.route.outputs.ada }}
+      rust: ${{ steps.route.outputs.rust }}
+      python: ${{ steps.route.outputs.python }}
+      workflows: ${{ steps.route.outputs.workflows }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,14 +33,24 @@ jobs:
         id: route
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           MERGE_SHA: ${{ github.sha }}
-        run: python3 scripts/pr_smoke.py route --base "$BASE_SHA" --head "$MERGE_SHA" --github-output "$GITHUB_OUTPUT"
-      - name: Router and execution regression tests
-        run: python3 -m unittest discover -s scripts -p test_pr_smoke.py -v
-      - name: OMS completion inventory mutation controls
-        run: python3 -m unittest discover -s scripts -p test_oms_coverage.py -k InventoryTests -v
-      # These stdlib checks also depend on wrappers, evidence fixtures and
-      # historical sources. Run them on every PR ahead of the backend smokes.
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$MERGE_SHA"
+          test "$(git show -s --format=%P HEAD)" = "$BASE_SHA $HEAD_SHA"
+          python3 scripts/pr_smoke.py route --base "$BASE_SHA" --head "$MERGE_SHA" --github-output "$GITHUB_OUTPUT"
+
+  ci-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # The stdlib contracts also read historical sources.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - name: Validate mandatory workflow contracts
         shell: bash
         run: |
@@ -49,6 +65,21 @@ jobs:
           python3 scripts/test-task063-ci-wrappers.py
           python3 scripts/test-task066-ci-wrappers.py
           python3 -m unittest discover -s scripts -p 'test_rust_orders_metadata_runner.py'
+
+  static-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # The inventory receipt controls resolve archived commits and blobs.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Router and execution regression tests
+        run: python3 -m unittest discover -s scripts -p test_pr_smoke.py -v
+      - name: OMS completion inventory mutation controls
+        run: python3 -m unittest discover -s scripts -p test_oms_coverage.py -k InventoryTests -v
       - name: Install workflow syntax validator
         run: |
           set -euo pipefail
@@ -59,39 +90,122 @@ jobs:
           echo "$RUNNER_TEMP/smoke-tools" >> "$GITHUB_PATH"
       - name: Validate workflow syntax
         run: bash scripts/check-ci-actionlint.sh
-      - uses: dtolnay/rust-toolchain@1.95.0
-        if: steps.route.outputs.python == 'true' || steps.route.outputs.rust == 'true' || steps.route.outputs.ada == 'true' || steps.route.outputs.cpp == 'true'
-      - uses: actions/setup-python@v5
-        if: steps.route.outputs.python == 'true'
+
+  smoke-cpp:
+    needs: route
+    if: needs.route.outputs.cpp == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
         with:
-          python-version: '3.11'
-      - name: Install Alire for one Ada toolchain
-        if: steps.route.outputs.ada == 'true'
-        run: |
-          set -euo pipefail
-          curl --fail --location --retry 3 --output "$RUNNER_TEMP/alire.zip" https://github.com/alire-project/alire/releases/download/v2.1.1/alr-2.1.1-bin-x86_64-linux.zip
-          echo "09c66bcd8c35dd4b97b72c3d9b76e44caa6964a2db35aba069f396f00f1f64c7  $RUNNER_TEMP/alire.zip" | sha256sum --check --strict
-          unzip -q "$RUNNER_TEMP/alire.zip" -d "$RUNNER_TEMP/alire"
-          echo "$RUNNER_TEMP/alire/bin" >> "$GITHUB_PATH"
-      - name: Python smoke
-        if: steps.route.outputs.python == 'true'
-        run: python scripts/pr_smoke.py run python
-      - name: Rust smoke
-        if: steps.route.outputs.rust == 'true'
-        run: python3 scripts/pr_smoke.py run rust
-      - name: Standalone Cargo dependency preparation smoke
-        if: steps.route.outputs.rust == 'true'
-        run: python3 scripts/check-qualification-cargo.py
-      - name: Ada smoke
-        if: steps.route.outputs.ada == 'true'
-        run: python3 scripts/pr_smoke.py run ada
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.95.0
       - name: Install Boost.Beast and OpenSSL for the C++ LA-CAL runtime smoke
-        if: steps.route.outputs.cpp == 'true'
         run: |
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y libboost-dev libssl-dev openssl
           dpkg-query -W libboost-dev libboost1.83-dev libssl-dev openssl
       - name: C++ smoke
-        if: steps.route.outputs.cpp == 'true'
         run: python3 scripts/pr_smoke.py run cpp
+
+  smoke-ada:
+    needs: route
+    if: needs.route.outputs.ada == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - name: Install Alire for one Ada toolchain
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/alire.zip" https://github.com/alire-project/alire/releases/download/v2.1.1/alr-2.1.1-bin-x86_64-linux.zip
+          echo "09c66bcd8c35dd4b97b72c3d9b76e44caa6964a2db35aba069f396f00f1f64c7  $RUNNER_TEMP/alire.zip" | sha256sum --check --strict
+          unzip -q "$RUNNER_TEMP/alire.zip" -d "$RUNNER_TEMP/alire"
+          echo "$RUNNER_TEMP/alire/bin" >> "$GITHUB_PATH"
+      - name: Ada smoke
+        run: python3 scripts/pr_smoke.py run ada
+
+  smoke-rust:
+    needs: route
+    if: needs.route.outputs.rust == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - name: Rust smoke
+        run: python3 scripts/pr_smoke.py run rust
+      - name: Standalone Cargo dependency preparation smoke
+        run: python3 scripts/check-qualification-cargo.py
+
+  smoke-python:
+    needs: route
+    if: needs.route.outputs.python == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Python smoke
+        run: python scripts/pr_smoke.py run python
+
+  smoke-complete:
+    name: PR smoke
+    needs: [route, smoke-cpp, smoke-ada, smoke-rust, smoke-python, ci-contracts, static-validation]
+    # Do not let the implicit success() turn a failed or skipped prerequisite
+    # into a skipped (and therefore passing for branch protection) check.
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require successful PR qualification
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PYTHON'
+          import json
+          import os
+
+          needs = json.loads(os.environ['NEEDS_JSON'])
+          mandatory = ('route', 'ci-contracts', 'static-validation')
+          languages = ('cpp', 'ada', 'rust', 'python')
+          smoke_jobs = {f'smoke-{language}': language for language in languages}
+          if set(needs) != set(mandatory) | set(smoke_jobs):
+              raise SystemExit('Unexpected or missing PR smoke dependencies')
+          if needs['route'].get('result') != 'success':
+              raise SystemExit(f"Routing did not succeed: {needs['route'].get('result')!r}")
+          outputs = needs['route'].get('outputs')
+          if not isinstance(outputs, dict) or set(outputs) != {*languages, 'workflows'}:
+              raise SystemExit('Unexpected or missing routing outputs')
+          for key, value in outputs.items():
+              if value not in ('true', 'false'):
+                  raise SystemExit(f'Invalid routing output {key}: {value!r}')
+
+          expected = dict.fromkeys(mandatory, 'success')
+          expected.update((job, 'success' if outputs[language] == 'true' else 'skipped')
+                          for job, language in smoke_jobs.items())
+          errors = []
+          for job, required in expected.items():
+              actual = needs[job].get('result')
+              if actual != required:
+                  errors.append(f'{job}: expected {required}, got {actual!r}')
+          if errors:
+              raise SystemExit('\n'.join(errors))
+          print('PR smoke qualification complete')
+          PYTHON
