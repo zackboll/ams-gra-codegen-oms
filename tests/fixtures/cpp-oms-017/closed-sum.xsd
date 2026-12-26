@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:complexType name="Value" abstract="true"><xs:sequence/></xs:complexType>
+  <xs:complexType name="Leaf"><xs:complexContent>
+    <xs:extension base="t:Value"><xs:sequence>
+      <xs:element name="Flag" type="xs:boolean"/>
+    </xs:sequence></xs:extension>
+  </xs:complexContent></xs:complexType>
+  <xs:complexType name="Branch"><xs:complexContent>
+    <xs:extension base="t:Value"><xs:sequence>
+      <xs:element name="Nested" type="t:Value"/>
+    </xs:sequence></xs:extension>
+  </xs:complexContent></xs:complexType>
+</xs:schema>
