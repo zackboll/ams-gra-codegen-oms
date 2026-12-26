@@ -15,6 +15,33 @@ and all existing qualification evidence remain intact.
   It is standalone (`file://` works), with no hosted service, dependencies, or network requests.
   No existing UCI Pages workflow, version browser, or published reference path is changed.
 
+## C++ codec reconciliation after CPP-OMS-016
+
+The figures below this section, the archived inventory, the browser report and
+the matrices remain the OMS-COVERAGE-001 baseline for the source they record.
+They are not regenerated here: the ten qualification receipts are bound to that
+source and are rejected for any later C++ codec.
+
+A complete four-language inventory (28,940 evaluations, no errors) was measured
+at `89ce9b8` and compared with the baseline cell by cell. Exactly 66 cells
+changed, all closed-schema C++ codec `NOT_READY` to `READY`: 44 from
+[CPP-OMS-015](task-cpp-oms-015-uninhabited-members.md) and 22 from
+[CPP-OMS-016](task-cpp-oms-016-unicode31-strings.md).
+
+| Closed-schema JSON codec | UCI 2.5 | UCI 2.6 |
+|---|---|---|
+| C++ in the baseline | 643/722 (89.06%) | 646/725 (89.10%) |
+| C++ at `89ce9b8` | 676/722 (93.63%) | 679/725 (93.66%) |
+| Parity: Rust only | 33 to 0 | 33 to 0 |
+| Parity: Rust + C++ only | 261 to 294 | 264 to 297 |
+
+Ada, Rust, Python, every model and API cell, all open-extensions cells and all
+other parity buckets are unchanged. The baseline's C++ codec priority rows no
+longer apply. No qualification cell is added or altered. See the
+[changed cells](evidence/cpp-oms-016-unicode31/coverage-delta.tsv) and
+[reconciliation summary](evidence/cpp-oms-016-unicode31/coverage-reconciliation.json);
+`scripts/check-cpp-oms-016-coverage.py` repeats the comparison.
+
 ## Executive summary
 
 - **Frontend:** all 722 UCI 2.5 and 725 UCI 2.6 globals normalize and resolve to

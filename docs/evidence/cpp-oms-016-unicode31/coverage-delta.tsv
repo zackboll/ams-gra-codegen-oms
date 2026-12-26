@@ -1,0 +1,67 @@
+uci	message	task	archived first blocker
+2.5	AO_CapabilityStatus	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	AO_SettingsCommand	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	ApprovalPolicy	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommPointing	CPP-OMS-015	CommPointingMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupport	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportActivity	CPP-OMS-015	CommPointingActivityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportCapability	CPP-OMS-015	CommSupportCapabilityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportCapabilityStatus	CPP-OMS-015	CommSupportCapabilityStatusType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportCommand	CPP-OMS-015	CommSupportCapabilityCommandType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportCommandStatus	CPP-OMS-015	CommSupportCommandStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportPlan	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportPlanCommand	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportPlanningStatus	CPP-OMS-015	CommSupportPlanningStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	CommSupportStatus	CPP-OMS-015	CommSupportStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	MissionPlan	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	MissionPlanCommand	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	NavigationCommand	CPP-OMS-015	NavigationConstraintsBaseType.Other: uninhabited abstract structural member is not in the C++ codec subset
+2.5	OpNotification	CPP-OMS-015	OpNotificationMDT.Extension: uninhabited abstract structural member is not in the C++ codec subset
+2.5	PO_Activity	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_Capability	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_CapabilityStatus	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_Command	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PO_SettingsCommand	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	PlanningFunction	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	PlanningFunctionSettingsCommand	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	PlanningFunctionStatus	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	RequirementOptions	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	RequirementOptionsCommand	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	SAR_CapabilityStatus	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	SAR_Command	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	SAR_SettingsCommand	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.5	SystemsNeededRequest	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.5	Task	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	AO_CapabilityStatus	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	AO_SettingsCommand	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	ApprovalPolicy	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommPointing	CPP-OMS-015	CommPointingMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupport	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportActivity	CPP-OMS-015	CommPointingActivityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportCapability	CPP-OMS-015	CommSupportCapabilityType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportCapabilityStatus	CPP-OMS-015	CommSupportCapabilityStatusType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportCommand	CPP-OMS-015	CommSupportCapabilityCommandType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportCommandStatus	CPP-OMS-015	CommSupportCommandStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportPlan	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportPlanCommand	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportPlanningStatus	CPP-OMS-015	CommSupportPlanningStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	CommSupportStatus	CPP-OMS-015	CommSupportStatusMDT.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	MissionPlan	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	MissionPlanCommand	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	NavigationCommand	CPP-OMS-015	NavigationConstraintsBaseType.Other: uninhabited abstract structural member is not in the C++ codec subset
+2.6	OpNotification	CPP-OMS-015	OpNotificationMDT.Extension: uninhabited abstract structural member is not in the C++ codec subset
+2.6	PO_Activity	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_Capability	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_CapabilityStatus	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_Command	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PO_SettingsCommand	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	PlanningFunction	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	PlanningFunctionSettingsCommand	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	PlanningFunctionStatus	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	RequirementOptions	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	RequirementOptionsCommand	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	SAR_CapabilityStatus	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	SAR_Command	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	SAR_SettingsCommand	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
+2.6	SystemsNeededRequest	CPP-OMS-015	CommWindowInstanceType.ExtensionData: uninhabited abstract structural member is not in the C++ codec subset
+2.6	Task	CPP-OMS-016	NITF_DateAndTimeType: named String profile Unicode 3.1 has no C++ codec mapping (supported: UUID, schema-version, visible ASCII, whitespace-visible, NATO special words, bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)
