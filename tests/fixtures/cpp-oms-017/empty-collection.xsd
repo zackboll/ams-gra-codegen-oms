@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:complexType name="NoPayload" abstract="true"><xs:sequence/></xs:complexType>
+  <xs:complexType name="Holder"><xs:sequence>
+    <xs:element name="Item" type="t:NoPayload" minOccurs="0" maxOccurs="unbounded"/>
+  </xs:sequence></xs:complexType>
+</xs:schema>
