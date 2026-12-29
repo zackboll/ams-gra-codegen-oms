@@ -13,6 +13,13 @@ pub use dependency_impact::{
     DependencyExposure, DependencyImpactError, static_dependency_exposures,
 };
 mod floating;
+mod inhabitance;
+pub use inhabitance::{
+    DependencyRole, Explanation, ExplanationEnd, ExplanationStep, Inhabitance, MemberWitness,
+    OccurrenceClass, RecursiveComponent, StructuralDependency, TypeInhabitance, UnsupportedReason,
+    ValueDependency, ValueInhabitanceError, ValueInhabitanceReport, WitnessForm,
+    analyze_value_inhabitance,
+};
 mod integral;
 mod ipv6_address;
 mod rendered_service;

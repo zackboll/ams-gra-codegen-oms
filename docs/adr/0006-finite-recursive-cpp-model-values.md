@@ -53,3 +53,12 @@ The [feasibility assessment](../task-cpp-oms-017-recursive-schema-feasibility.md
 compares options, records the synthetic results, and identifies the remaining
 review gates. The permanently empty collection question is separate and does
 not revise [ADR 0004](0004-open-extension-points.md).
+## Implementation status
+
+[CPP-OMS-018](../task-cpp-oms-018-finite-inhabitance.md) implements the first
+concern, existence of a finite value, together with deterministic recursive
+component diagnostics, as backend-independent analysis. It does not change the
+emission planner, any generated output or readiness, and it does not implement
+any storage representation described above. This record stays Proposed. On the
+pinned UCI releases every recursive component passes through a closed abstract
+sum, which bears on the order in which the representations are implemented.

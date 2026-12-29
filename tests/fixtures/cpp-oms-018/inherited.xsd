@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:complexType name="Base"><xs:sequence>
+    <xs:element name="Next" type="t:Derived"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="Derived"><xs:complexContent>
+    <xs:extension base="t:Base"><xs:sequence>
+      <xs:element name="Flag" type="xs:boolean"/>
+    </xs:sequence></xs:extension>
+  </xs:complexContent></xs:complexType>
+</xs:schema>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:simpleType name="Code"><xs:restriction base="xs:string">
+    <xs:pattern value="[q]{3}z?"/>
+  </xs:restriction></xs:simpleType>
+  <xs:complexType name="Coded"><xs:sequence>
+    <xs:element name="Value" type="t:Code"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="Nil"><xs:sequence>
+    <xs:element name="Next" type="t:Nil" nillable="true"/>
+  </xs:sequence></xs:complexType>
+</xs:schema>

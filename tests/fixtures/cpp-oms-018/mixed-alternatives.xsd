@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:complexType name="Term"><xs:choice>
+    <xs:element name="Bad" type="t:Never"/>
+    <xs:element name="Good" type="xs:boolean"/>
+  </xs:choice></xs:complexType>
+  <xs:complexType name="Never"><xs:sequence>
+    <xs:element name="Next" type="t:Never"/>
+  </xs:sequence></xs:complexType>
+</xs:schema>
