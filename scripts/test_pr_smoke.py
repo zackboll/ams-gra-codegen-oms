@@ -295,6 +295,10 @@ class Routing(unittest.TestCase):
                      "tests/cpp-codec/uninhabited_consumer.cpp",
                      "tests/fixtures/cpp-codec/uninhabited/uninhabited.xsd",
                      "scripts/check-cpp-oms-015-uninhabited.py",
+                     "tests/cpp-codec/unicode31_consumer.cpp", "tests/cpp-codec/unicode31_oracle.py",
+                     "tests/fixtures/cpp-codec/unicode31/unicode31.xsd",
+                     "scripts/check-cpp-oms-016-unicode31.py",
+                     "scripts/check-cpp-oms-016-coverage.py",
                      "tests/cpp-codec/float64_oracle.py", "tests/cpp-codec/position_report_consumer.cpp",
                      "tests/cpp-codec/position_report_documents.hpp",
                      "tests/fixtures/cpp-codec/float64/float64.xsd",
@@ -486,6 +490,10 @@ class Execution(unittest.TestCase):
                     return smoke.CPP_TIME_ZULU_MARKER + "\n"
                 if Path(str(command[0])).name == "polymorphic-consumer":
                     return smoke.CPP_POLYMORPHIC_MARKER + "\n"
+                if any(str(part).endswith(smoke.CPP_UNICODE31_ORACLE) for part in command):
+                    return smoke.CPP_UNICODE31_ORACLE_MARKER + "\n"
+                if Path(str(command[0])).name == "unicode31-consumer":
+                    return smoke.CPP_UNICODE31_MARKER + "\n"
                 if Path(str(command[0])).name.startswith("shapes-"):
                     return "".join(smoke.cpp_shape_marker(*row[1:]) + "\n" for row in smoke.CPP_SHAPES)
                 for binary, _, _, marker in smoke.CPP_RUNTIME_SUITES:
@@ -539,6 +547,8 @@ class Execution(unittest.TestCase):
                 self.assertIn("tests/cpp-codec/choice_occurrence_consumer.cpp", joined)
                 self.assertIn("tests/cpp-codec/time_zulu_consumer.cpp", joined)
                 self.assertIn("tests/cpp-codec/polymorphic_consumer.cpp", joined)
+                self.assertIn("tests/cpp-codec/unicode31_consumer.cpp", joined)
+                self.assertIn("tests/cpp-codec/unicode31_oracle.py", joined)
                 self.assertNotIn("authentic_choice_occurrence_consumer.cpp", joined)
                 # Offline: the C++ smoke never fetches or reads authentic UCI
                 # schemas and never starts Sleet.
@@ -560,7 +570,7 @@ class Execution(unittest.TestCase):
                       failing=None, missing=None, shape_outputs=None, runtime_outputs=None,
                       float64_outputs=None, bounded_ascii_output=None, structured_ascii_output=None,
                       hex_output=None, float32_output=None, choice_output=None, time_output=None,
-                      polymorphic_output=None):
+                      polymorphic_output=None, unicode31_output=None, oracle31_output=None):
         float64_outputs = float64_outputs or {}
         if bounded_ascii_output is None:
             bounded_ascii_output = smoke.CPP_BOUNDED_ASCII_MARKER + "\n"
@@ -576,6 +586,10 @@ class Execution(unittest.TestCase):
             time_output = smoke.CPP_TIME_ZULU_MARKER + "\n"
         if polymorphic_output is None:
             polymorphic_output = smoke.CPP_POLYMORPHIC_MARKER + "\n"
+        if unicode31_output is None:
+            unicode31_output = smoke.CPP_UNICODE31_MARKER + "\n"
+        if oracle31_output is None:
+            oracle31_output = smoke.CPP_UNICODE31_ORACLE_MARKER + "\n"
         shape_outputs = dict({shape: smoke.cpp_shape_marker(shape, checks, rejections) + "\n"
                               for _, shape, checks, rejections in smoke.CPP_SHAPES},
                              **(shape_outputs or {}))
@@ -612,6 +626,10 @@ class Execution(unittest.TestCase):
                 return time_output
             if name == "polymorphic-consumer":
                 return polymorphic_output
+            if name == "unicode31-consumer":
+                return unicode31_output
+            if any(part.endswith(smoke.CPP_UNICODE31_ORACLE) for part in map(str, command)):
+                return oracle31_output
             if name in runtime_outputs:
                 return runtime_outputs[name]
             if "--smoke" in command:
@@ -629,7 +647,7 @@ class Execution(unittest.TestCase):
         seen = self.run_cpp_smoke()
         commands = [" ".join(command) for command, _ in seen]
         self.assertEqual([c.split()[0] for c in commands if c.startswith(("g++", "cargo"))].count("g++"),
-                         2 + len(smoke.CPP_SHAPES) + len(smoke.CPP_RUNTIME_SUITES) + 10)
+                         2 + len(smoke.CPP_SHAPES) + len(smoke.CPP_RUNTIME_SUITES) + 11)
         tls = next(c for c in commands if "runtime_tls_probe.cpp" in c)
         for flag in (*smoke.CPP_STRICT, "-O1", "-DAMS_GRA_LACAL_ENABLE_TLS=1", "-lssl", "-lcrypto"):
             self.assertIn(flag, tls.split())
@@ -642,7 +660,8 @@ class Execution(unittest.TestCase):
             self.assertIn(name, cargo_command)
         self.assertIn("--exact", cargo_command)
         generates = [c for c in commands if "--language cpp" in c]
-        self.assertEqual(len(generates), 1 + len(smoke.CPP_SHAPES) + 9)
+        self.assertEqual(len(generates), 1 + len(smoke.CPP_SHAPES) + 10)
+        unicode31_generate = generates.pop()
         polymorphic_generate = generates.pop()
         time_generate = generates.pop()
         for (fixture, shape, _, _), command in zip(smoke.CPP_SHAPES, generates[1:-7], strict=True):
@@ -781,9 +800,24 @@ class Execution(unittest.TestCase):
         compile_command = next(c for c in commands if "polymorphic_consumer.cpp" in c)
         for flag in (*smoke.CPP_STRICT, "-pthread"):
             self.assertIn(flag, compile_command.split())
-        order.extend([commands.index(polymorphic_generate), commands.index(compile_command), len(commands) - 1])
+        polymorphic_run = next(i for i, c in enumerate(commands)
+                               if c.endswith("/polymorphic-consumer") and " " not in c)
+        order.extend([commands.index(polymorphic_generate), commands.index(compile_command), polymorphic_run])
+        # CPP-OMS-016: generate, independent oracle, strict compile, and the
+        # consumer reading the oracle's rows is the last command.
+        self.assertIn("tests/fixtures/cpp-codec/unicode31/unicode31.xsd", unicode31_generate)
+        self.assertIn("tests/fixtures/cpp-codec/unicode31/service.yaml", unicode31_generate)
+        self.assertIn("--with-codec", unicode31_generate)
+        oracle_command = next(c for c in commands if "unicode31_oracle.py" in c)
+        compile_command = next(c for c in commands if "unicode31_consumer.cpp" in c)
+        for flag in (*smoke.CPP_STRICT, "-pthread"):
+            self.assertIn(flag, compile_command.split())
+        for needle in ("task066-unicode31-nd.tsv", "task066-corpus.tsv", oracle_command.split()[-1]):
+            self.assertIn(needle, commands[-1])
+        order.extend([commands.index(unicode31_generate), commands.index(oracle_command),
+                      commands.index(compile_command), len(commands) - 1])
         self.assertEqual(order, sorted(order))
-        self.assertTrue(commands[-1].endswith("/polymorphic-consumer") and " " not in commands[-1])
+        self.assertTrue(commands[-1].split()[0].endswith("/unicode31-consumer"))
 
     def test_cpp_smoke_fails_closed(self):
         with self.assertRaises(FileNotFoundError):  # no compiler
@@ -915,6 +949,18 @@ class Execution(unittest.TestCase):
         for output in ("", marker.replace("rejections=43", "rejections=0"), marker + " trailing\n"):
             with self.subTest(polymorphic_output=output), self.assertRaisesRegex(RuntimeError, "polymorphic consumer"):
                 self.run_cpp_smoke(polymorphic_output=output)
+
+    def test_cpp_unicode31_smoke_fails_closed(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_cpp_smoke(failing="unicode31-consumer")
+        marker = smoke.CPP_UNICODE31_MARKER
+        for output in ("", marker.replace("rejections=72", "rejections=0"), marker.split("\n")[0],
+                       marker + " trailing\n"):
+            with self.subTest(unicode31_output=output), self.assertRaisesRegex(RuntimeError, "Unicode consumer"):
+                self.run_cpp_smoke(unicode31_output=output)
+        for output in ("", "CPP_OMS_016_ORACLE cases=0 accepted=0\n"):
+            with self.subTest(oracle31_output=output), self.assertRaisesRegex(RuntimeError, "Unicode oracle"):
+                self.run_cpp_smoke(oracle31_output=output)
 
     def test_actual_main_outcome_gate_fails_on_every_unsuccessful_result(self):
         text = (smoke.ROOT / ".github/workflows/ci.yml").read_text()

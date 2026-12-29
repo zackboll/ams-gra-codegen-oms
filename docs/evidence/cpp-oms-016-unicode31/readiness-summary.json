@@ -1,0 +1,44 @@
+{
+  "2.5": {
+    "global_elements": 722,
+    "model_ready": 676,
+    "codec_before": 665,
+    "codec_after": 676,
+    "newly_ready": [
+      "AO_CapabilityStatus",
+      "AO_SettingsCommand",
+      "PO_Activity",
+      "PO_Capability",
+      "PO_CapabilityStatus",
+      "PO_Command",
+      "PO_SettingsCommand",
+      "SAR_CapabilityStatus",
+      "SAR_Command",
+      "SAR_SettingsCommand",
+      "Task"
+    ],
+    "remaining_first_codec_blockers": {},
+    "model_projection_blocked": 46
+  },
+  "2.6": {
+    "global_elements": 725,
+    "model_ready": 679,
+    "codec_before": 668,
+    "codec_after": 679,
+    "newly_ready": [
+      "AO_CapabilityStatus",
+      "AO_SettingsCommand",
+      "PO_Activity",
+      "PO_Capability",
+      "PO_CapabilityStatus",
+      "PO_Command",
+      "PO_SettingsCommand",
+      "SAR_CapabilityStatus",
+      "SAR_Command",
+      "SAR_SettingsCommand",
+      "Task"
+    ],
+    "remaining_first_codec_blockers": {},
+    "model_projection_blocked": 46
+  }
+}

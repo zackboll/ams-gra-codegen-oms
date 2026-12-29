@@ -1,0 +1,83 @@
+{
+  "archived_generator": {
+    "commit": "0a612d93ae3651b4d6d24a49eb0facfffdd9ed2f",
+    "executable_sha256": "a007a127d84a8b5c0f909921300c97f82ea1c459665937ac955e9f6919d0c7e1",
+    "tree": "44cfe0e7615d49c05a9ca36ddce9a8f81552221d"
+  },
+  "current_generator": {
+    "commit": "89ce9b8c45852b5a156e6acaa6d4cf706a8d96e2",
+    "executable_sha256": "d7e7c37ac449b59f774d4a7001223226a3a0212e2a34b6989a3bf23d2524e341",
+    "tree": "a462a700d9fb13be17517b36804cc6505245958a"
+  },
+  "evaluations": 28940,
+  "changed": 66,
+  "unchanged": 28874,
+  "closed_schema_codec": {
+    "archived": {
+      "ready": {
+        "2.5/ada/linux-x86_64-glibc-2.41": 290,
+        "2.5/ada/linux-x86_64-glibc-2.41-lossless-v1": 409,
+        "2.5/ada/portable": 290,
+        "2.5/cpp/default": 643,
+        "2.5/python/default": 355,
+        "2.5/rust/default": 676,
+        "2.6/ada/linux-x86_64-glibc-2.41": 288,
+        "2.6/ada/linux-x86_64-glibc-2.41-lossless-v1": 409,
+        "2.6/ada/portable": 288,
+        "2.6/cpp/default": 646,
+        "2.6/python/default": 355,
+        "2.6/rust/default": 679
+      },
+      "parity": {
+        "2.5": {
+          "ada+rust+cpp": 27,
+          "ada+rust+cpp+python": 263,
+          "none": 46,
+          "rust": 33,
+          "rust+cpp": 261,
+          "rust+cpp+python": 92
+        },
+        "2.6": {
+          "ada+rust+cpp": 27,
+          "ada+rust+cpp+python": 261,
+          "none": 46,
+          "rust": 33,
+          "rust+cpp": 264,
+          "rust+cpp+python": 94
+        }
+      }
+    },
+    "current": {
+      "ready": {
+        "2.5/ada/linux-x86_64-glibc-2.41": 290,
+        "2.5/ada/linux-x86_64-glibc-2.41-lossless-v1": 409,
+        "2.5/ada/portable": 290,
+        "2.5/cpp/default": 676,
+        "2.5/python/default": 355,
+        "2.5/rust/default": 676,
+        "2.6/ada/linux-x86_64-glibc-2.41": 288,
+        "2.6/ada/linux-x86_64-glibc-2.41-lossless-v1": 409,
+        "2.6/ada/portable": 288,
+        "2.6/cpp/default": 679,
+        "2.6/python/default": 355,
+        "2.6/rust/default": 679
+      },
+      "parity": {
+        "2.5": {
+          "ada+rust+cpp": 27,
+          "ada+rust+cpp+python": 263,
+          "none": 46,
+          "rust+cpp": 294,
+          "rust+cpp+python": 92
+        },
+        "2.6": {
+          "ada+rust+cpp": 27,
+          "ada+rust+cpp+python": 261,
+          "none": 46,
+          "rust+cpp": 297,
+          "rust+cpp+python": 94
+        }
+      }
+    }
+  }
+}

@@ -613,7 +613,8 @@ fn cpp_emission_codec_support(
                     format!(
                         "named String profile {} has no C++ codec mapping (supported: UUID, \
                          schema-version, visible ASCII, whitespace-visible, NATO special words, \
-                         bounded ASCII, structured ASCII, alternating ASCII, IPv6 address)",
+                         bounded ASCII, structured ASCII, alternating ASCII, IPv6 address, \
+                         Unicode 3.1)",
                         cpp_string_profile_label(&other)
                     ),
                 )),
@@ -749,10 +750,13 @@ fn cpp_type_identity_support(
 ///   the codec cannot be widened past what the classifier recognizes;
 /// * Task 060 alternating ASCII: only references to the canonical classifier
 ///   rows, not profiles constructed independently of that table;
-/// * Task 062 IPv6 address: the shared classifier's exact constraint match.
+/// * Task 062 IPv6 address: the shared classifier's exact constraint match;
+/// * Task 066 Unicode 3.1 (CPP-OMS-016): exactly the three
+///   [`crate::UnicodeStringProfile`] rows. The enum is closed and the shared
+///   classifier yields a row only on a match of the complete effective
+///   constraint set.
 ///
-/// Unicode 3.1 profiles have model carriers too but stay outside the codec
-/// subset. No new profile can become codec-ready by default.
+/// No new profile can become codec-ready by default.
 #[must_use]
 pub fn cpp_codec_admits_string_profile(profile: &StringProfile) -> bool {
     match profile {
@@ -762,14 +766,14 @@ pub fn cpp_codec_admits_string_profile(profile: &StringProfile) -> bool {
         | StringProfile::WhitespaceVisible { .. }
         | StringProfile::NatoSpecialWords
         | StringProfile::BoundedAscii { .. }
-        | StringProfile::Ipv6Address => true,
+        | StringProfile::Ipv6Address
+        | StringProfile::Unicode(_) => true,
         StringProfile::StructuredAscii(structured) => crate::structured_ascii_profiles()
             .iter()
             .any(|(_, row)| row == structured),
         StringProfile::AlternatingAscii(alternating) => crate::alternating_ascii_rows()
             .iter()
             .any(|row| std::ptr::eq(&row.profile, *alternating)),
-        StringProfile::Unicode(_) => false,
     }
 }
 
@@ -2458,14 +2462,93 @@ mod tests {
         assert!(!cpp_codec_admits_string_profile(
             &StringProfile::StructuredAscii(wrong_facets)
         ));
+    }
 
-        let failure = cpp(&named(
-            crate::UnicodeStringProfile::Date.constraints(),
-            Cardinality::REQUIRED_ONE,
-            false,
-        ))
-        .unwrap_err();
-        assert!(failure.to_string().contains("Unicode 3.1"), "{failure}");
+    /// CPP-OMS-016: the C++ codec admits exactly the three Unicode 3.1 rows of
+    /// the shared classifier, in every occurrence shape and as a Choice
+    /// alternative. A neighbouring facet set is not a row and stays NOT READY.
+    #[test]
+    fn cpp_oms_016_unicode31_admission_boundary() {
+        use ams_gra_oms_ir::WhiteSpacePolicy;
+
+        let cpp = |schema: &SchemaIr| -> Result<(), ServiceCodecError> {
+            let emissions = plan_type_emissions(schema, GenerationWorld::ClosedSchemaSet)
+                .map_err(|error| ServiceCodecError::EmissionPlan(error.message))?;
+            for emission in emissions
+                .iter()
+                .filter(|item| item.emits_own_top_level_name())
+            {
+                cpp_emission_codec_support(schema, emission, GenerationWorld::ClosedSchemaSet)?;
+            }
+            Ok(())
+        };
+        let named = |constraints: ConstraintSet, cardinality: Cardinality, choice: bool| {
+            let mut member = field("F", TypeRef::named(QualifiedName::new(OAM_NAMESPACE, "N")));
+            member.cardinality = cardinality;
+            let mut schema = record(OAM_NAMESPACE, vec![member]);
+            if choice {
+                let TypeKind::Record { fields } = schema.types[0].kind.clone() else {
+                    unreachable!()
+                };
+                schema.types[0].kind = TypeKind::Choice {
+                    alternatives: fields,
+                };
+            }
+            schema.types.push(TypeDecl {
+                name: QualifiedName::new(OAM_NAMESPACE, "N"),
+                is_abstract: false,
+                base_type: None,
+                kind: TypeKind::Primitive(PrimitiveKind::String),
+                constraints,
+                documentation: None,
+                source: source(),
+            });
+            schema
+        };
+        let occurs = |min_occurs, max_occurs| Cardinality {
+            min_occurs,
+            max_occurs,
+        };
+        let shapes = [
+            (Cardinality::REQUIRED_ONE, false),
+            (Cardinality::OPTIONAL_ONE, false),
+            (occurs(0, None), false),
+            (occurs(1, Some(3)), false),
+            (Cardinality::REQUIRED_ONE, true),
+        ];
+        for profile in crate::UnicodeStringProfile::ALL {
+            assert!(cpp_codec_admits_string_profile(&StringProfile::Unicode(
+                profile
+            )));
+            for (cardinality, choice) in shapes {
+                assert_eq!(
+                    cpp(&named(profile.constraints(), cardinality, choice)),
+                    Ok(()),
+                    "{profile:?} {cardinality:?} choice={choice}"
+                );
+            }
+            let mut longer = profile.constraints();
+            longer.length = longer.length.map(|length| length + 1);
+            let mut bounded = profile.constraints();
+            bounded.length = None;
+            bounded.min_length = Some(profile.length() as u64);
+            bounded.max_length = Some(profile.length() as u64);
+            let mut spaced = profile.constraints();
+            spaced.lexical.white_space = Some(WhiteSpacePolicy::Collapse);
+            let mut narrowed = profile.constraints();
+            narrowed.lexical.pattern_groups[0].alternatives.pop();
+            for constraints in [longer, bounded, spaced, narrowed] {
+                assert!(
+                    cpp(&named(
+                        constraints.clone(),
+                        Cardinality::REQUIRED_ONE,
+                        false
+                    ))
+                    .is_err(),
+                    "{constraints:?}"
+                );
+            }
+        }
     }
 
     #[test]

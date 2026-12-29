@@ -1,5 +1,14 @@
 # Backend compatibility
 
+## C++ update — CPP-OMS-016 Unicode 3.1 String profiles
+
+The C++ codec now admits the three exact Task 066 profiles, validated by the
+existing checked carriers against frozen Unicode 3.1.0 `Nd`. Offline readiness
+is 676/722 (UCI 2.5) and 679/725 (UCI 2.6) under `--world closed-schema`, which
+is every model-ready message. The remaining 46 globals per release are blocked
+before the codec, at model projection. See
+[CPP-OMS-016](task-cpp-oms-016-unicode31-strings.md).
+
 ## C++ update — CPP-OMS-015 uninhabited abstract members
 
 Under `--world closed-schema`, an optional `0..1` member of an abstract type with

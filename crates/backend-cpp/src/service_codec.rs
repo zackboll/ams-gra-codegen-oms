@@ -16,7 +16,8 @@
 //! closed-schema abstract values discriminated by `"$type"` (CPP-OMS-014),
 //! Task 026 absent-only members (CPP-OMS-015),
 //! plus checked String profiles (including Task 058 bounded ASCII, Task 059
-//! structured ASCII, Task 060 alternating ASCII and Task 062 IPv6), temporal,
+//! structured ASCII, Task 060 alternating ASCII, Task 062 IPv6 and Task 066
+//! Unicode 3.1), temporal,
 //! hexBinary (including checked named length restrictions), Float32 and Float64.
 //! This renderer calls that analyzer first and refuses anything it rejects, so
 //! readiness (`service-check`) and generation can never disagree.
@@ -40,10 +41,10 @@ use crate::{
 use ams_gra_oms_codegen_core::{
     AbstractValueProjection, BackendLanguage, CPP_SERVICE_CODEC_FILE, CodegenError,
     EffectiveValueMember, GeneratedFile, GenerationWorld, InclusiveIntegralDomain, ServiceApiModel,
-    TypeEmission, analyze_service_codec, binary_length_domain, cpp_codec_admits_string_profile,
-    cpp_model_header_name, effective_choice_alternatives, effective_record_fields,
-    field_storage_semantics, floating_domain, generated_enum_variant_name, oms_json_member_name,
-    oms_json_type_name, plan_type_emissions, string_profile,
+    StringProfile, TypeEmission, analyze_service_codec, binary_length_domain,
+    cpp_codec_admits_string_profile, cpp_model_header_name, effective_choice_alternatives,
+    effective_record_fields, field_storage_semantics, floating_domain, generated_enum_variant_name,
+    oms_json_member_name, oms_json_type_name, plan_type_emissions, string_profile,
 };
 use ams_gra_oms_ir::{
     FieldDecl, OccurrenceShape, PrimitiveKind, QualifiedName, SchemaIr, TypeDecl, TypeKind,
@@ -67,6 +68,12 @@ const FLOAT_RUNTIME: &str = include_str!("codec_float.hpp");
 /// `"$type"` helpers, emitted only when the closure has an abstract value, so
 /// every other codec header is unchanged.
 const POLYMORPHIC_RUNTIME: &str = include_str!("codec_polymorphic.hpp");
+
+/// Provenance note on each Unicode 3.1 carrier's codec pair (CPP-OMS-016). The
+/// membership table itself lives in the generated model, which alone validates.
+const UNICODE31_NOTE: &str = "// XSD \\d is frozen Unicode 3.1.0 General_Category=Nd (UnicodeData-3.1.0.txt,\n\
+// SHA-256 8e57884da0da3a66782b8a6332a601fccbcae9ed0060e12501aca02fa56ffecd).\n\
+// Length counts Unicode scalar values. No host Unicode or locale data is used.\n";
 
 /// The runtime banner sentence that is false once abstract values are present.
 const NEVER_EMITS_TYPE: &str = "optional members and empty repetitions, and never emits \"$type\".";
@@ -622,9 +629,14 @@ impl Renderer<'_> {
                 // Defensive: the renderer re-asks the SHARED admission
                 // predicate the analyzer used, so a direct caller can never
                 // obtain a codec for a String profile outside the subset.
+                let mut note = "";
                 if *kind == PrimitiveKind::String {
                     match string_profile(PrimitiveKind::String, &declaration.constraints) {
-                        Ok(Some(profile)) if cpp_codec_admits_string_profile(&profile) => {}
+                        Ok(Some(profile)) if cpp_codec_admits_string_profile(&profile) => {
+                            if matches!(profile, StringProfile::Unicode(_)) {
+                                note = UNICODE31_NOTE;
+                            }
+                        }
                         _ => {
                             return Err(error(format!(
                                 "service codec boundary: {local}: named String profile is not in \
@@ -652,7 +664,7 @@ impl Renderer<'_> {
                 };
                 writeln!(
                     output,
-                    "// {local} (checked {what}; the generated factory validates)\n\
+                    "// {local} (checked {what}; the generated factory validates)\n{note}\
                      inline bool encode_t{id:03}(const {cpp}& value, std::string& out, CodecError& error, const Path* path) {{\n\
                      {check}    return put_string(out, value.value(), error, path);\n}}\n\n\
                      inline std::optional<{cpp}> decode_t{id:03}(const Value& value, CodecError& error, const Path* path) {{\n    \
