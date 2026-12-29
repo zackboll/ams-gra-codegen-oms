@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:complexType name="Alpha"><xs:complexContent>
+    <xs:extension base="t:Beta"/>
+  </xs:complexContent></xs:complexType>
+  <xs:complexType name="Beta"><xs:complexContent>
+    <xs:extension base="t:Alpha"/>
+  </xs:complexContent></xs:complexType>
+</xs:schema>

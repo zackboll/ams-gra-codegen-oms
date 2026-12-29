@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:complexType name="Term"><xs:choice>
+    <xs:element name="Leaf" type="xs:boolean"/>
+    <xs:element name="Nested" type="t:Term"/>
+  </xs:choice></xs:complexType>
+</xs:schema>

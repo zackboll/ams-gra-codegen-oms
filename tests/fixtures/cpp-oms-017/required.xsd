@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:complexType name="Required"><xs:sequence>
+    <xs:element name="Next" type="t:Required"/>
+  </xs:sequence></xs:complexType>
+</xs:schema>
