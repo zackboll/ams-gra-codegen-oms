@@ -108,8 +108,9 @@ every declaration order. `tests/fixtures/cpp-oms-018/enumeration.xsd` covers
 the frontend form.
 
 A primitive declaration whose `base_type` is a built-in of another kind also
-passes validation. Its kind and constraints define the domain, which is how the
-backends read it, so this is unchanged.
+passes validation. The analysis reads its domain from the declaration's own kind
+and constraints and does not check that built-in. This correction does not
+change that.
 
 The frontend rejects the XSD forms it cannot normalize, including ambiguous or
 unknown constructs, before analysis. Those are errors, not outcomes.
@@ -136,8 +137,10 @@ Nothing recurses over the graph.
 
 ## Complexity
 
-Cost is not bounded by the size of the report. Name comparisons are counted as
-constant time.
+Cost is not bounded by the size of the report. Name comparisons and the
+classification of one scalar domain are counted as constant time. A member's
+domain is classified again for each declaration that inherits it, and the real
+cost of that grows with the size of its facets.
 
 | Symbol | Meaning |
 | --- | --- |
@@ -260,30 +263,57 @@ Still required before any generation:
 
 ## Qualification
 
-Qualified commit `00fb79859b2b85c8c1edbd663e2ef7e384f3f067`, tree
-`1dd58baadf24955c0764605b3b7d0bbb6763c3a1`, against the baseline above, on a
-local Debian 13 machine. Later commits change only this document. All 50
-recorded gates exited 0.
+Qualified commit `ffdc29eb3fdacbf112f60baf15b1ec1af6ab39f6`, tree
+`2c20290fd70d12ccff840e4437d812720996f5e7`, against the baseline above, on a
+local Debian 13 machine. A later commit changes only this document. This is the
+R1 campaign, which includes the enumeration correction. All 56 gates exited 0 in
+one run.
 
 | Area | Result |
 | --- | --- |
-| IR, core and frontend crate tests, CLI inhabitance tests | 681 passed, 0 failed |
-| Mutation controls | 7 of 7 mutants detected |
-| The `run` steps of the CI `rust` job, except the `sudo` package install | passed, including format, strict workspace Clippy and `cargo test --workspace` (1624 passed, 0 failed, 9 ignored) |
+| IR, core and frontend crate tests, CLI inhabitance tests | 686 passed, 0 failed |
+| Mutation controls | 8 of 8 mutants detected, including restoration of the unchecked enumeration rule |
+| The `run` steps of the CI `rust` job, except the `sudo` package install | passed, including format, strict workspace Clippy and `cargo test --workspace` (1629 passed, 0 failed, 9 ignored) |
 | Rust 1.95.0 `check --workspace --all-targets` | passed |
-| Generation parity with the baseline CLI | 2320 runs, 472 runs and 328 authentic runs, 0 mismatches |
+| Generation parity with the baseline CLI | 2328 runs, 472 runs and 328 authentic runs, 0 mismatches |
 | Readiness compared with the CPP-OMS-016 inventory | 28,940 evaluations, 0 changed |
-| Recursive prototypes, pinned analysis, scaling shapes | passed |
+| Pinned analysis in both worlds | the four reports are byte-identical to the first campaign |
+| Recursive prototypes, scaling shapes | passed |
+| The Python tests the suite skips | run as their own gates: 4 and 5 passed |
 | CI router unit tests, routing, four PR smoke lanes, actionlint | passed |
-| `git diff --check`, `git fsck`, clean unchanged source | passed |
+| Document links, `git diff --check`, `git fsck`, clean unchanged source | passed |
 
 C++ codec readiness is unchanged: 676 (2.5) and 679 (2.6) messages under the
-closed schema, 571 and 574 under open extensions.
+closed schema, 571 and 574 under open extensions. The coverage reconciliation
+gate reports 66 changed evaluations against the older OMS-COVERAGE-001 baseline;
+those are the CPP-OMS-016 changes it expects.
 
 The ignored Rust tests each state a requirement this campaign does not provide
 (pinned UCI roots for named tasks, a broker, a Sleet binary) or a historical or
 preparation-only purpose. The branch adds none. Other CI jobs, including Deep
 CI, were not run locally.
+
+### Inputs and evidence
+
+No gate result was carried over from the first campaign. The baseline CLI was
+rebuilt from a `git archive` of the baseline commit; its SHA-256,
+`d7e7c37ac449b59f774d4a7001223226a3a0212e2a34b6989a3bf23d2524e341`, equals the
+generator executable recorded in the CPP-OMS-016 inventory. That inventory's
+SHA-256 is `d7bdc847d24abf0d8d535ff1d24f7d0036ab2d89a994e0542ceaaf1e1a5bf34c`.
+The authentic parity, pinned analysis and readiness identity scripts are the
+first campaign's.
+
+On the qualification machine:
+
+* R1: `/home/zboll/cpp-oms-018-r1-scratch/` (`qualify.sh`, `qualification.log`,
+  and one log and exit code per gate in `qualification/`).
+* First campaign: `/home/zboll/cpp-oms-018-scratch/`. A gate checked its 5,819
+  recorded files, build output excluded, as unchanged.
+
+## First campaign
+
+It qualified commit `00fb79859b2b85c8c1edbd663e2ef7e384f3f067`, before the
+enumeration correction, with 50 gates.
 
 ### Infrastructure failure and recovery
 
@@ -302,26 +332,39 @@ gates were not rerun.
 
 | Skipped | Condition | Disposition |
 | --- | --- | --- |
-| 4 `test_oms_coverage.ProductionControls` tests | `OMS_COVERAGE_CLI` unset; no workflow sets it | run separately with the candidate CLI: 4 passed |
-| 5 `test_git_trust_boundary_different_owner` tests (Tasks 101 to 105) | opt-in `TASK10x_OWNERSHIP_FIXTURE=podman`; no workflow sets it, and the portable variant runs in the suite | run separately with rootless podman: 5 passed |
+| 4 `test_oms_coverage.ProductionControls` tests | `OMS_COVERAGE_CLI` unset; no workflow sets it | run separately with the candidate CLI |
+| 5 `test_git_trust_boundary_different_owner` tests (Tasks 101 to 105) | opt-in `TASK10x_OWNERSHIP_FIXTURE=podman`; no workflow sets it, and the portable variant runs in the suite | run separately with rootless podman |
 
-### Resource measurements
+## Resource measurements
 
-Release build, one analysis per process, on a shared machine with other gates
-running, so times are indicative. Peak RSS covers the whole process, including
-the IR.
+From the R1 campaign: release build, one analysis per process, on a shared
+machine with other work running, so times are indicative. Analysis time includes
+validation; the validation column times a separate `SchemaIr::validate` call.
+Peak RSS covers the whole process, including the IR.
 
-| Input | Declarations | Analysis | Peak RSS |
-| --- | ---: | ---: | ---: |
-| Pinned UCI 2.5 and 2.6, both worlds | 5,557 to 5,570 | 27 to 33 ms | 52 to 57 MiB |
-| Acyclic chain | 100,000 | 274 ms | 215 MiB |
-| Optional ring | 100,000 | 307 ms | 231 MiB |
-| Required ring | 100,000 | 299 ms | 225 MiB |
-| Self loops (100,000 components) | 100,000 | 297 ms | 264 MiB |
-| Dense component (800,000 dependencies) | 100,000 | 1,687 ms | 816 MiB |
-| Inheritance chain | 100 | 2 ms | 4 MiB |
-| Inheritance chain | 1,000 | 256 ms | 92 MiB |
-| Inheritance chain | 2,000 | 1,032 ms | 347 MiB |
+On the pinned UCI 2.5 and 2.6 roots (5,557 to 5,570 declarations, both worlds)
+analysis took 49 to 69 ms with a peak of 51 to 57 MiB. The first campaign
+measured 27 to 33 ms there.
 
-The inheritance rows show the quadratic growth in effective members described
-above.
+| Synthetic input | Declarations | Validation | Analysis | Peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Acyclic chain | 100,000 | 216 ms | 399 ms | 213 MiB |
+| Optional ring | 100,000 | 237 ms | 596 ms | 232 MiB |
+| Required ring | 100,000 | 228 ms | 563 ms | 224 MiB |
+| Self loops (100,000 components) | 100,000 | 219 ms | 492 ms | 262 MiB |
+| Dense component (800,000 dependencies) | 100,000 | 924 ms | 3,261 ms | 814 MiB |
+| Inheritance chain, one member per level | 100 | <1 ms | 3 ms | 4 MiB |
+| Inheritance chain, one member per level | 1,000 | 3 ms | 360 ms | 92 MiB |
+| Inheritance chain, one member per level | 2,000 | 8 ms | 1,418 ms | 347 MiB |
+| Inheritance chain, no members | 100 | <1 ms | 2 ms | 3 MiB |
+| Inheritance chain, no members | 1,000 | 3 ms | 242 ms | 4 MiB |
+| Inheritance chain, no members | 2,000 | 5 ms | 881 ms | 5 MiB |
+| Inheritance chain, no members | 4,000 | 13 ms | 4,116 ms | 7 MiB |
+| Primitive restriction chain | 100 | 1 ms | 1 ms | 3 MiB |
+| Primitive restriction chain | 1,000 | 190 ms | 195 ms | 4 MiB |
+| Primitive restriction chain | 2,000 | 749 ms | 765 ms | 5 MiB |
+| Primitive restriction chain | 4,000 | 3,803 ms | 3,388 ms | 8 MiB |
+
+Both memberless shapes take roughly four times as long each time the depth
+doubles from 1,000, while peak memory stays small. With one member per
+level, memory grows quadratically too. No optimization is attempted here.
