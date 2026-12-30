@@ -102,7 +102,9 @@ const ROWS: &[Row] = &[
         "",
         &[
             ("Count", F),
-            ("ShortText", F),
+            ("Label", F),
+            ("Octets", F),
+            ("ShortOctets", F),
             ("SmallCount", F),
             ("Tally", F),
             ("Text", F),
@@ -115,7 +117,9 @@ const ROWS: &[Row] = &[
         "",
         &[
             ("Count", F),
-            ("ShortText", F),
+            ("Label", F),
+            ("Octets", F),
+            ("ShortOctets", F),
             ("SmallCount", F),
             ("Tally", F),
             ("Text", F),

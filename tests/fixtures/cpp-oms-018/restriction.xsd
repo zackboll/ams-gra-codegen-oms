@@ -7,14 +7,17 @@
   <xs:simpleType name="SmallCount"><xs:restriction base="t:Count">
     <xs:maxInclusive value="9"/>
   </xs:restriction></xs:simpleType>
-  <xs:simpleType name="Text"><xs:restriction base="xs:string">
+  <xs:simpleType name="Text"><xs:restriction base="xs:string"/></xs:simpleType>
+  <xs:simpleType name="Label"><xs:restriction base="t:Text"/></xs:simpleType>
+  <xs:simpleType name="Octets"><xs:restriction base="xs:hexBinary">
     <xs:maxLength value="8"/>
   </xs:restriction></xs:simpleType>
-  <xs:simpleType name="ShortText"><xs:restriction base="t:Text">
+  <xs:simpleType name="ShortOctets"><xs:restriction base="t:Octets">
     <xs:maxLength value="4"/>
   </xs:restriction></xs:simpleType>
   <xs:complexType name="Tally"><xs:sequence>
     <xs:element name="Count" type="t:SmallCount"/>
-    <xs:element name="Label" type="t:ShortText"/>
+    <xs:element name="Label" type="t:Label"/>
+    <xs:element name="Payload" type="t:ShortOctets"/>
   </xs:sequence></xs:complexType>
 </xs:schema>
