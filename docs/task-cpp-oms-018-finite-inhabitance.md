@@ -91,6 +91,7 @@ What stays undecided:
 | `maxOccurs=0` Choice alternative | unknown |
 | Alias and List declarations | unknown; their references stay in the graph |
 | Enumeration with a base other than the built-in `string` | unknown; validation does not check the base, so the variants are not shown to be values |
+| Primitive whose restriction ancestry ends in a built-in of another kind | unknown, for that declaration and every one restricting it |
 | Shapes the structural projection refuses (mixed compositors, inherited name collision) | unknown; references come from the lossless ancestry |
 | Unresolved reference, Record or Choice inheritance cycle, restriction cycle between primitive simple types, any other IR that validation rejects | error, no classification |
 
@@ -102,15 +103,18 @@ indeterminate, including an acyclic one. Alias and list declarations are always
 indeterminate. A restriction `base_type` is never a value dependency, and
 `dependency_closure` terminates on every such cycle.
 [`value_inhabitance.rs`](../crates/codegen-core/tests/value_inhabitance.rs)
-covers self and mutual cycles of all three kinds, unsupported enumeration
-bases, supported controls and primitive cycle rejection, in both worlds and
-every declaration order. `tests/fixtures/cpp-oms-018/enumeration.xsd` covers
-the frontend form.
+covers self and mutual cycles of all three kinds, unsupported enumeration and
+primitive bases, supported controls and primitive cycle rejection, in both
+worlds and every declaration order. `enumeration.xsd` and `restriction.xsd`
+under `tests/fixtures/cpp-oms-018/` cover the frontend forms.
 
-A primitive declaration whose `base_type` is a built-in of another kind also
-passes validation. The analysis reads its domain from the declaration's own kind
-and constraints and does not check that built-in. This correction does not
-change that.
+IR validation makes each named primitive restriction link acyclic and of one
+kind, but accepts any built-in as the base of the root. The analysis follows the
+ancestry and requires it to end in no base or in the built-in of that kind.
+Otherwise the root and every declaration restricting it are indeterminate
+(`unsupported primitive base restriction`). An optional or zero-minimum member
+of such a type can still be left out, so its owner can be finite. Shared IR
+validation and generation do not change.
 
 The frontend rejects the XSD forms it cannot normalize, including ambiguous or
 unknown constructs, before analysis. Those are errors, not outcomes.
@@ -155,6 +159,7 @@ cost of that grows with the size of its facets.
 | Phase | Time | Retained in the report |
 | --- | --- | --- |
 | Input validation (`SchemaIr::validate`) | `O((S + R) log S)` | nothing |
+| Primitive base check | `O(R log V)` | nothing |
 | Structural ancestry projection | `O((H + E) log S)` | member operands, within `E` |
 | Abstract-descendant collection | `O(H log V)` | `A` operands |
 | Fixed-point evaluation (both) | `O(V + E)` | `O(V)` |

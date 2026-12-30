@@ -95,6 +95,33 @@ const ROWS: &[Row] = &[
         &[("Color", F), ("Painted", F)],
         &[],
     ),
+    // Frontend-normalized primitive restriction chains keep their witness.
+    row(
+        "cpp-oms-018/restriction.xsd",
+        Closed,
+        "",
+        &[
+            ("Count", F),
+            ("ShortText", F),
+            ("SmallCount", F),
+            ("Tally", F),
+            ("Text", F),
+        ],
+        &[],
+    ),
+    row(
+        "cpp-oms-018/restriction.xsd",
+        Open,
+        "",
+        &[
+            ("Count", F),
+            ("ShortText", F),
+            ("SmallCount", F),
+            ("Tally", F),
+            ("Text", F),
+        ],
+        &[],
+    ),
     row(
         "cpp-oms-017/optional.xsd",
         Closed,

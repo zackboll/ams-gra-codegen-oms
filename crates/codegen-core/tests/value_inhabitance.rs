@@ -1262,6 +1262,108 @@ fn supported_enumerations_keep_their_finite_witness() {
     }
 }
 
+/// Validation accepts any built-in at the root of a primitive chain. A base of
+/// another kind is not evidence for the root or anything restricting it.
+#[test]
+fn primitives_with_incompatible_bases_are_indeterminate() {
+    use PrimitiveKind as P;
+    const REASON: &str = "unsupported primitive base restriction";
+    for (kind, base) in [
+        (P::String, P::Boolean),
+        (P::SignedInteger, P::UnsignedInteger),
+        (P::Float64, P::Float32),
+        (P::Binary, P::String),
+    ] {
+        let primitive = |name: &str| declaration(name, TypeKind::Primitive(kind));
+        let original = schema(vec![
+            restricts_primitive(primitive("Bad"), base),
+            extends(primitive("Child"), "Bad"),
+            extends(primitive("Leaf"), "Child"),
+            record(
+                "Required",
+                vec![field("direct", "Bad", ONE), field("derived", "Leaf", SOME)],
+            ),
+            record(
+                "Optional",
+                vec![field("direct", "Bad", OPT), field("derived", "Leaf", MANY)],
+            ),
+        ]);
+        for world in [Closed, Open] {
+            let report = analyze(&original, world);
+            assert_outcomes(
+                &report,
+                &[
+                    ("Bad", Unknown),
+                    ("Child", Unknown),
+                    ("Leaf", Unknown),
+                    ("Required", Unknown),
+                    ("Optional", Finite),
+                ],
+            );
+            for name in ["Bad", "Child", "Leaf"] {
+                assert_eq!(
+                    explain(&report, name),
+                    format!("indeterminate at {name}: {REASON}")
+                );
+                assert!(report.get(&qname(name)).unwrap().witness.is_empty());
+            }
+            assert_eq!(
+                explain(&report, "Required"),
+                format!("Required.direct -> indeterminate at Bad: {REASON}")
+            );
+            let forms: Vec<_> = report
+                .get(&qname("Optional"))
+                .unwrap()
+                .witness
+                .iter()
+                .map(|member| member.form)
+                .collect();
+            assert_eq!(forms, [WitnessForm::Absent, WitnessForm::EmptyCollection]);
+            assert_eq!(closure(&report, "Leaf"), ["Bad", "Child", "Leaf"]);
+            assert_order_independent(&original, world);
+        }
+    }
+}
+
+#[test]
+fn standalone_and_same_kind_restriction_chains_keep_their_witness() {
+    use PrimitiveKind as P;
+    for kind in [
+        P::Boolean,
+        P::SignedInteger,
+        P::UnsignedInteger,
+        P::Float32,
+        P::Float64,
+        P::Decimal,
+        P::String,
+        P::Binary,
+        P::DateTime,
+        P::Time,
+        P::Duration,
+    ] {
+        let primitive = |name: &str| declaration(name, TypeKind::Primitive(kind));
+        let original = schema(vec![
+            primitive("Bare"),
+            extends(primitive("OfBare"), "Bare"),
+            restricts_primitive(primitive("Typed"), kind),
+            extends(primitive("OfTyped"), "Typed"),
+            extends(primitive("Leaf"), "OfTyped"),
+            record(
+                "Holder",
+                vec![field("a", "OfBare", ONE), field("b", "Leaf", SOME)],
+            ),
+        ]);
+        for world in [Closed, Open] {
+            let report = analyze(&original, world);
+            assert!(
+                report.types.iter().all(|t| t.outcome == Finite),
+                "{kind:?} under {world}"
+            );
+            assert_order_independent(&original, world);
+        }
+    }
+}
+
 #[test]
 fn primitive_restriction_cycles_are_rejected() {
     for (cycle, names) in [

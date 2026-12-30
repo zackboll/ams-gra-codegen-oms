@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:simpleType name="Count"><xs:restriction base="xs:int">
+    <xs:minInclusive value="0"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="SmallCount"><xs:restriction base="t:Count">
+    <xs:maxInclusive value="9"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="Text"><xs:restriction base="xs:string">
+    <xs:maxLength value="8"/>
+  </xs:restriction></xs:simpleType>
+  <xs:simpleType name="ShortText"><xs:restriction base="t:Text">
+    <xs:maxLength value="4"/>
+  </xs:restriction></xs:simpleType>
+  <xs:complexType name="Tally"><xs:sequence>
+    <xs:element name="Count" type="t:SmallCount"/>
+    <xs:element name="Label" type="t:ShortText"/>
+  </xs:sequence></xs:complexType>
+</xs:schema>

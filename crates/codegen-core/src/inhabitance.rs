@@ -147,6 +147,9 @@ pub enum UnsupportedReason {
     DeclarationConstraints,
     /// An enumeration restricting something other than the built-in `string`.
     EnumerationBase,
+    /// A primitive whose restriction ancestry ends in a built-in of another
+    /// kind.
+    PrimitiveBase,
     /// Local constraints on a mandatory member of a named type.
     MemberConstraints,
     /// Nil semantics are not modelled.
@@ -168,6 +171,7 @@ impl fmt::Display for UnsupportedReason {
             Self::PrimitiveConstraints => f.write_str("unsupported scalar constraints"),
             Self::DeclarationConstraints => f.write_str("unsupported declaration constraints"),
             Self::EnumerationBase => f.write_str("unsupported enumeration base restriction"),
+            Self::PrimitiveBase => f.write_str("unsupported primitive base restriction"),
             Self::MemberConstraints => f.write_str("unsupported member constraints"),
             Self::NillableMember => f.write_str("nillable member"),
             Self::ProhibitedAlternative => f.write_str("maxOccurs=0 choice alternative"),
@@ -440,6 +444,24 @@ fn enumeration_base_supported(declaration: &TypeDecl) -> bool {
         declaration.base_type.as_ref().map(|base| &base.target),
         None | Some(TypeRefTarget::Primitive(PrimitiveKind::String))
     )
+}
+
+/// Whether the restriction ancestry of a primitive ends in no base or in the
+/// built-in of its own `kind`. Validation makes every named link acyclic and of
+/// one kind, but accepts any built-in at the root.
+fn primitive_base_supported(
+    declaration: &TypeDecl,
+    kind: PrimitiveKind,
+    declarations: &BTreeMap<&QualifiedName, &TypeDecl>,
+) -> bool {
+    let mut current = declaration;
+    loop {
+        match current.base_type.as_ref().map(|base| &base.target) {
+            None => return true,
+            Some(TypeRefTarget::Primitive(base)) => return *base == kind,
+            Some(TypeRefTarget::Named(base)) => current = declarations[base],
+        }
+    }
 }
 
 fn member_requirement<'a>(
@@ -1081,7 +1103,9 @@ impl<'a> Builder<'_, 'a> {
                 }
             }
             TypeKind::Primitive(kind) => {
-                if scalar_inhabited(*kind, &declaration.constraints, true) {
+                if !primitive_base_supported(declaration, *kind, self.declarations) {
+                    Node::unsupported(UnsupportedReason::PrimitiveBase)
+                } else if scalar_inhabited(*kind, &declaration.constraints, true) {
                     Node::leaf()
                 } else {
                     Node::unsupported(UnsupportedReason::PrimitiveConstraints)
@@ -1189,9 +1213,10 @@ fn witness<'a>(
 /// Analyse value dependencies and finite inhabitance of every declaration.
 ///
 /// No part of the analysis recurses over the graph. Its cost is **not** bounded
-/// by the size of the report: validation walks the whole named restriction
-/// chain above every primitive declaration, and projection and descendant
-/// collection walk the whole base chain of every concrete Record and Choice. A
+/// by the size of the report: validation and the primitive base check walk the
+/// whole named restriction chain above every primitive declaration, and
+/// projection and descendant collection walk the whole base chain of every
+/// concrete Record and Choice. A
 /// single chain of depth `D` therefore takes time quadratic in `D` even when it
 /// has no members and no value dependencies. Effective members are counted once
 /// per inheriting declaration, so retained storage can be quadratic too. The
