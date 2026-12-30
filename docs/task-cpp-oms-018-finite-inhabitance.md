@@ -91,7 +91,18 @@ What stays undecided:
 | `maxOccurs=0` Choice alternative | unknown |
 | Alias and List declarations | unknown; their references stay in the graph |
 | Shapes the structural projection refuses (mixed compositors, inherited name collision) | unknown; references come from the lossless ancestry |
-| Unresolved reference, inheritance or restriction cycle, any other invalid IR | error, no classification |
+| Unresolved reference, Record or Choice inheritance cycle, restriction cycle between primitive simple types, any other IR that validation rejects | error, no classification |
+
+IR validation does **not** reject a `base_type` cycle between enumeration,
+alias or list declarations. Only hand-built IR can hold one: the XSD frontend
+gives an enumeration a built-in base, produces no alias or list declarations
+and rejects named restriction cycles. Such a `base_type` is not a value
+dependency, so these cycles are classified like any other declaration of that
+kind (an unconstrained enumeration is finite, alias and list are
+indeterminate) and `dependency_closure` terminates. The IR test
+`rejects_named_simple_restriction_cycle_deterministically` covers the rejected
+primitive case. The other three kinds were checked with an uncommitted
+two-declaration probe in both worlds and have no committed regression test.
 
 The frontend rejects the XSD forms it cannot normalize, including ambiguous or
 unknown constructs, before analysis. Those are errors, not outcomes.
@@ -202,3 +213,71 @@ Still required before any generation:
 4. Require every declaration in a supported closure to be supported; a finite
    witness alone is not admission.
 5. Keep codec and readiness work separate, with acyclic byte identity.
+
+## Qualification
+
+Qualified commit `00fb79859b2b85c8c1edbd663e2ef7e384f3f067`, tree
+`1dd58baadf24955c0764605b3b7d0bbb6763c3a1`, against the baseline above, on a
+local Debian 13 machine. Later commits change only this document. All 50
+recorded gates exited 0.
+
+| Area | Result |
+| --- | --- |
+| IR, core and frontend crate tests, CLI inhabitance tests | 681 passed, 0 failed |
+| Mutation controls | 7 of 7 mutants detected |
+| The `run` steps of the CI `rust` job, except the `sudo` package install | passed, including format, strict workspace Clippy and `cargo test --workspace` (1624 passed, 0 failed, 9 ignored) |
+| Rust 1.95.0 `check --workspace --all-targets` | passed |
+| Generation parity with the baseline CLI | 2320 runs, 472 runs and 328 authentic runs, 0 mismatches |
+| Readiness compared with the CPP-OMS-016 inventory | 28,940 evaluations, 0 changed |
+| Recursive prototypes, pinned analysis, scaling shapes | passed |
+| CI router unit tests, routing, four PR smoke lanes, actionlint | passed |
+| `git diff --check`, `git fsck`, clean unchanged source | passed |
+
+C++ codec readiness is unchanged: 676 (2.5) and 679 (2.6) messages under the
+closed schema, 571 and 574 under open extensions.
+
+The ignored Rust tests each state a requirement this campaign does not provide
+(pinned UCI roots for named tasks, a broker, a Sleet binary) or a historical or
+preparation-only purpose. The branch adds none. Other CI jobs, including Deep
+CI, were not run locally.
+
+### Infrastructure failure and recovery
+
+The first attempt of the Python regression step ran 341 tests with 2 errors,
+`test_absolute_compiler_and_failure_propagation` and
+`test_sampling_avoids_cumulative_child_cpu`, both `FileNotFoundError: 'strace'`.
+The local campaign omits the CI step that installs `strace` with `sudo`. The
+step was rerun in full with `strace` 6.13 extracted, not installed, from Debian's
+`strace_6.13+ds-1_amd64.deb` (SHA-256
+`cae290b67cf835350a2cde58ca332256fba475784b3e02a9a8677d73eaf47511`, matching the
+APT index) on `PATH`: 341 tests, OK, 9 skipped. Both tests also passed when run
+by name. No test or source changed, the failed log was kept, and the other 49
+gates were not rerun.
+
+### Skipped Python tests
+
+| Skipped | Condition | Disposition |
+| --- | --- | --- |
+| 4 `test_oms_coverage.ProductionControls` tests | `OMS_COVERAGE_CLI` unset; no workflow sets it | run separately with the candidate CLI: 4 passed |
+| 5 `test_git_trust_boundary_different_owner` tests (Tasks 101 to 105) | opt-in `TASK10x_OWNERSHIP_FIXTURE=podman`; no workflow sets it, and the portable variant runs in the suite | run separately with rootless podman: 5 passed |
+
+### Resource measurements
+
+Release build, one analysis per process, on a shared machine with other gates
+running, so times are indicative. Peak RSS covers the whole process, including
+the IR.
+
+| Input | Declarations | Analysis | Peak RSS |
+| --- | ---: | ---: | ---: |
+| Pinned UCI 2.5 and 2.6, both worlds | 5,557 to 5,570 | 27 to 33 ms | 52 to 57 MiB |
+| Acyclic chain | 100,000 | 274 ms | 215 MiB |
+| Optional ring | 100,000 | 307 ms | 231 MiB |
+| Required ring | 100,000 | 299 ms | 225 MiB |
+| Self loops (100,000 components) | 100,000 | 297 ms | 264 MiB |
+| Dense component (800,000 dependencies) | 100,000 | 1,687 ms | 816 MiB |
+| Inheritance chain | 100 | 2 ms | 4 MiB |
+| Inheritance chain | 1,000 | 256 ms | 92 MiB |
+| Inheritance chain | 2,000 | 1,032 ms | 347 MiB |
+
+The inheritance rows show the quadratic growth in effective members described
+above.
