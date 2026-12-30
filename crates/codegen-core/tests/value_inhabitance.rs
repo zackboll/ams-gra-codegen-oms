@@ -8,7 +8,7 @@ use ams_gra_oms_codegen_core::{
     analyze_value_inhabitance, plan_type_emissions,
 };
 use ams_gra_oms_ir::{
-    Cardinality, ConstraintSet, FieldDecl, Float32Value, NamespaceDecl, NumericValue,
+    Cardinality, ConstraintSet, EnumVariant, FieldDecl, Float32Value, NamespaceDecl, NumericValue,
     PatternExpression, PatternGroup, PrimitiveKind, QualifiedName, SchemaIr, SourceRef, TypeDecl,
     TypeKind, TypeRef, ValidationError,
 };
@@ -1041,4 +1041,286 @@ fn large_graphs_terminate_without_recursion() {
         .unwrap()
         .join()
         .unwrap();
+}
+
+fn enumeration(name: &str) -> TypeDecl {
+    declaration(
+        name,
+        TypeKind::Enumeration {
+            variants: vec![EnumVariant {
+                wire_value: "x".to_owned(),
+                documentation: None,
+            }],
+        },
+    )
+}
+
+fn alias(name: &str) -> TypeDecl {
+    declaration(
+        name,
+        TypeKind::Alias(TypeRef::primitive(PrimitiveKind::String)),
+    )
+}
+
+fn list(name: &str) -> TypeDecl {
+    declaration(
+        name,
+        TypeKind::List {
+            item_type: TypeRef::primitive(PrimitiveKind::String),
+            cardinality: Cardinality {
+                min_occurs: 0,
+                max_occurs: None,
+            },
+        },
+    )
+}
+
+fn string(name: &str) -> TypeDecl {
+    declaration(name, TypeKind::Primitive(PrimitiveKind::String))
+}
+
+fn restricts_primitive(mut declaration: TypeDecl, base: PrimitiveKind) -> TypeDecl {
+    declaration.base_type = Some(TypeRef::primitive(base));
+    declaration
+}
+
+fn permutations(types: &[TypeDecl]) -> Vec<Vec<TypeDecl>> {
+    if types.is_empty() {
+        return vec![Vec::new()];
+    }
+    (0..types.len())
+        .flat_map(|first| {
+            let mut rest = types.to_vec();
+            let head = rest.remove(first);
+            permutations(&rest).into_iter().map(move |mut order| {
+                order.insert(0, head.clone());
+                order
+            })
+        })
+        .collect()
+}
+
+/// The report, including witnesses and dependencies, ignores declaration order.
+fn assert_order_independent(original: &SchemaIr, world: GenerationWorld) {
+    let report = analyze(original, world);
+    for order in permutations(&original.types) {
+        let permuted = schema(order);
+        let other = analyze(&permuted, world);
+        assert_eq!(other, report);
+        for declaration in &original.types {
+            let name = &declaration.name;
+            assert_eq!(other.explain(name), report.explain(name));
+            assert_eq!(
+                other.dependency_closure(name),
+                report.dependency_closure(name)
+            );
+        }
+    }
+}
+
+fn closure(report: &ValueInhabitanceReport<'_>, name: &str) -> Vec<String> {
+    report
+        .dependency_closure(&qname(name))
+        .expect("declared")
+        .into_iter()
+        .map(|n| n.local_name.clone())
+        .collect()
+}
+
+/// Validation accepts a `base_type` cycle between these kinds. It is never a
+/// value dependency and never justifies a witness.
+#[test]
+fn unvalidated_restriction_cycles_are_indeterminate() {
+    for (make, reason) in [
+        (
+            enumeration as fn(&str) -> TypeDecl,
+            "unsupported enumeration base restriction",
+        ),
+        (alias, "alias declaration"),
+        (list, "list declaration"),
+    ] {
+        for (cycle, members) in [
+            (vec![extends(make("A"), "A")], vec!["A"]),
+            (
+                vec![extends(make("A"), "B"), extends(make("B"), "A")],
+                vec!["A", "B"],
+            ),
+        ] {
+            let mut types = cycle;
+            types.push(record("Holder", vec![field("value", "A", ONE)]));
+            let original = schema(types);
+            for world in [Closed, Open] {
+                let report = analyze(&original, world);
+                for name in members.iter().chain([&"Holder"]) {
+                    assert_eq!(outcome(&report, name), Unknown, "{name}: {reason}");
+                    let result = report.get(&qname(name)).unwrap();
+                    assert_eq!(result.witness_height, None);
+                    assert!(result.witness.is_empty());
+                }
+                for name in &members {
+                    assert_eq!(
+                        explain(&report, name),
+                        format!("indeterminate at {name}: {reason}")
+                    );
+                    assert_eq!(closure(&report, name), members);
+                }
+                assert_eq!(
+                    explain(&report, "Holder"),
+                    format!("Holder.value -> indeterminate at A: {reason}")
+                );
+                let mut everything = members.clone();
+                everything.push("Holder");
+                assert_eq!(closure(&report, "Holder"), everything);
+                assert!(report.components.is_empty());
+                assert!(report.structural_dependencies.is_empty());
+                assert_eq!(edges(&report.dependencies), ["Holder.value->A"]);
+                assert_order_independent(&original, world);
+            }
+        }
+    }
+}
+
+/// Acyclic bases the analysis cannot check against the variants.
+#[test]
+fn enumerations_with_unsupported_bases_are_indeterminate() {
+    let original = schema(vec![
+        string("Code"),
+        extends(enumeration("OfCode"), "Code"),
+        enumeration("Plain"),
+        extends(enumeration("OfPlain"), "Plain"),
+        restricts_primitive(enumeration("OfBoolean"), PrimitiveKind::Boolean),
+    ]);
+    for world in [Closed, Open] {
+        let report = analyze(&original, world);
+        assert_outcomes(
+            &report,
+            &[
+                ("Code", Finite),
+                ("Plain", Finite),
+                ("OfCode", Unknown),
+                ("OfPlain", Unknown),
+                ("OfBoolean", Unknown),
+            ],
+        );
+        for name in ["OfCode", "OfPlain", "OfBoolean"] {
+            assert_eq!(
+                explain(&report, name),
+                format!("indeterminate at {name}: unsupported enumeration base restriction")
+            );
+        }
+        assert_eq!(closure(&report, "OfCode"), ["Code", "OfCode"]);
+        assert_eq!(closure(&report, "OfPlain"), ["OfPlain", "Plain"]);
+        assert_eq!(closure(&report, "OfBoolean"), ["OfBoolean"]);
+        assert!(report.dependencies.is_empty());
+        assert_order_independent(&original, world);
+    }
+}
+
+#[test]
+fn supported_enumerations_keep_their_finite_witness() {
+    let mut constrained = enumeration("Constrained");
+    constrained.constraints.min_length = Some(1);
+    let original = schema(vec![
+        enumeration("Standalone"),
+        // The form the XSD frontend records.
+        restricts_primitive(enumeration("Normalized"), PrimitiveKind::String),
+        record(
+            "Holder",
+            vec![
+                field("a", "Standalone", ONE),
+                field("b", "Normalized", SOME),
+            ],
+        ),
+        constrained,
+    ]);
+    for world in [Closed, Open] {
+        let report = analyze(&original, world);
+        assert_outcomes(
+            &report,
+            &[
+                ("Standalone", Finite),
+                ("Normalized", Finite),
+                ("Holder", Finite),
+                ("Constrained", Unknown),
+            ],
+        );
+        for name in ["Standalone", "Normalized"] {
+            let result = report.get(&qname(name)).unwrap();
+            assert_eq!(result.witness_height, Some(1));
+            assert!(report.explain(&qname(name)).is_none());
+            assert_eq!(closure(&report, name), [name]);
+        }
+        assert_eq!(
+            report.get(&qname("Holder")).unwrap().witness_height,
+            Some(2)
+        );
+        assert_eq!(
+            explain(&report, "Constrained"),
+            "indeterminate at Constrained: unsupported declaration constraints"
+        );
+        assert_order_independent(&original, world);
+    }
+}
+
+#[test]
+fn primitive_restriction_cycles_are_rejected() {
+    for (cycle, names) in [
+        (vec![extends(string("A"), "A")], vec!["A", "A"]),
+        (
+            vec![extends(string("A"), "B"), extends(string("B"), "A")],
+            vec!["A", "B", "A"],
+        ),
+    ] {
+        let mut types = cycle;
+        types.push(record("Holder", vec![field("value", "A", ONE)]));
+        let expected =
+            ValueInhabitanceError::InvalidSchema(ValidationError::NamedRestrictionCycle {
+                names: names.into_iter().map(qname).collect(),
+            });
+        for order in permutations(&types) {
+            let permuted = schema(order);
+            for world in [Closed, Open] {
+                assert_eq!(
+                    analyze_value_inhabitance(&permuted, world).unwrap_err(),
+                    expected
+                );
+            }
+        }
+    }
+}
+
+/// Bounded control for chains whose cost is ancestry traversal although they
+/// have no members and no value dependencies. The depth is small because that
+/// cost is quadratic; the report example records timings and memory.
+#[test]
+fn memberless_inheritance_and_restriction_chains_are_classified() {
+    const COUNT: usize = 500;
+    let chain_of = |make: fn(&str) -> TypeDecl| {
+        schema(
+            (0..COUNT)
+                .map(|i| {
+                    let level = make(&format!("T{i:06}"));
+                    if i == 0 {
+                        level
+                    } else {
+                        extends(level, &format!("T{:06}", i - 1))
+                    }
+                })
+                .collect(),
+        )
+    };
+    for (original, structural) in [
+        (chain_of(|name| record(name, Vec::new())), COUNT - 1),
+        (chain_of(string), 0),
+    ] {
+        for world in [Closed, Open] {
+            let report = analyze(&original, world);
+            assert!(report.types.iter().all(|t| t.outcome == Finite));
+            assert!(report.dependencies.is_empty());
+            assert!(report.components.is_empty());
+            assert_eq!(report.structural_dependencies.len(), structural);
+            let leaf = qname(&format!("T{:06}", COUNT - 1));
+            assert_eq!(report.dependency_closure(&leaf).unwrap().len(), COUNT);
+        }
+    }
 }

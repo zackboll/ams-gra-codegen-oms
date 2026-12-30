@@ -145,6 +145,8 @@ pub enum UnsupportedReason {
     PrimitiveConstraints,
     /// Constraints on a structural or enumeration declaration or its ancestry.
     DeclarationConstraints,
+    /// An enumeration restricting something other than the built-in `string`.
+    EnumerationBase,
     /// Local constraints on a mandatory member of a named type.
     MemberConstraints,
     /// Nil semantics are not modelled.
@@ -165,6 +167,7 @@ impl fmt::Display for UnsupportedReason {
         match self {
             Self::PrimitiveConstraints => f.write_str("unsupported scalar constraints"),
             Self::DeclarationConstraints => f.write_str("unsupported declaration constraints"),
+            Self::EnumerationBase => f.write_str("unsupported enumeration base restriction"),
             Self::MemberConstraints => f.write_str("unsupported member constraints"),
             Self::NillableMember => f.write_str("nillable member"),
             Self::ProhibitedAlternative => f.write_str("maxOccurs=0 choice alternative"),
@@ -427,6 +430,16 @@ fn scalar_inhabited(kind: PrimitiveKind, constraints: &ConstraintSet, named: boo
         }
         P::Boolean | P::Decimal => false,
     }
+}
+
+/// Whether the variants are justified by the declared base: no base, or the
+/// built-in `string` the frontend records. Validation accepts any other base, so
+/// a named one may be cyclic, of another kind or admit none of the variants.
+fn enumeration_base_supported(declaration: &TypeDecl) -> bool {
+    matches!(
+        declaration.base_type.as_ref().map(|base| &base.target),
+        None | Some(TypeRefTarget::Primitive(PrimitiveKind::String))
+    )
 }
 
 fn member_requirement<'a>(
@@ -1074,12 +1087,15 @@ impl<'a> Builder<'_, 'a> {
                     Node::unsupported(UnsupportedReason::PrimitiveConstraints)
                 }
             }
-            // Validated enumerations have at least one variant.
+            // Validated enumerations have at least one variant, but validation
+            // does not check what an enumeration restricts.
             TypeKind::Enumeration { .. } => {
-                if declaration.constraints == ConstraintSet::default() {
-                    Node::leaf()
-                } else {
+                if declaration.constraints != ConstraintSet::default() {
                     Node::unsupported(UnsupportedReason::DeclarationConstraints)
+                } else if !enumeration_base_supported(declaration) {
+                    Node::unsupported(UnsupportedReason::EnumerationBase)
+                } else {
+                    Node::leaf()
                 }
             }
             TypeKind::Alias(reference) => {
@@ -1172,10 +1188,14 @@ fn witness<'a>(
 
 /// Analyse value dependencies and finite inhabitance of every declaration.
 ///
-/// Time and memory are `O((V + E) log V)`, where `E` counts effective members
-/// plus abstract alternatives. Inherited members are counted once per
-/// inheriting declaration, so `E` is quadratic in the depth of one inheritance
-/// chain. No part of the analysis recurses over the graph.
+/// No part of the analysis recurses over the graph. Its cost is **not** bounded
+/// by the size of the report: validation walks the whole named restriction
+/// chain above every primitive declaration, and projection and descendant
+/// collection walk the whole base chain of every concrete Record and Choice. A
+/// single chain of depth `D` therefore takes time quadratic in `D` even when it
+/// has no members and no value dependencies. Effective members are counted once
+/// per inheriting declaration, so retained storage can be quadratic too. The
+/// per-phase bounds are in `docs/task-cpp-oms-018-finite-inhabitance.md`.
 ///
 /// # Errors
 ///

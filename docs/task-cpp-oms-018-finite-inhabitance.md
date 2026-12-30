@@ -90,19 +90,26 @@ What stays undecided:
 | Mandatory nillable member | a finite non-nil target is a witness; otherwise unknown, because nil is not modelled |
 | `maxOccurs=0` Choice alternative | unknown |
 | Alias and List declarations | unknown; their references stay in the graph |
+| Enumeration with a base other than the built-in `string` | unknown; validation does not check the base, so the variants are not shown to be values |
 | Shapes the structural projection refuses (mixed compositors, inherited name collision) | unknown; references come from the lossless ancestry |
 | Unresolved reference, Record or Choice inheritance cycle, restriction cycle between primitive simple types, any other IR that validation rejects | error, no classification |
 
 IR validation does **not** reject a `base_type` cycle between enumeration,
-alias or list declarations. Only hand-built IR can hold one: the XSD frontend
-gives an enumeration a built-in base, produces no alias or list declarations
-and rejects named restriction cycles. Such a `base_type` is not a value
-dependency, so these cycles are classified like any other declaration of that
-kind (an unconstrained enumeration is finite, alias and list are
-indeterminate) and `dependency_closure` terminates. The IR test
-`rejects_named_simple_restriction_cycle_deterministically` covers the rejected
-primitive case. The other three kinds were checked with an uncommitted
-two-declaration probe in both worlds and have no committed regression test.
+alias or list declarations, and does not check what an enumeration restricts.
+The analysis therefore accepts an enumeration only with no base, or with the
+built-in `string` base that the XSD frontend records. Any other base is
+indeterminate, including an acyclic one. Alias and list declarations are always
+indeterminate. A restriction `base_type` is never a value dependency, and
+`dependency_closure` terminates on every such cycle.
+[`value_inhabitance.rs`](../crates/codegen-core/tests/value_inhabitance.rs)
+covers self and mutual cycles of all three kinds, unsupported enumeration
+bases, supported controls and primitive cycle rejection, in both worlds and
+every declaration order. `tests/fixtures/cpp-oms-018/enumeration.xsd` covers
+the frontend form.
+
+A primitive declaration whose `base_type` is a built-in of another kind also
+passes validation. Its kind and constraints define the domain, which is how the
+backends read it, so this is unchanged.
 
 The frontend rejects the XSD forms it cannot normalize, including ambiguous or
 unknown constructs, before analysis. Those are errors, not outcomes.
@@ -125,11 +132,40 @@ value edges plus every `direct_named_dependencies` reference, including base
 ancestry, without expanding a base as a value. It is a superset of
 declaration-level selection.
 
-With `V` declarations and `E` effective members plus abstract alternatives,
-time and memory are `O((V + E) log V)` (the logarithm is from ordered maps).
-Inherited members are counted once per inheriting declaration, so `E` grows
-quadratically with the depth of a single inheritance chain. Nothing recurses
-over the graph.
+Nothing recurses over the graph.
+
+## Complexity
+
+Cost is not bounded by the size of the report. Name comparisons are counted as
+constant time.
+
+| Symbol | Meaning |
+| --- | --- |
+| `V` | type declarations |
+| `S` | size of the whole IR: namespaces, messages, declarations, local members, enumeration variants and constraint facets |
+| `H` | sum over concrete Records and Choices of the levels in each base chain; `O(V^2)` |
+| `R` | sum over primitive declarations of the levels in each named restriction chain; `O(V^2)` |
+| `A` | abstract alternatives: pairs of an abstract Record or Choice and a concrete transitive descendant; `A <= H` |
+| `E` | equation operands: effective members of concrete Records and Choices (an inherited member counts once per inheriting declaration) plus `A` |
+| `N` | value dependencies: operands with a named target, plus alias and list references; `N <= E + V` |
+
+| Phase | Time | Retained in the report |
+| --- | --- | --- |
+| Input validation (`SchemaIr::validate`) | `O((S + R) log S)` | nothing |
+| Structural ancestry projection | `O((H + E) log S)` | member operands, within `E` |
+| Abstract-descendant collection | `O(H log V)` | `A` operands |
+| Fixed-point evaluation (both) | `O(V + E)` | `O(V)` |
+| SCC discovery and component assembly | `O((V + N) log V)` | `O(V + N)` |
+| Index, dependencies and witnesses | `O((V + E) log V)` | `O(V + E)` |
+
+In total, time is `O((S + R + H + E) log S)` and retained storage is `O(V + E)`
+besides the borrowed IR. A memberless inheritance chain has `E = 0` but
+quadratic `H`; a primitive restriction chain has no operands but quadratic `R`.
+An invalid schema also costs a second validation, of a sorted copy.
+
+Diagnostics are built on demand. `explain` follows one chain of at most `V`
+declarations and reads the operands of the declarations on it. One
+`dependency_closure` query is `O((S + N) log S)`.
 
 ## Determinism and provenance
 
@@ -202,6 +238,14 @@ a C++ result:
   `AnyMatch` and `AllMatch` members and abstract alternatives form a cycle on
   their own. Vector storage cannot break it; it needs boxed payloads
   (CPP-OMS-017 step 4).
+
+The revised proposed sequence is:
+
+1. Feasibility of a vector-backed recursive layout, including closed abstract
+   sums and Choices. It can unblock at most 9 of the 40 cyclic messages.
+2. A separate design for boxed-payload ownership and lifetime, which the other
+   31 need.
+3. Recursive model generation, then codec work.
 
 Still required before any generation:
 

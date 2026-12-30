@@ -80,6 +80,21 @@ const ROWS: &[Row] = &[
         &[("Holder", F), ("Leaf", F)],
         &[],
     ),
+    // Frontend-normalized enumerations keep their witness.
+    row(
+        "cpp-oms-018/enumeration.xsd",
+        Closed,
+        "",
+        &[("Color", F), ("Painted", F)],
+        &[],
+    ),
+    row(
+        "cpp-oms-018/enumeration.xsd",
+        Open,
+        "",
+        &[("Color", F), ("Painted", F)],
+        &[],
+    ),
     row(
         "cpp-oms-017/optional.xsd",
         Closed,

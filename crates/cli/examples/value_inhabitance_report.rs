@@ -4,8 +4,12 @@
 //!
 //! ```text
 //! value_inhabitance_report schema ROOT.xsd closed-schema|open-extensions
-//! value_inhabitance_report scale chain|ring|required-ring|self-loops|dense|inherit COUNT
+//! value_inhabitance_report scale SHAPE COUNT
 //! ```
+//!
+//! `SHAPE` is `chain`, `ring`, `required-ring`, `self-loops`, `dense`,
+//! `inherit`, `empty-inherit` or `restriction`. `validation_ms` times a separate
+//! `SchemaIr::validate` call; `analysis_ms` includes validation again.
 
 use ams_gra_oms_codegen_core::{
     GenerationWorld, Inhabitance, OccurrenceClass, RecursiveComponent, ValueInhabitanceReport,
@@ -263,13 +267,20 @@ fn synthetic(shape: &str, count: usize) -> SchemaIr {
                 // A single inheritance chain, one scalar member per level, so
                 // effective members grow quadratically.
                 "inherit" => vec![field(&format!("m{i}"), None, 1, Some(1))],
+                // Single chains with no members and no value dependencies.
+                "empty-inherit" | "restriction" => Vec::new(),
                 other => panic!("unknown shape {other}"),
             };
+            let chained = matches!(shape, "inherit" | "empty-inherit" | "restriction");
             TypeDecl {
                 name: name(i),
                 is_abstract: false,
-                base_type: (shape == "inherit" && i > 0).then(|| TypeRef::named(name(i - 1))),
-                kind: TypeKind::Record { fields },
+                base_type: (chained && i > 0).then(|| TypeRef::named(name(i - 1))),
+                kind: if shape == "restriction" {
+                    TypeKind::Primitive(PrimitiveKind::SignedInteger)
+                } else {
+                    TypeKind::Record { fields }
+                },
                 constraints: ConstraintSet::default(),
                 documentation: None,
                 source: source(),
@@ -317,15 +328,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let schema = synthetic(shape, count.parse()?);
             let built_rss = peak_rss_kib();
             let start = Instant::now();
+            schema.validate()?;
+            let validation = start.elapsed();
+            let start = Instant::now();
             let report = analyze_value_inhabitance(&schema, GenerationWorld::ClosedSchemaSet)?;
             let elapsed = start.elapsed();
             println!(
-                "shape={shape} types={} dependencies={} components={} {} analysis_ms={} \
+                "shape={shape} types={} dependencies={} components={} {} validation_ms={} analysis_ms={} \
                  ir_peak_rss_kib={built_rss} peak_rss_kib={}",
                 report.types.len(),
                 report.dependencies.len(),
                 report.components.len(),
                 count_outcomes(report.types.iter().map(|t| &t.outcome)),
+                validation.as_millis(),
                 elapsed.as_millis(),
                 peak_rss_kib()
             );
