@@ -9,6 +9,8 @@ on:
       - 'crates/backend-ada/**'
       - 'crates/codegen-core/src/service_codec.rs'
       - 'scripts/check-ada-oms-codec-001.py'
+      - 'scripts/ada_oms_codec_001_setup.py'
+      - 'scripts/run-ada-oms-codec-001.sh'
       - 'scripts/task096/setup.py'
       - 'scripts/task097/conformance.py'
       - 'scripts/task097/generated.py'
@@ -42,6 +44,7 @@ jobs:
             machine: aarch64
             alire: aarch64
             sha256: d76c93ad3dc631826144e10bdabc6b3bf98783805bebfd5e4a0e852dd524d812
+    name: GNAT 16 (${{ matrix.machine }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     steps:
@@ -72,6 +75,14 @@ jobs:
           set -euo pipefail
           cargo build --locked -p ams-gra-codegen-oms
           bash scripts/run-ada-oms-codec-001.sh 16 "$RUNNER_TEMP/ada" target/debug/ams-gra-codegen-oms
+      - name: Show the failing step's own diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          find '${{ runner.temp }}/ada' -name '*.exit' -newermt '2000-01-01' -exec grep -LFx 0 {} + 2>/dev/null | while read -r f; do
+            echo "== $f"; tail -n 40 "${f%.exit}.stderr" "${f%.exit}.stdout" 2>/dev/null || true
+          done
+          find '${{ runner.temp }}/ada' -name '*.log' -path '*float32*' -exec tail -n 15 {} + 2>/dev/null | tail -n 80 || true
 
   # Debian 13's GNAT 14.2.0. The digest is the multi-architecture trixie index;
   # the one ci.yml pins is an amd64-only manifest.
@@ -88,6 +99,7 @@ jobs:
             machine: aarch64
             alire: aarch64
             sha256: d76c93ad3dc631826144e10bdabc6b3bf98783805bebfd5e4a0e852dd524d812
+    name: GNAT 14 (${{ matrix.machine }})
     runs-on: ${{ matrix.runner }}
     container:
       image: debian@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
@@ -117,3 +129,11 @@ jobs:
           set -euo pipefail
           cargo build --locked -p ams-gra-codegen-oms
           bash scripts/run-ada-oms-codec-001.sh 14 /tmp/ada target/debug/ams-gra-codegen-oms
+      - name: Show the failing step's own diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          find '/tmp/ada' -name '*.exit' -newermt '2000-01-01' -exec grep -LFx 0 {} + 2>/dev/null | while read -r f; do
+            echo "== $f"; tail -n 40 "${f%.exit}.stderr" "${f%.exit}.stdout" 2>/dev/null || true
+          done
+          find '/tmp/ada' -name '*.log' -path '*float32*' -exec tail -n 15 {} + 2>/dev/null | tail -n 80 || true

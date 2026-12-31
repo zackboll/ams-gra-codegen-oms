@@ -16,7 +16,7 @@ generator="$(realpath "$3")"
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export PYTHONDONTWRITEBYTECODE=1
 runtime=cpp17-charconv-v1
-python3 scripts/task096/setup.py --scratch "$scratch/setup" --compiler "$compiler"
+python3 scripts/ada_oms_codec_001_setup.py "$scratch/tools" --scratch "$scratch/setup" --compiler "$compiler"
 python3 -I tests/cpp-codec/float64_oracle.py corpus "$scratch/corpus"
 common=(--setup "$scratch/setup" --generator "$generator")
 python3 scripts/check-ada-oms-codec-001.py float32 --scratch "$scratch/float32" "${common[@]}"
