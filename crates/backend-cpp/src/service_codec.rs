@@ -61,9 +61,24 @@ pub const SERVICE_CODEC_FILE: &str = CPP_SERVICE_CODEC_FILE;
 /// `namespace service_codec { namespace detail {`.
 const RUNTIME: &str = include_str!("codec_runtime.hpp");
 
-/// Floating helpers are emitted only for widths used by this closure. The
-/// shared decimal magnitude helper and charconv guard are emitted once.
+/// Floating helpers are emitted only for widths used by this closure.
 const FLOAT_RUNTIME: &str = include_str!("codec_float.hpp");
+
+/// The numerical conversions themselves, emitted once before the helpers. This
+/// is the same file the Ada `cpp17-charconv-v1` runtime compiles; it lives with
+/// the Ada support sources because those are distributed as one directory.
+const FLOAT_CORE: &str =
+    include_str!("../../../ada/oms-json-support/cpp17/ams_gra_oms_charconv.hpp");
+
+/// The part of [`FLOAT_CORE`] that belongs inside a generated header, without
+/// its include guard, includes and namespace.
+fn float_core() -> &'static str {
+    FLOAT_CORE
+        .split_once("// BEGIN SHARED CORE\n")
+        .and_then(|(_, rest)| rest.split_once("// END SHARED CORE\n"))
+        .expect("shared conversion core markers")
+        .0
+}
 
 /// `"$type"` helpers, emitted only when the closure has an abstract value, so
 /// every other codec header is unchanged.
@@ -143,11 +158,8 @@ pub fn generate_service_codec(
             &format!("#include \"{}\"", cpp_model_header_name(schema)?),
         );
     if float32 || float64 {
-        let (common, scalar) = FLOAT_RUNTIME
-            .split_once("@SCALAR@\n")
-            .expect("floating runtime sections");
-        let (header, common) = common
-            .split_once("@COMMON@\n")
+        let (header, scalar) = FLOAT_RUNTIME
+            .split_once("@CORE@\n")
             .expect("floating runtime sections");
         output.push('\n');
         let first = if float64 {
@@ -156,7 +168,8 @@ pub fn generate_service_codec(
             FloatWidth::F32
         };
         output.push_str(&first.runtime(header));
-        output.push_str(common);
+        output.push_str(float_core());
+        output.push('\n');
         output.push_str(&first.runtime(scalar));
         if float32 && float64 {
             output.push_str("\n// Float32 uses the same wire rules, directly at binary32 width.\n");
@@ -274,35 +287,26 @@ impl FloatWidth {
     }
 
     fn runtime(self, template: &str) -> String {
-        let (bits, digits, tag, zero, longest, example, note) = match self {
+        let (bits, tag, zero, note) = match self {
             Self::F32 => (
                 "32",
-                "24",
                 "010",
                 "0.0f",
-                "15",
-                "-1.17549435e-38",
                 "the\n// original JSON lexeme is converted directly to float, not via double.",
             ),
             Self::F64 => (
                 "64",
-                "53",
                 "004",
                 "0.0",
-                "24",
-                "-2.2250738585072014e-308",
                 "a\n// Float64-free codec is byte-identical to CPP-OMS-002.",
             ),
         };
         template
             .replace("@BITS@", bits)
-            .replace("@DIGITS@", digits)
             .replace("@TAG@", tag)
             .replace("@TYPE@", self.scalar())
             .replace("@FN@", self.suffix())
             .replace("@ZERO@", zero)
-            .replace("@LONGEST@", longest)
-            .replace("@EXAMPLE@", example)
             .replace("@NOTE@", note)
     }
 }
@@ -1027,5 +1031,27 @@ impl Renderer<'_> {
         )
         .expect("infallible");
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{FLOAT_CORE, FLOAT_INCLUDES, FLOAT_RUNTIME, float_core};
+
+    /// The conversions have one source: the template only calls the core, and
+    /// the core needs no header that generated codecs do not include.
+    #[test]
+    fn floating_conversions_have_one_source() {
+        let core = float_core();
+        for name in ["std::from_chars(first", "std::to_chars(buffer"] {
+            assert_eq!(FLOAT_CORE.matches(name).count(), 1, "{name}");
+            assert_eq!(core.matches(name).count(), 1, "{name}");
+            assert!(!FLOAT_RUNTIME.contains(name), "{name}");
+        }
+        assert!(!core.contains("#include"));
+        assert!(!core.contains("namespace"));
+        for include in FLOAT_INCLUDES.lines() {
+            assert!(FLOAT_CORE.contains(include), "{include}");
+        }
     }
 }

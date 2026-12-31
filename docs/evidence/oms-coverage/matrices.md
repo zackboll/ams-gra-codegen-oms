@@ -7,62 +7,62 @@ Offline validation checks archive consistency; it does not re-enumerate XSDs or 
 ### UCI 2.5 — ClosedSchemaSet
 
 
-| Capability | Ada (portable) | Rust | C++ | Python |
+| Capability | Ada (portable, pure Ada) | Rust | C++ | Python |
 |---|---|---|---|---|
 | Model | 676/722 (93.63%) | 676/722 (93.63%) | 676/722 (93.63%) | 355/722 (49.17%) |
 | Typed API | 676/722 (93.63%) | 676/722 (93.63%) | 676/722 (93.63%) | 355/722 (49.17%) |
 | JSON codec | 290/722 (40.17%) | 676/722 (93.63%) | 643/722 (89.06%) | 355/722 (49.17%) |
 
-| Ada opt-in codec runtime | READY |
-|---|---|
-| `linux-x86_64-glibc-2.41` | 290/722 (40.17%) |
-| `linux-x86_64-glibc-2.41-lossless-v1` | 409/722 (56.65%) |
+| Ada opt-in codec runtime | Numerical conversion | READY |
+|---|---|---|
+| `linux-x86_64-glibc-2.41` | C, exactly glibc 2.41 on x86-64 | 290/722 (40.17%) |
+| `linux-x86_64-glibc-2.41-lossless-v1` | C, exactly glibc 2.41 on x86-64 | 409/722 (56.65%) |
 
 ### UCI 2.5 — OpenExtensions
 
 
-| Capability | Ada (portable) | Rust | C++ | Python |
+| Capability | Ada (portable, pure Ada) | Rust | C++ | Python |
 |---|---|---|---|---|
 | Model | 571/722 (79.09%) | 571/722 (79.09%) | 571/722 (79.09%) | 354/722 (49.03%) |
 | Typed API | 571/722 (79.09%) | 571/722 (79.09%) | 571/722 (79.09%) | 354/722 (49.03%) |
 | JSON codec | 290/722 (40.17%) | 571/722 (79.09%) | 571/722 (79.09%) | 354/722 (49.03%) |
 
-| Ada opt-in codec runtime | READY |
-|---|---|
-| `linux-x86_64-glibc-2.41` | 290/722 (40.17%) |
-| `linux-x86_64-glibc-2.41-lossless-v1` | 409/722 (56.65%) |
+| Ada opt-in codec runtime | Numerical conversion | READY |
+|---|---|---|
+| `linux-x86_64-glibc-2.41` | C, exactly glibc 2.41 on x86-64 | 290/722 (40.17%) |
+| `linux-x86_64-glibc-2.41-lossless-v1` | C, exactly glibc 2.41 on x86-64 | 409/722 (56.65%) |
 
 ### UCI 2.6 — ClosedSchemaSet
 
 
-| Capability | Ada (portable) | Rust | C++ | Python |
+| Capability | Ada (portable, pure Ada) | Rust | C++ | Python |
 |---|---|---|---|---|
 | Model | 679/725 (93.66%) | 679/725 (93.66%) | 679/725 (93.66%) | 355/725 (48.97%) |
 | Typed API | 679/725 (93.66%) | 679/725 (93.66%) | 679/725 (93.66%) | 355/725 (48.97%) |
 | JSON codec | 288/725 (39.72%) | 679/725 (93.66%) | 646/725 (89.10%) | 355/725 (48.97%) |
 
-| Ada opt-in codec runtime | READY |
-|---|---|
-| `linux-x86_64-glibc-2.41` | 288/725 (39.72%) |
-| `linux-x86_64-glibc-2.41-lossless-v1` | 409/725 (56.41%) |
+| Ada opt-in codec runtime | Numerical conversion | READY |
+|---|---|---|
+| `linux-x86_64-glibc-2.41` | C, exactly glibc 2.41 on x86-64 | 288/725 (39.72%) |
+| `linux-x86_64-glibc-2.41-lossless-v1` | C, exactly glibc 2.41 on x86-64 | 409/725 (56.41%) |
 
 ### UCI 2.6 — OpenExtensions
 
 
-| Capability | Ada (portable) | Rust | C++ | Python |
+| Capability | Ada (portable, pure Ada) | Rust | C++ | Python |
 |---|---|---|---|---|
 | Model | 574/725 (79.17%) | 574/725 (79.17%) | 574/725 (79.17%) | 354/725 (48.83%) |
 | Typed API | 574/725 (79.17%) | 574/725 (79.17%) | 574/725 (79.17%) | 354/725 (48.83%) |
 | JSON codec | 288/725 (39.72%) | 574/725 (79.17%) | 574/725 (79.17%) | 354/725 (48.83%) |
 
-| Ada opt-in codec runtime | READY |
-|---|---|
-| `linux-x86_64-glibc-2.41` | 288/725 (39.72%) |
-| `linux-x86_64-glibc-2.41-lossless-v1` | 409/725 (56.41%) |
+| Ada opt-in codec runtime | Numerical conversion | READY |
+|---|---|---|
+| `linux-x86_64-glibc-2.41` | C, exactly glibc 2.41 on x86-64 | 288/725 (39.72%) |
+| `linux-x86_64-glibc-2.41-lossless-v1` | C, exactly glibc 2.41 on x86-64 | 409/725 (56.41%) |
 
 ## Four-language parity
 
-Ada participates with portable codecs only. Each row totals its release denominator.
+Ada participates with portable (pure Ada) codecs only. Each row totals its release denominator.
 
 | Release | World | Capability | All four | Exactly three | Exactly two | Exactly one | None | Exact readiness masks (counts) |
 |---|---|---|---|---|---|---|---|---|

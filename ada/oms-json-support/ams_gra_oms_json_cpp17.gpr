@@ -1,0 +1,33 @@
+with "ams_gra_oms_json";
+
+--  Support for codecs generated with --ada-codec-runtime cpp17-charconv-v1.
+--  Do not combine with ams_gra_oms_json_float32 or ams_gra_oms_json_lossless:
+--  all three provide the AMS_GRA_OMS_JSON_Float* units.
+project AMS_GRA_OMS_JSON_Cpp17 is
+   type Cxx_Type is ("default", "clang");
+   Cxx : Cxx_Type := external ("AMS_GRA_OMS_CXX", "default");
+
+   for Languages use ("Ada", "C++");
+   --  The specs, the ingress and the emitter are the existing files. Only the
+   --  two glibc-specific bodies, and their C code, are replaced.
+   for Source_Dirs use ("cpp17", "float32", "lossless");
+   for Excluded_Source_Files use
+     ("ams_gra_float32.c", "ams_gra_float64.c",
+      "ams_gra_oms_json_float32.adb", "ams_gra_oms_json_float64.adb",
+      "ams_gra_oms_json_occurrences.ads", "ams_gra_oms_json_occurrences.adb");
+   for Object_Dir use "obj-cpp17";
+
+   package Naming is
+      for Body ("AMS_GRA_OMS_JSON_Float32") use "ams_gra_oms_json_float32__cpp17.adb";
+      for Body ("AMS_GRA_OMS_JSON_Float64") use "ams_gra_oms_json_float64__cpp17.adb";
+   end Naming;
+
+   package Compiler is
+      case Cxx is
+         when "clang"   => for Driver ("C++") use "clang++";
+         when "default" => null;
+      end case;
+      for Default_Switches ("Ada") use ("-gnat2022", "-gnato", "-O0");
+      for Default_Switches ("C++") use ("-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror");
+   end Compiler;
+end AMS_GRA_OMS_JSON_Cpp17;

@@ -1,0 +1,119 @@
+name: Ada C++17 codec runtime
+
+# ADA-OMS-CODEC-001: native execution of the cpp17-charconv-v1 profile on both
+# supported architectures. Nothing here is emulated. Synthetic fixtures only.
+on:
+  pull_request:
+    paths:
+      - 'ada/oms-json-support/**'
+      - 'crates/backend-ada/**'
+      - 'crates/codegen-core/src/service_codec.rs'
+      - 'scripts/check-ada-oms-codec-001.py'
+      - 'scripts/task096/setup.py'
+      - 'scripts/task097/conformance.py'
+      - 'scripts/task097/generated.py'
+      - 'tests/ada-cpp17-codec/**'
+      - '.github/workflows/ada-cpp17-codec.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ada-cpp17-codec-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  # GNAT 16.1.0 and the runner's own glibc (2.39 on Ubuntu 24.04), which the
+  # glibc-2.41 profiles refuse.
+  gnat-16:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            machine: x86_64
+            alire: x86_64
+            sha256: 09c66bcd8c35dd4b97b72c3d9b76e44caa6964a2db35aba069f396f00f1f64c7
+          - runner: ubuntu-24.04-arm
+            machine: aarch64
+            alire: aarch64
+            sha256: d76c93ad3dc631826144e10bdabc6b3bf98783805bebfd5e4a0e852dd524d812
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - name: Install Clang, a comma-decimal locale and Alire 2.1.1
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = '${{ matrix.machine }}'
+          getconf GNU_LIBC_VERSION
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y clang g++ locales
+          sudo localedef -i de_DE -f UTF-8 de_DE.UTF-8
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/alire.zip" https://github.com/alire-project/alire/releases/download/v2.1.1/alr-2.1.1-bin-${{ matrix.alire }}-linux.zip
+          echo "${{ matrix.sha256 }}  $RUNNER_TEMP/alire.zip" | sha256sum --check --strict
+          unzip -q "$RUNNER_TEMP/alire.zip" -d "$RUNNER_TEMP/alire"
+          echo "$RUNNER_TEMP/alire/bin" >> "$GITHUB_PATH"
+      - name: C++ bridge with GCC and Clang, and mutation controls
+        run: |
+          set -euo pipefail
+          python3 scripts/check-ada-oms-codec-001.py bridge --scratch "$RUNNER_TEMP/bridge" --compilers g++ clang++ --sanitize --require-locale
+          python3 scripts/check-ada-oms-codec-001.py mutations --scratch "$RUNNER_TEMP/mutations"
+      - name: Generated Ada codecs with GNAT 16.1.0
+        run: |
+          set -euo pipefail
+          cargo build --locked -p ams-gra-codegen-oms
+          bash scripts/run-ada-oms-codec-001.sh 16 "$RUNNER_TEMP/ada" target/debug/ams-gra-codegen-oms
+
+  # Debian 13's GNAT 14.2.0. The digest is the multi-architecture trixie index;
+  # the one ci.yml pins is an amd64-only manifest.
+  gnat-14:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            machine: x86_64
+            alire: x86_64
+            sha256: 09c66bcd8c35dd4b97b72c3d9b76e44caa6964a2db35aba069f396f00f1f64c7
+          - runner: ubuntu-24.04-arm
+            machine: aarch64
+            alire: aarch64
+            sha256: d76c93ad3dc631826144e10bdabc6b3bf98783805bebfd5e4a0e852dd524d812
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: debian@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+    timeout-minutes: 120
+    steps:
+      - name: Install GNAT 14.2.0, a comma-decimal locale and Alire 2.1.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install --no-install-recommends -y ca-certificates curl unzip git python3 make gcc g++ gnat gnat-14 locales
+          test "$(uname -m)" = '${{ matrix.machine }}'
+          getconf GNU_LIBC_VERSION
+          localedef -i de_DE -f UTF-8 de_DE.UTF-8
+          curl --fail --location --retry 3 --output /tmp/alire.zip https://github.com/alire-project/alire/releases/download/v2.1.1/alr-2.1.1-bin-${{ matrix.alire }}-linux.zip
+          echo "${{ matrix.sha256 }}  /tmp/alire.zip" | sha256sum --check --strict
+          unzip -q /tmp/alire.zip -d /opt/alire
+          echo /opt/alire/bin >> "$GITHUB_PATH"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.95.0
+      - name: Generated Ada codecs with GNAT 14.2.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked -p ams-gra-codegen-oms
+          bash scripts/run-ada-oms-codec-001.sh 14 /tmp/ada target/debug/ams-gra-codegen-oms

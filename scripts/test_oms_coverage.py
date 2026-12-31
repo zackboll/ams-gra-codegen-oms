@@ -92,6 +92,26 @@ class InventoryTests(unittest.TestCase):
             d["evaluations"].sort(key=oms.key)
         self.reject(mutate, "duplicate")
 
+    def test_only_the_archived_baseline_may_omit_the_cpp_backed_profile(self):
+        def omit(d, commit):
+            rows = [r for r in d["evaluations"] if r["runtime"] != "cpp17-charconv-v1"]
+            d.update(oms.package([self.release], rows, dict(GENERATOR, commit=commit)),
+                     configurations=oms.configurations(oms.BASELINE_CONFIGS))
+            d["completeness"] = oms.completeness(len(rows), rows)
+        self.reject(lambda d: omit(d, GENERATOR["commit"]), "configuration")
+        data = deepcopy(self.data)
+        omit(data, oms.BASELINE_COMMIT)
+        oms.validate(data, [self.release])
+        self.reject(lambda d: d["generator"].update(commit=oms.BASELINE_COMMIT), "configuration")
+
+    def test_cpp_backed_ada_is_labelled_apart_from_portable_ada(self):
+        text = renderer.markdown(self.data, False, [])
+        self.assertIn("Ada (portable, pure Ada)", text)
+        self.assertIn("| `cpp17-charconv-v1` | C++17 `<charconv>` (libstdc++ 12+)", text)
+        page = renderer.html(self.data).decode()
+        self.assertIn('"cpp17-charconv-v1": "cpp17-charconv-v1 (C++-backed)"', page)
+        self.assertIn('portable: "portable (pure Ada)"', page)
+
     def test_publication_refuses_mutations_without_writing_any_output(self):
         def rust_row(data, status):
             return next(i for i, r in enumerate(data["evaluations"]) if r["world"] == "closed-schema"
@@ -333,7 +353,7 @@ class ProductionControls(unittest.TestCase):
         self.assertNotIn("<", payload)
         parsed = json.loads(payload)
         self.assertEqual(parsed["messages"], data["releases"][0]["messages"])
-        self.assertEqual(len(parsed["groups"]), 28)
+        self.assertEqual(len(parsed["groups"]), 30)
         self.assertTrue(all(len(group) == 3 for group in parsed["groups"].values()))
         self.assertNotIn('<script src=', page)
 

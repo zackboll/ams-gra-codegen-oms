@@ -352,6 +352,11 @@ class Routing(unittest.TestCase):
             with self.subTest(path=path):
                 self.assert_execution([path], list(smoke.BACKENDS))
 
+    def test_shared_float_core_runs_both_consumers(self):
+        self.assertTrue((smoke.ROOT / smoke.SHARED_FLOAT_CORE).is_file())
+        self.assert_execution([smoke.SHARED_FLOAT_CORE], ["ada", "cpp"])
+        self.assert_execution(["ada/oms-json-support/cpp17/ams_gra_oms_charconv_bridge.cpp"], ["ada"])
+
     def test_cpp_mixed_shared_and_unknown(self):
         self.assert_execution(["tests/cpp-codec/consumer.cpp", "crates/backend-python/src/lib.rs"],
                               ["python", "cpp"])
@@ -518,6 +523,8 @@ class Execution(unittest.TestCase):
                 self.assertIn("codec_runtime.py", joined)
             elif backend == "rust":
                 self.assertIn("rustc --edition=2024 main.rs", joined)
+            elif backend == "ada":
+                self.assertIn("scripts/check-ada-oms-codec-001.py bridge", joined)
             elif backend == "cpp":
                 self.assertIn("--language cpp", joined)
                 self.assertIn("--with-codec", joined)

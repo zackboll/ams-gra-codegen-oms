@@ -40,7 +40,10 @@ const el = id => document.getElementById(id);
 const data = JSON.parse(el("inventory").textContent);
 const groups = Object.keys(data.groups).map(k => k.split("|"));
 const labels = {ada: "Ada", rust: "Rust", cpp: "C++", python: "Python", model: "Model", api: "Typed API",
-  codec: "JSON codec", "closed-schema": "ClosedSchemaSet", "open-extensions": "OpenExtensions"};
+  codec: "JSON codec", portable: "portable (pure Ada)", "cpp17-charconv-v1": "cpp17-charconv-v1 (C++-backed)",
+  "linux-x86_64-glibc-2.41": "linux-x86_64-glibc-2.41 (C, glibc 2.41 only)",
+  "linux-x86_64-glibc-2.41-lossless-v1": "linux-x86_64-glibc-2.41-lossless-v1 (C, glibc 2.41 only)",
+  "closed-schema": "ClosedSchemaSet", "open-extensions": "OpenExtensions"};
 const config = ["release", "world", "language", "runtime", "capability"];
 const unique = values => [...new Set(values)];
 function options(id, values, all) {

@@ -15,6 +15,9 @@ import struct
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
+# --ada-codec-runtime value: support project file
+PROJECTS = {"linux-x86_64-glibc-2.41-lossless-v1": "ams_gra_oms_json_lossless",
+            "cpp17-charconv-v1": "ams_gra_oms_json_cpp17"}
 
 
 def main():
@@ -25,6 +28,7 @@ def main():
     source.add_argument("--setup", type=Path, help="fresh scripts/task096/setup.py provisioning (first smoke gate)")
     parser.add_argument("--namespace", choices=["oam", "qualified"], help="required with --setup")
     parser.add_argument("--generator", type=Path, required=True)
+    parser.add_argument("--runtime", choices=list(PROJECTS), default="linux-x86_64-glibc-2.41-lossless-v1")
     parser.add_argument("--optimization", choices=["0", "2"], default="0")
     args = parser.parse_args()
     scratch = args.scratch.resolve()
@@ -78,7 +82,7 @@ def main():
 
     run("generate", [str(args.generator.resolve()), "service-generate", "--schema", str(schema_path),
         "--contract", str(ROOT / "tests/fixtures/service-generate/codec-ada-float64.yaml"), "--language", "ada",
-        "--world", "closed-schema", "--with-codec", "--ada-codec-runtime", "linux-x86_64-glibc-2.41-lossless-v1", "--output", str(consumer)])
+        "--world", "closed-schema", "--with-codec", "--ada-codec-runtime", args.runtime, "--output", str(consumer)])
     source = (ROOT / "tests/ada-float64-codec/conformance.adb").read_text()
     if namespace == "qualified":
         source = source.replace("Programs.Oam", "Urn.Task097")
@@ -101,7 +105,7 @@ def main():
         shutil.copytree(ROOT / "ada/oms-json-support", scratch / "support")
         environment.write_text(printed.replace(str(provider), str(scratch / "provider")))
     (consumer / "consumer.gpr").write_text(
-        'with "../support/ams_gra_oms_json_lossless";\nproject Consumer is\n'
+        f'with "../support/{PROJECTS[args.runtime]}";\nproject Consumer is\n'
         'for Languages use ("Ada", "C");\n'
         'for Source_Dirs use ("."); for Object_Dir use "obj"; for Exec_Dir use "bin";\n'
         'for Main use ("conformance.adb");\npackage Compiler is\n'
@@ -227,12 +231,12 @@ def main():
                       "rejected": len(rejected), "german_thread_locale": True})
         print("COMPLETE", policy, namespace, flush=True)
     files = [p for parent in [consumer, scratch / "support"] for p in parent.rglob("*")
-             if p.is_file() and p.suffix in [".ads", ".adb", ".c", ".h", ".gpr"]]
+             if p.is_file() and p.suffix in [".adb", ".ads", ".c", ".cpp", ".h", ".hpp", ".gpr"]]
     files += [Path(__file__), schema_path, args.generator.resolve()]
     (scratch / "sources.json").write_text(json.dumps({str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}, indent=2) + "\n")
     temporary = scratch / "result.json.tmp"
     temporary.write_text(json.dumps({"completed": True, "production_generated": True, "namespace": namespace,
-                                     "optimization": args.optimization, "cells": cells}, indent=2) + "\n")
+                                     "runtime": args.runtime, "optimization": args.optimization, "cells": cells}, indent=2) + "\n")
     temporary.replace(scratch / "result.json")
     print("TASK097_CONFORMANCE_MATRIX_COMPLETE cells=3", flush=True)
 

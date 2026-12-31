@@ -14,6 +14,12 @@ from oms_coverage import (CAPABILITIES, LANGUAGES, PROFILES, QUALIFICATION, STAT
 NAMES = dict(ada="Ada", rust="Rust", cpp="C++", python="Python", model="Model",
              api="Typed API", codec="JSON codec", **{"closed-schema": "ClosedSchemaSet", "open-extensions": "OpenExtensions"})
 ROOT = Path(__file__).resolve().parents[1]
+# What an opt-in Ada codec profile links beyond Ada. Portable Ada links nothing.
+ADA_CONVERSION = {
+    "linux-x86_64-glibc-2.41": "C, exactly glibc 2.41 on x86-64",
+    "linux-x86_64-glibc-2.41-lossless-v1": "C, exactly glibc 2.41 on x86-64",
+    "cpp17-charconv-v1": "C++17 `<charconv>` (libstdc++ 12+)",
+}
 
 
 def reconciliation(data):
@@ -69,12 +75,12 @@ def markdown(data, authentic, differences):
                     m = matrices[r, world, capability, lang, runtime]
                     cells.append(f"{m['states']['READY']}/{denominator} ({m['ready_percent']})")
                 rows.append([NAMES[capability], *cells])
-            table(["Capability", "Ada (portable)", "Rust", "C++", "Python"], rows)
-            table(["Ada opt-in codec runtime", "READY"], [
-                (f"`{runtime}`", f"{m['states']['READY']}/{denominator} ({m['ready_percent']})")
+            table(["Capability", "Ada (portable, pure Ada)", "Rust", "C++", "Python"], rows)
+            table(["Ada opt-in codec runtime", "Numerical conversion", "READY"], [
+                (f"`{runtime}`", ADA_CONVERSION[runtime], f"{m['states']['READY']}/{denominator} ({m['ready_percent']})")
                 for (rid, w, cap, lang, runtime), m in matrices.items()
                 if (rid, w, cap, lang) == (r, world, "codec", "ada") and runtime != "portable"])
-    buf += ["", "## Four-language parity", "", "Ada participates with portable codecs only. Each row totals its release denominator."]
+    buf += ["", "## Four-language parity", "", "Ada participates with portable (pure Ada) codecs only. Each row totals its release denominator."]
     table(["Release", "World", "Capability", "All four", "Exactly three", "Exactly two", "Exactly one", "None", "Exact readiness masks (counts)"], [
         (p["release"], NAMES[p["world"]], NAMES[p["capability"]], *reversed(p["exactly"]),
          "; ".join(f"{' + '.join(NAMES.get(k, k) for k in mask.split('+'))} = {n}" for mask, n in sorted(p["patterns"].items())))
