@@ -1,5 +1,14 @@
 # Backend compatibility
 
+## Ada update — ADA-OMS-CODEC-001 C++17 conversion runtime
+
+`--ada-codec-runtime cpp17-charconv-v1` supports Float32 and Float64 in Ada OMS
+JSON codecs without the glibc 2.41 requirement, on Linux x86-64 and AArch64,
+through the conversion code the C++ codecs use. It admits the same messages as
+the glibc lossless profile. The portable and glibc profiles are unchanged. See
+[ADA-OMS-CODEC-001](task-ada-oms-codec-001-cpp17-charconv.md) for requirements,
+the output spelling difference and what was executed on each architecture.
+
 ## C++ update — CPP-OMS-016 Unicode 3.1 String profiles
 
 The C++ codec now admits the three exact Task 066 profiles, validated by the
