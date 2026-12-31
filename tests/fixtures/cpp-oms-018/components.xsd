@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:example:recursive"
+           targetNamespace="urn:example:recursive" elementFormDefault="qualified">
+  <xs:complexType name="Entry"><xs:sequence>
+    <xs:element name="Start" type="t:Alpha"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="Alpha"><xs:sequence>
+    <xs:element name="Beta" type="t:Beta" minOccurs="0"/>
+    <xs:element name="Child" type="t:Gamma" minOccurs="0" maxOccurs="unbounded"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="Beta"><xs:sequence>
+    <xs:element name="Alpha" type="t:Alpha"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="Gamma"><xs:sequence>
+    <xs:element name="Again" type="t:Gamma" minOccurs="0"/>
+    <xs:element name="Out" type="t:Leaf"/>
+  </xs:sequence></xs:complexType>
+  <xs:complexType name="Leaf"><xs:sequence>
+    <xs:element name="Flag" type="xs:boolean"/>
+  </xs:sequence></xs:complexType>
+</xs:schema>

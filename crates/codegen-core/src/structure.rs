@@ -93,7 +93,15 @@ pub fn effective_record_fields<'a>(
     schema: &'a SchemaIr,
     target: &QualifiedName,
 ) -> Result<Vec<&'a FieldDecl>, StructuralProjectionError> {
-    let projection = project_structural_type(schema, target)?;
+    record_fields_from(project_structural_type(schema, target)?, target)
+}
+
+/// The Record shape rule of [`effective_record_fields`], applied to an already
+/// computed projection so callers holding a declaration index do not rebuild it.
+pub(crate) fn record_fields_from<'a>(
+    projection: EffectiveStructuralType<'a>,
+    target: &QualifiedName,
+) -> Result<Vec<&'a FieldDecl>, StructuralProjectionError> {
     let mut fields = Vec::new();
     for segment in projection.segments {
         match segment.content {
@@ -121,7 +129,15 @@ pub fn effective_choice_alternatives<'a>(
     schema: &'a SchemaIr,
     target: &QualifiedName,
 ) -> Result<Vec<&'a FieldDecl>, StructuralProjectionError> {
-    let projection = project_structural_type(schema, target)?;
+    choice_alternatives_from(project_structural_type(schema, target)?, target)
+}
+
+/// The Choice shape rule of [`effective_choice_alternatives`], applied to an
+/// already computed projection.
+pub(crate) fn choice_alternatives_from<'a>(
+    projection: EffectiveStructuralType<'a>,
+    target: &QualifiedName,
+) -> Result<Vec<&'a FieldDecl>, StructuralProjectionError> {
     let mut choice = None;
     for segment in projection.segments {
         match segment.content {
