@@ -24,10 +24,14 @@ FORMAT = "oms-coverage-v1"
 DENOMINATORS = {"2.5": 722, "2.6": 725}
 WORLDS = ("closed-schema", "open-extensions")
 LANGUAGES = ("ada", "rust", "cpp", "python")
-ADA_RUNTIMES = ("linux-x86_64-glibc-2.41", "linux-x86_64-glibc-2.41-lossless-v1")
+ADA_RUNTIMES = ("linux-x86_64-glibc-2.41", "linux-x86_64-glibc-2.41-lossless-v1", "cpp17-charconv-v1")
 PROFILES = (("ada", "portable"), ("rust", "default"), ("cpp", "default"), ("python", "default"))
 CONFIGS = tuple((lang, runtime, mode) for lang, runtime in PROFILES for mode in ("model-api", "codec")) + tuple(
     ("ada", runtime, "codec") for runtime in ADA_RUNTIMES)
+# The archived OMS-COVERAGE-001 inventory predates the C++-backed Ada profile
+# (ADA-OMS-CODEC-001). Only that generator may omit it; new campaigns may not.
+BASELINE_COMMIT = "0a612d93ae3651b4d6d24a49eb0facfffdd9ed2f"
+BASELINE_CONFIGS = tuple(config for config in CONFIGS if config[1] != "cpp17-charconv-v1")
 CAPABILITIES = ("model", "api", "codec")
 QUALIFICATION = ("compilation", "offline_round_trip", "negative_input_rejection",
                  "standalone_client", "live_publication", "live_reception", "verified_wss")
@@ -163,8 +167,8 @@ functions:
 '''
 
 
-def evaluations(release):
-    yield from itertools.product(release["messages"], WORLDS, CONFIGS)
+def evaluations(release, configs=CONFIGS):
+    yield from itertools.product(release["messages"], WORLDS, configs)
 
 
 def request(message, world, config, directory, index):
@@ -453,13 +457,15 @@ def validate(data, releases=None, generator=None):
             "wrong format/schema inventory or denominator")
     releases = data["releases"]
     validate_release_metadata(releases)
-    require(data["configurations"] == configurations(), "missing or incorrect generation configuration")
+    archived = isinstance(data["generator"], dict) and data["generator"].get("commit") == BASELINE_COMMIT
+    configs = BASELINE_CONFIGS if archived else CONFIGS
+    require(data["configurations"] == configurations(configs), "missing or incorrect generation configuration")
     require(generator is None or data["generator"] == generator, "generator identity mismatch")
     fields(data["generator"], "commit tree executable_sha256", "generator")
     for name, width in (("commit", 40), ("tree", 40), ("executable_sha256", 64)):
         require(re.fullmatch(f"[0-9a-f]{{{width}}}", data["generator"][name]), f"invalid generator {name}")
     rows = data["evaluations"]
-    expected = sorted((r["release"], m, w, *config) for r in releases for m, w, config in evaluations(r))
+    expected = sorted((r["release"], m, w, *config) for r in releases for m, w, config in evaluations(r, configs))
     actual = list(map(key, rows))
     require(actual == sorted(set(actual)) and set(actual) <= set(expected), "duplicate, unknown or unordered evaluations")
     seen = {}
@@ -502,8 +508,8 @@ def completeness(expected, rows):
                 complete=expected == len(rows) and errors == 0)
 
 
-def configurations():
-    return [dict(world=w, language=l, runtime=r, mode=m) for w in WORLDS for l, r, m in CONFIGS]
+def configurations(configs=CONFIGS):
+    return [dict(world=w, language=l, runtime=r, mode=m) for w in WORLDS for l, r, m in configs]
 
 
 def package(releases, rows, generator):

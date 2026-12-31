@@ -10,6 +10,9 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
+# --ada-codec-runtime value: support project file
+PROJECTS = {"linux-x86_64-glibc-2.41-lossless-v1": "ams_gra_oms_json_lossless",
+            "cpp17-charconv-v1": "ams_gra_oms_json_cpp17"}
 
 
 def main():
@@ -19,6 +22,7 @@ def main():
     parser.add_argument("--generator", type=Path, required=True)
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--namespace", choices=["oam", "qualified"], required=True)
+    parser.add_argument("--runtime", choices=list(PROJECTS), default="linux-x86_64-glibc-2.41-lossless-v1")
     parser.add_argument("--optimization", choices=["0", "2"], default="0")
     args = parser.parse_args()
     scratch, setup, corpus = args.scratch.resolve(), args.setup.resolve(), args.corpus.resolve()
@@ -59,11 +63,11 @@ def main():
     run("generation", [str(args.generator.resolve()), "service-generate", "--schema", str(schema),
         "--contract", str(ROOT / "tests/fixtures/service-generate/codec-ada-float64.yaml"),
         "--language", "ada", "--world", "closed-schema", "--with-codec",
-        "--ada-codec-runtime", "linux-x86_64-glibc-2.41-lossless-v1", "--output", str(consumer)])
+        "--ada-codec-runtime", args.runtime, "--output", str(consumer)])
     (consumer / "generated_corpus.adb").write_text(source)
     shutil.copytree(ROOT / "ada/oms-json-support", scratch / "support")
     (consumer / "consumer.gpr").write_text(
-        'with "../support/ams_gra_oms_json_lossless";\nproject Consumer is\n'
+        f'with "../support/{PROJECTS[args.runtime]}";\nproject Consumer is\n'
         'for Source_Dirs use ("."); for Object_Dir use "obj"; for Exec_Dir use "bin";\n'
         'for Main use ("generated_corpus.adb");\n'
         'package Compiler is for Default_Switches ("Ada") use ("-gnat2022", "-gnato", "-O' + args.optimization + '");\n'
@@ -118,12 +122,12 @@ def main():
                       "encodings": manifest["encoding_rows"], "finite_positions": 15})
         print("COMPLETE", policy, args.namespace, flush=True)
     paths = [p for parent in [consumer, scratch / "support"] for p in parent.rglob("*")
-             if p.is_file() and p.suffix in [".adb", ".ads", ".c", ".h", ".gpr"]]
+             if p.is_file() and p.suffix in [".adb", ".ads", ".c", ".cpp", ".h", ".hpp", ".gpr"]]
     paths += [Path(__file__), args.generator.resolve(), schema]
     (scratch / "sources.json").write_text(json.dumps({str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}, indent=2) + "\n")
     temporary = scratch / "result.json.tmp"
     temporary.write_text(json.dumps({"completed": True, "production_generated": True, "namespace": args.namespace,
-                                    "optimization": args.optimization, "cells": cells}, indent=2) + "\n")
+                                    "runtime": args.runtime, "optimization": args.optimization, "cells": cells}, indent=2) + "\n")
     temporary.replace(scratch / "result.json")
     print("TASK097_GENERATED_MATRIX_COMPLETE cells=3", flush=True)
 

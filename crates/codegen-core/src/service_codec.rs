@@ -64,6 +64,38 @@ pub enum AdaCodecRuntime {
     Portable,
     LinuxX86_64Glibc241,
     LinuxX86_64Glibc241LosslessV1,
+    /// ADA-OMS-CODEC-001: the lossless codec shape over the C++17 `<charconv>`
+    /// core shared with the C++ backend. Not tied to a libc version.
+    Cpp17CharconvV1,
+}
+
+impl AdaCodecRuntime {
+    /// Whether codecs use the lossless ingress and the structural emitter, and
+    /// so admit Float64 and repeated length-restricted Binary carriers.
+    #[must_use]
+    pub const fn is_lossless(self) -> bool {
+        matches!(
+            self,
+            Self::LinuxX86_64Glibc241LosslessV1 | Self::Cpp17CharconvV1
+        )
+    }
+
+    /// The runtime a codec with these floating requirements actually needs. A
+    /// codec without floating values is the portable one under every profile.
+    /// The glibc lossless profile uses its Float32 runtime for Float32 alone;
+    /// the C++17 profile must not, because that runtime needs glibc 2.41.
+    #[must_use]
+    pub const fn effective(self, required: AdaCodecFloatingRequirements) -> Self {
+        match self {
+            Self::LinuxX86_64Glibc241LosslessV1 | Self::Cpp17CharconvV1
+                if !required.float32 && !required.float64 =>
+            {
+                Self::Portable
+            }
+            Self::LinuxX86_64Glibc241LosslessV1 if !required.float64 => Self::LinuxX86_64Glibc241,
+            other => other,
+        }
+    }
 }
 
 /// Floating requirements of actual top-level emissions and effective Record
@@ -301,17 +333,8 @@ pub fn analyze_service_codec_with_runtime(
         .iter()
         .filter(|emission| emission.emits_own_top_level_name())
         .collect();
-    let runtime = if language == BackendLanguage::Ada
-        && runtime == AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1
-    {
-        let required = ada_codec_floating_requirements(schema, &emissions)?;
-        if required.float64 {
-            runtime
-        } else if required.float32 {
-            AdaCodecRuntime::LinuxX86_64Glibc241
-        } else {
-            AdaCodecRuntime::Portable
-        }
+    let runtime = if language == BackendLanguage::Ada && runtime.is_lossless() {
+        runtime.effective(ada_codec_floating_requirements(schema, &emissions)?)
     } else {
         runtime
     };
@@ -349,7 +372,18 @@ pub fn analyze_service_codec_with_runtime(
             ));
             return Ok(readiness);
         }
-        if runtime == AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1
+        if runtime == AdaCodecRuntime::Cpp17CharconvV1
+            && package
+                .iter()
+                .any(|part| part.eq_ignore_ascii_case("AMS_GRA_OMS_Float_Conversion"))
+        {
+            readiness.blocker = Some(unsupported(
+                "Service_Codec",
+                "model package collision".into(),
+            ));
+            return Ok(readiness);
+        }
+        if runtime.is_lossless()
             && package.iter().any(|part| {
                 ["AMS_GRA_OMS_JSON_Float64", "AMS_GRA_OMS_JSON_Emitter"]
                     .iter()
@@ -380,7 +414,7 @@ pub fn analyze_service_codec_with_runtime(
             return Ok(readiness);
         }
         let files = crate::ada_model_file_names(&package);
-        if runtime == AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1 {
+        if runtime.is_lossless() {
             let views = crate::ada_codec_views(schema, &emissions, world)
                 .map_err(|e| ServiceCodecError::EmissionPlan(e.message))?;
             if !views.is_empty() {
@@ -437,7 +471,7 @@ pub fn analyze_service_codec_with_runtime(
                 names.insert(fixed.to_ascii_lowercase());
             }
         }
-        if runtime == AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1 {
+        if runtime.is_lossless() {
             for fixed in ["Scalar_Float64", "Output"] {
                 names.insert(fixed.to_ascii_lowercase());
             }
@@ -1130,7 +1164,7 @@ fn ada_runtime_scalar_support(
 ) -> Result<(), ServiceCodecError> {
     let admitted = match kind {
         PrimitiveKind::Float32 => runtime != AdaCodecRuntime::Portable,
-        PrimitiveKind::Float64 => runtime == AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1,
+        PrimitiveKind::Float64 => runtime.is_lossless(),
         _ => false,
     };
     if !admitted {
@@ -1331,7 +1365,7 @@ impl<'a, 's> AdaCodecAnalysis<'a, 's> {
                                 ));
                             }
                             if matches!(referenced, TypeEmission::Declaration(d) if matches!(d.kind, TypeKind::Primitive(PrimitiveKind::Binary)))
-                                && !(self.runtime == AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1
+                                && !(self.runtime.is_lossless()
                                     && matches!(referenced, TypeEmission::Declaration(d) if crate::binary_length_domain(PrimitiveKind::Binary, &d.constraints).is_ok_and(|domain| domain.is_some())))
                             {
                                 return Err(unsupported(
@@ -1943,6 +1977,7 @@ mod tests {
             AdaCodecRuntime::Portable,
             AdaCodecRuntime::LinuxX86_64Glibc241,
             AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1,
+            AdaCodecRuntime::Cpp17CharconvV1,
         ] {
             for kind in [
                 PrimitiveKind::Float32,
@@ -1953,7 +1988,11 @@ mod tests {
                     let admitted = match kind {
                         PrimitiveKind::Float32 => runtime != AdaCodecRuntime::Portable,
                         PrimitiveKind::Float64 => {
-                            runtime == AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1
+                            matches!(
+                                runtime,
+                                AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1
+                                    | AdaCodecRuntime::Cpp17CharconvV1
+                            )
                         }
                         _ => false,
                     };
@@ -2004,6 +2043,29 @@ mod tests {
                     .support(&schema, &emissions[0], GenerationWorld::ClosedSchemaSet)
                     .is_ok()
             );
+        }
+    }
+
+    /// ADA-OMS-CODEC-001: a codec without floating values stays portable, and
+    /// Float32 alone never falls back to the glibc-only Float32 runtime.
+    #[test]
+    fn ada_oms_codec_001_effective_runtime() {
+        use AdaCodecRuntime::{
+            Cpp17CharconvV1 as Cpp17, LinuxX86_64Glibc241 as Glibc,
+            LinuxX86_64Glibc241LosslessV1 as Lossless, Portable,
+        };
+        for (float32, float64, lossless, cpp17) in [
+            (false, false, Portable, Portable),
+            (true, false, Glibc, Cpp17),
+            (false, true, Lossless, Cpp17),
+            (true, true, Lossless, Cpp17),
+        ] {
+            let required = AdaCodecFloatingRequirements { float32, float64 };
+            assert_eq!(Lossless.effective(required), lossless);
+            assert_eq!(Cpp17.effective(required), cpp17);
+            // The two older profiles are used as selected.
+            assert_eq!(Portable.effective(required), Portable);
+            assert_eq!(Glibc.effective(required), Glibc);
         }
     }
 

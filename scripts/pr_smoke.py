@@ -14,6 +14,9 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKENDS = ("python", "rust", "ada", "cpp")
+# ADA-OMS-CODEC-001: embedded in generated C++ codecs and compiled by the Ada
+# cpp17-charconv-v1 runtime, so a change needs both smoke suites.
+SHARED_FLOAT_CORE = "ada/oms-json-support/cpp17/ams_gra_oms_charconv.hpp"
 
 # CPP-OMS-001R1: strict C++17 flags for the generated-consumer smoke. Sanitizers
 # and clang++ stay in the full cpp_codec suite, not in PR smoke.
@@ -166,6 +169,8 @@ def classify(paths):
                               "crates/runtime-api-rust/", "crates/runtime-rust-facade-tests/",
                               "tests/rust-", "tests/fixtures/rust-")):
             selected.add("rust")
+        elif path == SHARED_FLOAT_CORE:
+            selected.update(("ada", "cpp"))
         elif (path.startswith(("crates/backend-ada/", "ada/", "qualification/ada/",
                                "tests/ada-", "tests/fixtures/ada-", "examples/ada-uci-client/", "scripts/task115/",
                                "tests/fixtures/service-generate/codec-ada-",
@@ -558,6 +563,10 @@ def smoke(backend):
             checked(["alr", "-n", "exec", "--", "gprbuild", "--version"], cwd=scratch, marker="26.0.0")
             checked(["alr", "-n", "build"], cwd=scratch)
             checked([scratch / "bin/ada_consumer"], cwd=scratch, marker="ADA SMOKE PASSED")
+            # The C++17 conversion bridge alone; generated Ada over it runs in ada-cpp17-codec.yml.
+            checked([sys.executable, ROOT / "scripts/check-ada-oms-codec-001.py", "bridge", "--scratch",
+                     Path(directory) / "bridge", "--compilers", "g++"],
+                    env=env, marker="ADA_OMS_CODEC_001_COMPLETE stage=bridge cells=1")
     print(f"SMOKE PASS {backend} elapsed_seconds={time.monotonic() - started:.3f}", flush=True)
 
 

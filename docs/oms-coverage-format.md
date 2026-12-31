@@ -22,7 +22,10 @@ with different sharding, scratch paths, or timings.
 
 `world` is `closed-schema` or `open-extensions`. `language` is `ada`, `rust`,
 `cpp`, or `python`. `runtime` is `portable` for default Ada, `default` for
-the other backends, or an exact named opt-in Ada runtime. `mode` is `model-api`
+the other backends, or an exact named opt-in Ada runtime. `portable` is pure Ada;
+`cpp17-charconv-v1` is the C++-backed profile and the two `glibc` profiles use C.
+Only the archived OMS-COVERAGE-001 baseline, recognized by its generator commit,
+may omit `cpp17-charconv-v1`. `mode` is `model-api`
 or `codec`. The named Ada runtime rows exist only in `codec` mode. Primary model
 and API totals use `model-api`, not the dependency status echoed by codec mode.
 

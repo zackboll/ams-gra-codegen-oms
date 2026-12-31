@@ -324,6 +324,9 @@ OPTIONS:
                                validates libc/ABI/rounding, not the generator host
                                linux-x86_64-glibc-2.41-lossless-v1 additionally
                                admits qualified Float64 Record operations
+                               cpp17-charconv-v1 admits the same values without
+                               the glibc 2.41 requirement, using a C++17 runtime
+                               (libstdc++ 12+, Linux x86-64 or AArch64)
     -h, --help                 Print help
 
 NO OUTPUT FILES:
@@ -429,6 +432,9 @@ OPTIONS:
                                Float32 code needs ams_gra_oms_json_float32.gpr
                                linux-x86_64-glibc-2.41-lossless-v1 additionally
                                admits Float64; needs ams_gra_oms_json_lossless.gpr
+                               cpp17-charconv-v1 admits both through a C++17
+                               runtime (libstdc++ 12+, Linux x86-64 or AArch64);
+                               needs ams_gra_oms_json_cpp17.gpr
     -h, --help                 Print help
 
 EXTENSIONS USE EXACT CONTRACT MAPPING:
@@ -1310,8 +1316,11 @@ fn parse_ada_codec_runtime(
         {
             Ok(AdaCodecRuntime::LinuxX86_64Glibc241LosslessV1)
         }
+        Some("cpp17-charconv-v1") if language == Some(OsStr::new("ada")) && with_codec => {
+            Ok(AdaCodecRuntime::Cpp17CharconvV1)
+        }
         _ => Err(CliError::usage(
-            "--ada-codec-runtime requires --language ada --with-codec and value linux-x86_64-glibc-2.41 or linux-x86_64-glibc-2.41-lossless-v1",
+            "--ada-codec-runtime requires --language ada --with-codec and value linux-x86_64-glibc-2.41, linux-x86_64-glibc-2.41-lossless-v1 or cpp17-charconv-v1",
         )),
     }
 }

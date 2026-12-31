@@ -26,8 +26,8 @@ struct Decoder {
 }
 
 impl Decoder {
-    fn new(float32: bool, float64: bool) -> Self {
-        if float64 {
+    fn new(float32: bool, lossless: bool) -> Self {
+        if lossless {
             Self {
                 errors: "Ingress.Validation_Error | AMS_GRA_OMS_JSON_Float32.Validation_Error | AMS_GRA_OMS_JSON_Float64.Validation_Error",
                 runtime_check: "      AMS_GRA_OMS_JSON_Float64.Require_Platform;\n",
@@ -75,8 +75,13 @@ struct Encoder {
 }
 
 impl Encoder {
-    fn new(lossless: bool) -> Self {
-        if lossless {
+    fn new(lossless: bool, charconv: bool) -> Self {
+        if charconv {
+            Self {
+                float32: "AMS_GRA_OMS_JSON_Emitter.Charconv.Floating_32",
+                ..Self::new(true, false)
+            }
+        } else if lossless {
             Self {
                 views: true,
                 value: "Output.Value",
@@ -252,10 +257,15 @@ pub fn generate_service_codec_with_runtime(
     let requirements =
         ams_gra_oms_codegen_core::ada_codec_floating_requirements(schema, &emissions)
             .map_err(|e| error(e.to_string()))?;
+    // `runtime` is now the one the readiness analysis used: portable when no
+    // floating value is emitted. `lossless` selects the structural codec shape;
+    // the glibc profiles use it exactly when a Float64 is emitted.
+    let runtime = runtime.effective(requirements);
+    let charconv = runtime == AdaCodecRuntime::Cpp17CharconvV1;
     let float32 = requirements.float32;
-    let float64 = requirements.float64;
-    let encoder = Encoder::new(float64);
-    let views = if float64 {
+    let lossless = requirements.float64 || charconv;
+    let encoder = Encoder::new(lossless, charconv);
+    let views = if lossless {
         ams_gra_oms_codegen_core::ada_codec_views(schema, &emissions, world)?
     } else {
         ams_gra_oms_codegen_core::AdaCodecViews::default()
@@ -269,7 +279,7 @@ pub fn generate_service_codec_with_runtime(
         errors: output_errors,
         ..
     } = encoder;
-    let decoder = Decoder::new(float32, float64);
+    let decoder = Decoder::new(float32, lossless);
     let Decoder {
         value,
         get,
@@ -291,7 +301,7 @@ pub fn generate_service_codec_with_runtime(
     );
     let mut body = format!(
         "with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;\nwith Interfaces;\nwith GNATCOLL.JSON; use GNATCOLL.JSON;\nwith AMS_GRA_OMS_JSON_Guard;\n{}package body Service_Codec is\n   package Model renames {package};\n",
-        if float64 {
+        if lossless {
             "with AMS_GRA_OMS_JSON_Float32;\nwith AMS_GRA_OMS_JSON_Lossless_Ingress;\nwith AMS_GRA_OMS_JSON_Float64;\nwith AMS_GRA_OMS_JSON_Emitter;\n"
         } else if float32 {
             "with AMS_GRA_OMS_JSON_Float32;\nwith AMS_GRA_OMS_JSON_Occurrences;\n"
@@ -299,8 +309,8 @@ pub fn generate_service_codec_with_runtime(
             ""
         }
     );
-    if float32 || float64 {
-        let ingress = if float64 {
+    if float32 || lossless {
+        let ingress = if lossless {
             "AMS_GRA_OMS_JSON_Lossless_Ingress"
         } else {
             "AMS_GRA_OMS_JSON_Occurrences"
@@ -308,13 +318,16 @@ pub fn generate_service_codec_with_runtime(
         writeln!(body, "   package Ingress renames {ingress};").unwrap();
         body.push_str("   function Scalar_Float32 (Value : Ingress.Value) return Interfaces.IEEE_Float_32 is\n   begin\n      return Ingress.Floating (Value);\n   exception\n      when Ingress.Validation_Error | AMS_GRA_OMS_JSON_Float32.Validation_Error => raise Codec_Error with \"invalid Float32\";\n   end Scalar_Float32;\n");
     }
+    if charconv {
+        body.insert_str(0, "with AMS_GRA_OMS_JSON_Emitter.Charconv;\n");
+    }
     if !views.is_empty() {
         body.insert_str(0, &format!("with {package}.Codec_Views;\n"));
         body.push_str(&format!(
             "   package Codec_Views renames {package}.Codec_Views;\n"
         ));
     }
-    if float64 {
+    if lossless {
         body.push_str("   package Output renames AMS_GRA_OMS_JSON_Emitter;\n   function Scalar_Float64 (Value : Ingress.Value) return Interfaces.IEEE_Float_64 is\n   begin\n      if Value.Kind = JSON_String_Type then\n         return AMS_GRA_OMS_JSON_Float64.Special (Ingress.Get (Value));\n      end if;\n      return AMS_GRA_OMS_JSON_Float64.Number (Ingress.Numeric_Lexeme (Value));\n   exception\n      when Ingress.Validation_Error | AMS_GRA_OMS_JSON_Float64.Validation_Error => raise Codec_Error with \"invalid Float64\";\n   end Scalar_Float64;\n");
     }
     body.push_str(&format!(
@@ -529,7 +542,7 @@ pub fn generate_service_codec_with_runtime(
                     .map_err(|e| error(format!("{e:?}")))?;
                 let mut enc = format!(
                     "      declare\n         Result : {}{output_value} := {object};\n      begin\n",
-                    if float64 { "" } else { "constant " }
+                    if lossless { "" } else { "constant " }
                 );
                 let mut dec = format!(
                     "      declare\n         procedure Check_Member (Name : String; Child : {value}) is\n            pragma Unreferenced (Child);\n         begin\n"
@@ -656,7 +669,7 @@ pub fn generate_service_codec_with_runtime(
                     .map_err(|e| error(e.to_string()))?;
                 let mut enc = format!(
                     "      declare\n         Result : {}{output_value} := {object};\n      begin\n         case Item.Kind is\n",
-                    if float64 { "" } else { "constant " }
+                    if lossless { "" } else { "constant " }
                 );
                 let mut helpers = String::new();
                 let mut branches = String::new();

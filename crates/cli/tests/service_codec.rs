@@ -1852,3 +1852,124 @@ fn task089_repeated_unsupported_elements_fail_atomically() {
         assert!(!output_path.exists(), "{label} left partial output");
     }
 }
+
+/// ADA-OMS-CODEC-001: the C++17 profile is explicit, additive, isolated from
+/// generated public units, and never pulls in a glibc-specific runtime.
+#[test]
+fn ada_oms_codec_001_cpp17_profile_is_additive_and_isolated() {
+    let profile = "cpp17-charconv-v1";
+    let lossless = "linux-x86_64-glibc-2.41-lossless-v1";
+    let args = |command: &'static str, runtime| {
+        let mut args = vec![command, "--language", "ada", "--world", "closed-schema"];
+        args.extend(["--with-codec", "--ada-codec-runtime", runtime]);
+        args
+    };
+    for fixture in [
+        "codec-ada-float32",
+        "codec-ada-float64",
+        "codec-ada-hexbinary-float32",
+        "codec-ada-time-zulu-mixed",
+        "codec-ada-minimal",
+    ] {
+        let schema = format!("{fixture}.xsd");
+        let contract = format!("{fixture}.yaml");
+        let check = run(&args("service-check", profile), &schema, &contract, None);
+        let report = String::from_utf8(check.stdout).unwrap();
+        assert!(check.status.success(), "{fixture}: {report}");
+        assert!(report.contains("codec status: READY\n"), "{report}");
+        let coded = output_dir(&format!("001-{fixture}-cpp17"));
+        let output = run(
+            &args("service-generate", profile),
+            &schema,
+            &contract,
+            Some(&coded),
+        );
+        assert!(output.status.success(), "{output:?}");
+        let (output, plain) = generate(
+            &schema,
+            &contract,
+            "ada",
+            false,
+            &format!("001-{fixture}-plain"),
+        );
+        assert!(output.status.success(), "{output:?}");
+        for name in listing(&plain) {
+            assert_eq!(
+                std::fs::read(plain.join(&name)).unwrap(),
+                std::fs::read(coded.join(&name)).unwrap(),
+                "{fixture}: {name}"
+            );
+        }
+        let other = output_dir(&format!("001-{fixture}-lossless"));
+        let output = run(
+            &args("service-generate", lossless),
+            &schema,
+            &contract,
+            Some(&other),
+        );
+        assert!(output.status.success(), "{output:?}");
+        let read =
+            |dir: &std::path::Path, name: &str| std::fs::read_to_string(dir.join(name)).unwrap();
+        // The codec's own public spec does not depend on the runtime.
+        assert_eq!(
+            read(&coded, "service_codec.ads"),
+            read(&other, "service_codec.ads")
+        );
+        let body = read(&coded, "service_codec.adb");
+        if fixture == "codec-ada-minimal" {
+            assert_eq!(body, read(&other, "service_codec.adb"));
+            assert!(!body.contains("AMS_GRA_OMS_JSON_Emitter"));
+        } else {
+            assert!(body.contains("with AMS_GRA_OMS_JSON_Emitter.Charconv;\n"));
+            assert!(body.contains("package Ingress renames AMS_GRA_OMS_JSON_Lossless_Ingress;"));
+            assert!(!body.contains("AMS_GRA_OMS_JSON_Occurrences"));
+        }
+        // Float32 output never goes through the parent's Long_Float DOM path.
+        assert!(!body.contains("Output.Floating_32"));
+        for private in [
+            "Float_Conversion",
+            "Import",
+            "External_Name",
+            "Interfaces.C",
+        ] {
+            for name in listing(&coded) {
+                assert!(!read(&coded, &name).contains(private), "{name}: {private}");
+            }
+        }
+        for dir in [coded, plain, other] {
+            std::fs::remove_dir_all(dir).unwrap();
+        }
+    }
+    // Not selectable for another language, without a codec, or misspelled.
+    for (language, codec, runtime) in [
+        ("cpp", true, profile),
+        ("ada", false, profile),
+        ("ada", true, "cpp17-charconv"),
+        ("ada", true, "CPP17-charconv-v1"),
+    ] {
+        let mut args = vec![
+            "service-check",
+            "--language",
+            language,
+            "--world",
+            "closed-schema",
+            "--ada-codec-runtime",
+            runtime,
+        ];
+        if codec {
+            args.push("--with-codec");
+        }
+        let output = run(
+            &args,
+            "codec-ada-float64.xsd",
+            "codec-ada-float64.yaml",
+            None,
+        );
+        assert_eq!(
+            output.status.code(),
+            Some(2),
+            "{language} {codec} {runtime}"
+        );
+        assert!(String::from_utf8_lossy(&output.stderr).contains(profile));
+    }
+}
