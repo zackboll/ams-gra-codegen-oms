@@ -268,11 +268,55 @@ Still required before any generation:
 
 ## Qualification
 
+Three campaigns, newest first. R2 is a focused one and did not repeat every R1
+gate.
+
+## R2 campaign
+
+Qualified commit `2800c339ca4612ff3fce91f5250b567fb74922d4`, tree
+`188580c38396fe8051d2810fac84b4612b463f68`, which includes the primitive base
+correction. A later commit changes only this document. All 23 gates exited 0 in
+one run.
+
+| Area | Result |
+| --- | --- |
+| IR, core and frontend crate tests, CLI inhabitance tests | 688 passed, 0 failed |
+| Mutation controls | 10 of 10 mutants detected, including both restorations of the permissive primitive rule |
+| Format, strict Clippy on the IR, core, frontend and CLI packages | passed |
+| Generation parity with the baseline CLI | 2336 and 472 runs, 0 mismatches |
+| Readiness compared with the CPP-OMS-016 inventory | 28,940 evaluations, 0 changed |
+| Pinned analysis in both worlds | the four reports are byte-identical to the first campaign |
+| Recursive prototypes, restriction chain scaling | passed |
+| Document links, `git diff --check`, `git fsck`, clean unchanged source | passed |
+| Evidence of both earlier campaigns | unchanged |
+
+Not repeated: authentic parity; the CI `rust` job steps, including workspace
+tests and workspace Clippy; the Rust 1.95.0 check; the Python regressions and
+the 9 tests they skip; CI router unit tests; local PR smoke; actionlint; and the
+other scaling shapes. The R1 results for these describe `ffdc29eb`. The baseline
+CLI is the R1 build, checked by its SHA-256.
+
+A first R2 run at `f18c4ebc` failed 2 of 15 gates. `focused-tests`: a new
+fixture restricted a string by `maxLength`, which the analysis did not support
+before this correction either; the fixture was changed. `cli-identity`: it
+required the generator executable to be byte-identical to R1's, which it is not.
+With symbols stripped, the build ID and `.gcc_except_table` differ; why the table
+differs was not established. The second run replaces that check with generation
+parity and a full readiness run. Its routing gate passed `HEAD` rather than a
+full commit ID, so the router fell back to selecting every suite, as did the
+documentation recheck after R1. Routing was rerun with full IDs on the final
+commit.
+
+On the qualification machine: `/home/zboll/cpp-oms-018-r2-scratch/`
+(`qualification.log` and `qualification/` for the first run, `requalify.sh`,
+`requalification.log` and `qualification-2/` for the second).
+
+## R1 campaign
+
 Qualified commit `ffdc29eb3fdacbf112f60baf15b1ec1af6ab39f6`, tree
 `2c20290fd70d12ccff840e4437d812720996f5e7`, against the baseline above, on a
-local Debian 13 machine. A later commit changes only this document. This is the
-R1 campaign, which includes the enumeration correction. All 56 gates exited 0 in
-one run.
+local Debian 13 machine. It includes the enumeration correction. All 56 gates
+exited 0 in one run.
 
 | Area | Result |
 | --- | --- |
@@ -342,7 +386,7 @@ gates were not rerun.
 
 ## Resource measurements
 
-From the R1 campaign: release build, one analysis per process, on a shared
+From the R1 campaign, except the restriction chains, measured in R2: release build, one analysis per process, on a shared
 machine with other work running, so times are indicative. Analysis time includes
 validation; the validation column times a separate `SchemaIr::validate` call.
 Peak RSS covers the whole process, including the IR.
@@ -365,11 +409,13 @@ measured 27 to 33 ms there.
 | Inheritance chain, no members | 1,000 | 3 ms | 242 ms | 4 MiB |
 | Inheritance chain, no members | 2,000 | 5 ms | 881 ms | 5 MiB |
 | Inheritance chain, no members | 4,000 | 13 ms | 4,116 ms | 7 MiB |
-| Primitive restriction chain | 100 | 1 ms | 1 ms | 3 MiB |
-| Primitive restriction chain | 1,000 | 190 ms | 195 ms | 4 MiB |
-| Primitive restriction chain | 2,000 | 749 ms | 765 ms | 5 MiB |
-| Primitive restriction chain | 4,000 | 3,803 ms | 3,388 ms | 8 MiB |
+| Primitive restriction chain | 100 | 1 ms | 2 ms | 3 MiB |
+| Primitive restriction chain | 1,000 | 209 ms | 204 ms | 4 MiB |
+| Primitive restriction chain | 2,000 | 810 ms | 1,085 ms | 5 MiB |
+| Primitive restriction chain | 4,000 | 3,047 ms | 4,018 ms | 8 MiB |
 
 Both memberless shapes take roughly four times as long each time the depth
 doubles from 1,000, while peak memory stays small. With one member per
-level, memory grows quadratically too. No optimization is attempted here.
+level, memory grows quadratically too. The primitive base check walks
+restriction chains a second time, after validation. No optimization is
+attempted here.
